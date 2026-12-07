@@ -346,9 +346,11 @@ Deno.serve(async (req: Request) => {
       let m = await marketRow();
       m = await tickMarket(m, false);
       if (Array.isArray(rows) && rows.length) {
-        /* Чем больше объём относительно всей торговли, тем сильнее движение цены. */
-        const liquidity = 5000 + num(m.buy_volume) + num(m.sell_volume);
-        const impact = Math.min(.02, amount / liquidity * .18);
+        /* Чем больше сделка, тем сильнее курс. Логарифм не даёт одной сделке
+           улететь в бесконечность, а общий объём торгов слегка гасит влияние. */
+        const liquidity = 10000 + num(m.buy_volume) + num(m.sell_volume);
+        const damp = Math.min(1, 10000 / liquidity);
+        const impact = Math.min(.1, Math.log10(1 + amount) / 50 * damp);
         m.price = clampPrice(side === 'buy' ? m.price * (1 + impact) : m.price / (1 + impact));
         if (side === 'buy') m.buy_volume = num(m.buy_volume) + amount;
         else m.sell_volume = num(m.sell_volume) + amount;
