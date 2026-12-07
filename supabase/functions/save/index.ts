@@ -1,4 +1,4 @@
-import { cors, cookie, dbHeaders, dbUrl, json, verify } from '../_shared.ts';
+import { cors, cookie, dbFetch, dbHeaders, dbUrl, json, verify } from '../_shared.ts';
 
 const NAME = 'musya_pid';
 
@@ -31,6 +31,17 @@ Deno.serve(async (req: Request) => {
       body: JSON.stringify([row])
     });
     if (!r.ok) return json({ error: 'db error', detail: await r.text() }, 502, h);
+    /* Полный гостевой снимок — чтобы прогресс с телефона можно было перенести при логине */
+    if (body.state && typeof body.state === 'object' && !Array.isArray(body.state)) {
+      const dump = JSON.stringify(body.state);
+      if (dump.length < 900000) {
+        await dbFetch('/rest/v1/guest_state?on_conflict=player_id', {
+          method: 'POST',
+          headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal', 'Content-Type': 'application/json' },
+          body: JSON.stringify([{ player_id: id, data: body.state, updated_at: new Date().toISOString() }])
+        });
+      }
+    }
     return json({ ok: true }, 200, h);
   } catch (e) {
     return json({ error: String(e) }, 502, h);

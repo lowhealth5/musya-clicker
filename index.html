@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Муся-кликер</title>
 <style>
 :root{--bg:#e8eef7;--bg2:#d5e0f0;--card:#fff;--ink:#16233b;--mute:#52627f;--acc:#ff9a2e;--oa:#2b1604;--ok:#1f9d55;--sh:0 10px 28px rgba(22,35,59,.17);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -470,7 +470,16 @@ button,.buy{transition:transform .18s var(--ease),box-shadow .2s,filter .2s,back
 .toast.on{box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .ntoast{backdrop-filter:blur(6px)}
 .accform input:focus,.accform select:focus{outline:2px solid var(--acc);outline-offset:2px}
-@media(max-width:520px){.topbtns{gap:6px;right:8px}.topbtns .tt{width:40px;height:40px;font-size:18px}.accform select{font-size:16px}.tabs{gap:4px;padding:5px}}
+/* Изображения Муси — защита от выделения, перетаскивания и сохранения долгим нажатием */
+img,.mb img,.sc img,.it img,.clist img,#cri,.ntoast img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}
+@media(max-width:520px){
+ .topbtns{gap:6px;right:8px}.topbtns .tt{width:40px;height:40px;font-size:18px}
+ .accform select{font-size:16px}
+ .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:6px;border-radius:18px;overflow:hidden}
+ .tabs button{width:100%;min-width:0;font-size:10.5px;padding:8px 2px;line-height:1.05;min-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .tabs button[data-t="x"]{display:none!important}
+ .up{gap:8px;padding:10px;overflow:hidden}.up .buy{min-width:0;flex:none;max-width:46%;white-space:nowrap;font-size:12px;padding:9px 6px}
+}
 </style>
 </head>
 <body>
@@ -734,7 +743,7 @@ async function syncSave(force){
  try{
   await fetch(apiBase()+'/save',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({
    nick:PL.nick||'Гость',fish:Math.floor(S.c),mycr:Math.round(S.mysr*100)/100,level:mlvl(),
-   achievements:Object.keys((AX&&AX.got)||{}),lastVisit:now
+   achievements:Object.keys((AX&&AX.got)||{}),lastVisit:now,state:snapState()
   })});
  }catch(e){}
 }
@@ -960,7 +969,7 @@ function checkAch(){
 function renderAch(){
  const el=$('#tab-a');if(!el)return;
  const done=ACHS.filter(a=>AX.got[a.id]).length;
- el.innerHTML=`<div class="achhead"><b>🏆 Достижения</b><small>Выполнено ${done} / ${ACHS.length} · награды приходят сразу</small><div class="bar"><i style="width:${done/ACHS.length*100}%"></i></div></div>`+ACHS.map(a=>{
+ el.innerHTML=`<div class="achhead"><b>🏆 Достижения</b><small id="achDone">Выполнено ${done} / ${ACHS.length} · награды приходят сразу</small><div class="bar"><i style="width:${done/ACHS.length*100}%"></i></div></div>`+ACHS.map(a=>{
   const ok=!!AX.got[a.id],v=Math.min(a.v(),a.g),pct=Math.min(100,v/a.g*100);
   return `<div class="ach${ok?' done':''}"><div class="ae">${ok?'✅':a.e}</div><div class="at"><b>${a.n}</b><small>${a.d}</small><div class="abar"><i style="width:${pct}%"></i></div><small>${fmt(v)} / ${fmt(a.g)} · награда +${fmt(a.r[1])} ${achSym(a.r[0])}</small></div></div>`;
  }).join('');
@@ -1181,9 +1190,9 @@ function renderCT(){
   else if(c.status==='active')acts='<button class="ccancel" disabled>В работе</button>';
   else if(c.status==='ready')acts=`<button class="buy" data-ct-claim="${c.id}">Забрать награду</button>`;
   else acts=`<button class="ccancel" disabled>${c.status==='claimed'?'Получено':'Провален'}</button>`;
-  return `<div class="ctcard ${c.status==='ready'?'done':c.status==='failed'?'failed':''}" style="--c:${npc.c}"><div class="ctavatar">${npc.e}</div><div class="ctbody"><b>${npc.n}</b><small>${c.n}</small><div class="ctbar"><i style="width:${pct}%"></i></div><div class="ctmeta"><span>${fmt(v)} / ${fmt(c.goal)}</span><span data-ct-time="${c.id}">${c.status==='ready'?'Готово':c.status==='failed'?'Время вышло':c.status==='claimed'?'Получено':ctTime(c.deadline-Date.now())}</span></div><small>Награда: +${fmt(rew[1])} ${ctSym(rew[0])}</small></div><div class="ctactions">${acts}</div></div>`;
+  return `<div class="ctcard ${c.status==='ready'?'done':c.status==='failed'?'failed':''}" data-ct-card="${c.id}" style="--c:${npc.c}"><div class="ctavatar">${npc.e}</div><div class="ctbody"><b>${npc.n}</b><small>${c.n}</small><div class="ctbar"><i style="width:${pct}%"></i></div><div class="ctmeta"><span>${fmt(v)} / ${fmt(c.goal)}</span><span data-ct-time="${c.id}">${c.status==='ready'?'Готово':c.status==='failed'?'Время вышло':c.status==='claimed'?'Получено':ctTime(c.deadline-Date.now())}</span></div><small>Награда: +${fmt(rew[1])} ${ctSym(rew[0])}</small></div><div class="ctactions">${acts}</div></div>`;
  }).join('');
- el.innerHTML=`<div class="cthead"><b>📜 Контракты от NPC-котов</b><small>Активных: ${active} · новые заказы через <b id="ctnext">${ctTime(CT.nextAt-Date.now())}</b> · просроченные просто исчезают, ничего не теряется</small></div>${cards}`;
+ el.innerHTML=`<div class="cthead"><b>📜 Контракты от NPC-котов</b><small>Активных: <b id="ctActive">${active}</b> · новые заказы через <b id="ctnext">${ctTime(CT.nextAt-Date.now())}</b> · просроченные просто исчезают, ничего не теряется</small></div>${cards}`;
 }
 function resetContracts(){try{localStorage.removeItem(CTKEY)}catch(e){}CT={generatedAt:0,nextAt:0,items:[]};saveCT()}
 $('#tab-ct').onclick=e=>{
@@ -1500,6 +1509,30 @@ function catTap(x,y){
 mb.addEventListener('pointerdown',e=>{lastTap=Date.now();catTap(e.clientX,e.clientY)});
 mb.addEventListener('click',e=>{if(Date.now()-lastTap<400)return;const b=mb.getBoundingClientRect();catTap(e.detail?e.clientX:b.left+b.width/2,e.detail?e.clientY:b.top+b.height/3)});
 
+/* Обновляем счётчики достижений и контрактов на месте, без перерисовки вкладки */
+function refreshLiveProgress(){
+ if(!$('#tab-a').hidden){
+  const done=ACHS.filter(a=>AX.got[a.id]).length,head=$('#achDone');
+  if(head)head.textContent=`Выполнено ${done} / ${ACHS.length} · награды приходят сразу`;
+  document.querySelectorAll('#tab-a .ach').forEach((el,i)=>{
+   const a=ACHS[i];if(!a)return;
+   const v=Math.min(a.v(),a.g),bar=el.querySelector('.abar i'),lab=el.querySelector('.at small:last-child');
+   if(bar)bar.style.width=Math.min(100,v/a.g*100)+'%';
+   if(lab)lab.textContent=`${fmt(v)} / ${fmt(a.g)} · награда +${fmt(a.r[1])} ${achSym(a.r[0])}`;
+   el.classList.toggle('done',!!AX.got[a.id]);
+  });
+ }
+ if(!$('#tab-ct').hidden){
+  const active=CT.items.filter(c=>c.status==='active'||c.status==='ready').length,head=$('#ctActive');
+  if(head)head.textContent=String(active);
+  CT.items.forEach(c=>{
+   const card=document.querySelector(`#tab-ct [data-ct-card="${c.id}"]`);if(!card)return;
+   const v=c.status==='new'?0:Math.max(0,ctVal(c.key)-c.base),bar=card.querySelector('.ctbar i'),lab=card.querySelector('.ctmeta span');
+   if(bar)bar.style.width=Math.min(100,v/c.goal*100)+'%';
+   if(lab)lab.textContent=`${fmt(v)} / ${fmt(c.goal)}`;
+  });
+ }
+}
 function upd(){
 const k=R.k;put(k.c,fmt(S.c));put(k.cv,fmt(cv()));put(k.ps,fmt(ps()));put(k.mu,'×'+mult().toFixed(1));put(k.cr,Math.round(crit()*100)+'%');put(k.ml,String(mlvl()));put($('#sklvl'),String(skLvl()));put($('#skpts'),fmt(skAvail()));put($('#burnmul'),'×'+burnMulClick().toFixed(1));put($('#souls'),fmt(S.souls||0));
 let q=0;TT.forEach((t,i)=>{if(S.t>=t[0])q=i});put(k.ttl,TT[q][1]);
@@ -1659,7 +1692,7 @@ function roll(c,batch,crypto){batch=batch||1;const w=c.w.slice();if(w[4])w[4]/=1
 function blurFocus(){try{const a=document.activeElement;if(a&&a!==document.body&&typeof a.blur==='function')a.blur()}catch(e){}}
 
 /* Второй быстрый тап в том же месте — это жест double-tap zoom.
-   Гасим только его, оставляя обычные тапы и щипок нетронутыми. */
+   Гасим его по всему сайту; щипок и двойной клик тоже запрещены ниже. */
 let lastTapAt=0,lastTapX=0,lastTapY=0;
 function antiDoubleTap(e){
   if(e.touches.length>1)return;              // щипок не трогаем
@@ -1672,7 +1705,11 @@ function antiDoubleTap(e){
 
 let busy=0,curCase=-1,cKind='fish',freeGift=null,freeMode=0;
 const M=$('#cm'),st=$('#cs'),cnum=$('#cnum'),cskip=$('#cskip'),cgo=$('#cgo'),qs=$('#cqr');
-M.addEventListener('touchstart',antiDoubleTap,{passive:false});
+/* зум запрещён на всём сайте, а не только в окне кейсов */
+document.addEventListener('touchstart',antiDoubleTap,{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('dblclick',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()},true);
 qs.innerHTML=[1,5,10,25,50,100].map(n=>`<button type="button" data-q="${n}">${n}</button>`).join('');
 const nCases=()=>Math.max(1,Math.min(1000,parseInt(cnum.value,10)||1));
 function syncModalStats(){
@@ -1890,6 +1927,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')cm.classList.remove(
 const el=(Date.now()-S.at)/1000,away=Math.min(el,offCap()/1000)*ps()*offSkill();
 if(el>20&&away>=1){S.c+=away;S.t+=away;toast('Пока тебя не было: +'+fmt(away)+' 🐟')}
 document.addEventListener('selectstart',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
+/* картинки Муси нельзя выделить, перетащить или сохранить долгим нажатием */
+document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(e.target.tagName==='IMG')e.preventDefault()});
+document.querySelectorAll('img').forEach(i=>{i.draggable=false});
 /* ===== Аккаунты, синхронизация, уведомления, подарки, промокоды ===== */
 const ACCK='musya-account-v1',GUESTK='musya-guest-save-v1',SYNCATK='musya-acc-syncat-v1';
 const SAVE_KEYS=[KEY,CKEY,MKEY,AKEY,DKEY,BKEY,CTKEY,MGKEY,STKEY,BNKEY,SKKEY,PKEY];
@@ -2046,7 +2087,7 @@ addEventListener('scroll',syncWtop,{passive:true});syncWtop();
 setInterval(()=>{const a=ps()/10;if(a){S.c+=a;S.t+=a;upd()}},100);
 setInterval(marketTick,2500);
 setInterval(mineTick,1000);
-setInterval(()=>{if(!document.hidden){AX.st.play++;if(AX.st.play%5===0)saveAX()}comboCheck();checkAch();checkDaily();ctCheck();updCtTimers();updStakeTimers();if(!$('#tab-pf').hidden)updDaily()},1000);
+setInterval(()=>{if(!document.hidden){AX.st.play++;if(AX.st.play%5===0)saveAX()}comboCheck();checkAch();checkDaily();ctCheck();updCtTimers();updStakeTimers();refreshLiveProgress();if(!$('#tab-pf').hidden)updDaily()},1000);
 setInterval(save,5000);
 addEventListener('pagehide',()=>{save();saveM();saveCS();saveMG();saveAX();saveDQ();saveBD();saveSKL();saveMG();saveST();saveBN();saveCT();syncSave()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();saveM();saveCS();saveMG();saveAX();saveDQ();saveBD()}});

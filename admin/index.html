@@ -44,6 +44,8 @@ tr.banned{opacity:.45}
 .acts button{font-size:11px;padding:6px 8px}
 .sub{color:#9fb0d0;font-size:12px;margin:0 0 10px}
 img.thumb{width:44px;height:44px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:8px}
+.odot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#9fb0d0;margin-top:8px}
 /* Плавный и аккуратный вид панели */
 body{font-family:"Nunito","Segoe UI Variable Display",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .2s,filter .2s,border-color .2s}
@@ -89,6 +91,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #ffd166;outline-offset
      <div><label>Фильтр</label><select id="filter"><option value="all">Все</option><option value="acc">Аккаунты</option><option value="guest">Гости</option><option value="banned">Заблокированные</option></select></div>
      <button id="refresh">Обновить</button>
     </div>
+    <div class="legend"><span><i class="odot" style="background:#2ecc71"></i> онлайн (&lt;2 мин)</span><span><i class="odot" style="background:#ffd166"></i> недавно (&lt;1 ч)</span><span><i class="odot" style="background:#ff5d6c"></i> оффлайн (&lt;7 дн)</span><span><i class="odot" style="background:#9fb0d0"></i> неактивен (&gt;7 дн)</span></div>
    </div>
    <div class="card" id="editBox" hidden>
     <h2 id="editTitle">Управление аккаунтом</h2>
@@ -199,7 +202,7 @@ function allRows(){
  const byAcc=new Map();
  users.forEach(a=>{const p=players.find(x=>x.account_id===a.id)||{};
   byAcc.set(a.id,{id:a.id,pid:p.id||'',nick:p.nick||a.nick||a.login,login:a.login,acc:true,banned:!!a.banned,
-   fish:p.fish||0,mycr:p.mycr||0,level:p.level||1,ach:p.achievements||[],last_visit:p.last_visit||a.last_login});});
+   fish:p.fish||0,mycr:p.mycr||0,level:p.level||1,ach:p.achievements||[],last_visit:p.last_visit||a.last_login,last_seen:p.last_seen||a.last_seen||a.last_login});});
  players.filter(p=>!p.account_id).forEach(p=>byAcc.set(p.id,{id:p.id,pid:p.id,nick:p.nick||'Гость',login:'',acc:false,banned:!!p.banned,fish:p.fish||0,mycr:p.mycr||0,level:p.level||1,ach:p.achievements||[],last_visit:p.last_visit}));
  return [...byAcc.values()];
 }
@@ -214,7 +217,7 @@ function render(){
  if(f==='banned')rows=rows.filter(p=>p.banned);
  rows.sort((a,b)=>key==='nick'?String(a.nick||'').localeCompare(String(b.nick||'')):(Number(b[key])||0)-(Number(a[key])||0));
  $('#rows').innerHTML=rows.map(p=>`<tr class="${p.banned?'banned':''}">
-  <td><b>${esc(p.nick)}</b><br><small>${esc(p.pid||p.id)}</small></td>
+  <td>${statusDot(p.last_seen||p.last_visit)}<b>${esc(p.nick)}</b><br><small>${esc(p.pid||p.id)}</small></td>
   <td>${p.acc?'<span class="tag">Аккаунт: '+esc(p.login)+'</span>':'<span class="tag guest">Гость</span>'}${p.banned?' <span class="tag ban">бан</span>':''}</td>
   <td>${fmt(p.fish)}</td><td>${fmt(p.mycr)}</td><td>${Number(p.level)||1}</td>
   <td class="ach">${(p.ach||[]).length} achiev: ${esc((p.ach||[]).slice(0,4).join(', '))}</td>
@@ -223,6 +226,14 @@ function render(){
  </tr>`).join('')||'<tr><td colspan="8">Игроков пока нет</td></tr>';
 }
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function statusDot(t){
+ const ms=Date.now()-new Date(t||0).getTime();
+ let c='#9fb0d0',title='неактивен (>7 дней)';
+ if(ms<2*60000){c='#2ecc71';title='онлайн'}
+ else if(ms<60*60000){c='#ffd166';title='был онлайн недавно'}
+ else if(ms<7*86400000){c='#ff5d6c';title='оффлайн'}
+ return '<i class="odot" style="background:'+c+'" title="'+title+'"></i>';
+}
 $('#search').oninput=render;$('#sort').onchange=render;$('#filter').onchange=render;
 document.querySelectorAll('th[data-sort]').forEach(th=>th.onclick=()=>{$('#sort').value=th.dataset.sort;render()});
 $('#rows').onclick=async e=>{

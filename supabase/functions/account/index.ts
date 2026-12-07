@@ -5,6 +5,9 @@ import { accountCookie, accountSession, applyGameReward, cors, cookie, dbFetch, 
 
 const K_MAIN = 'musya-clicker';
 const K_CASES = 'musya-cases-v1';
+const K_SKILLS = 'musya-skills-v1';
+const K_MINE = 'musya-mining-v1';
+const K_BURN = 'musya-burn-v1';
 const TOTAL_SKINS = 27;
 const GIFT_LEVEL = 10;
 const MAX_STATE = 900000;
@@ -24,21 +27,51 @@ function cleanState(raw: any): any {
   return s;
 }
 
-function mergeGuestState(base: any, guest: any): any {
-  if (!guest || !Object.keys(guest).length) return null;
-  if (base?.[K_MAIN]?._guestBound) return null;
+function mergeGuestState(base: any, sources: any[]): any {
+  const list = sources.filter(s => s && typeof s === 'object' && Object.keys(s).length);
+  if (!list.length || base?.[K_MAIN]?._guestBound) return null;
+  const mx = (a: any, b: any) => Math.max(num(a), num(b));
+  const mergeMap = (dst: any, src: any) => {
+    const d = dst && typeof dst === 'object' ? dst : {};
+    Object.keys(src || {}).forEach(k => { d[k] = mx(d[k], src[k]) });
+    return d;
+  };
   const bm = base[K_MAIN] || (base[K_MAIN] = {});
-  const gm = guest[K_MAIN] || {};
   const bc = base[K_CASES] || (base[K_CASES] = {});
-  const gc = guest[K_CASES] || {};
-  bm.c = num(bm.c) + num(gm.c);
-  bm.t = num(bm.t) + num(gm.t);
-  bm.mysr = Math.round((num(bm.mysr) + num(gm.mysr)) * 100) / 100;
-  bm.souls = num(bm.souls) + num(gm.souls);
-  const skins = Array.isArray(bm.s) ? bm.s : [];
-  (Array.isArray(gm.s) ? gm.s : []).forEach((i: any) => { if (!skins.includes(i)) skins.push(i) });
-  bm.s = skins;
-  bc.shards = num(bc.shards) + num(gc.shards);
+  const ba = base['musya-ach-v1'] || (base['musya-ach-v1'] = { got: {}, st: {} });
+  const bs = base[K_SKILLS] || (base[K_SKILLS] = { nodes: {}, spent: 0 });
+  const bg = base[K_MINE] || (base[K_MINE] = {});
+  const bn = base[K_BURN] || (base[K_BURN] = {});
+  ba.got = ba.got && typeof ba.got === 'object' ? ba.got : {};
+  ba.st = ba.st && typeof ba.st === 'object' ? ba.st : {};
+  bs.nodes = bs.nodes && typeof bs.nodes === 'object' ? bs.nodes : {};
+  bg.up = bg.up && typeof bg.up === 'object' ? bg.up : {};
+  bn.lv = bn.lv && typeof bn.lv === 'object' ? bn.lv : {};
+
+  list.forEach(guest => {
+    const gm = guest[K_MAIN] || {};
+    ['c', 't', 'mysr', 'souls'].forEach(k => { bm[k] = mx(bm[k], gm[k]) });
+    const skins = Array.isArray(bm.s) ? bm.s : [];
+    (Array.isArray(gm.s) ? gm.s : []).forEach((i: any) => { if (!skins.includes(i)) skins.push(i) });
+    bm.s = skins;
+    const gc = guest[K_CASES] || {};
+    bc.shards = mx(bc.shards, gc.shards);
+    bc.pity = mx(bc.pity, gc.pity);
+    ['lv', 'cp'].forEach(k => { bc[k] = mergeMap(bc[k], gc[k]) });
+    const ga = guest['musya-ach-v1'] || {};
+    Object.keys(ga.got || {}).forEach(k => { ba.got[k] = 1 });
+    ba.st = mergeMap(ba.st, ga.st);
+    const gs = guest[K_SKILLS] || {};
+    bs.nodes = mergeMap(bs.nodes, gs.nodes);
+    bs.spent = mx(bs.spent, gs.spent);
+    const gg = guest[K_MINE] || {};
+    if (gg.total !== undefined) bg.total = mx(bg.total, gg.total);
+    bg.up = mergeMap(bg.up, gg.up);
+    const gb = guest[K_BURN] || {};
+    if (gb.total !== undefined) bn.total = mx(bn.total, gb.total);
+    bn.lv = mergeMap(bn.lv, gb.lv);
+    Object.keys(guest).forEach(k => { if (base[k] === undefined) base[k] = guest[k] });
+  });
   bm._guestBound = true;
   return base;
 }
@@ -63,6 +96,7 @@ async function getAccount(req: Request): Promise<any> {
   if (!sess?.sub) return null;
   const a = await dbOne(`/rest/v1/accounts?id=eq.${encVal(String(sess.sub))}&select=*`);
   if (!a || a.banned) return null;
+  await touchSeen(a.id);
   return a;
 }
 
@@ -70,6 +104,22 @@ async function playerId(req: Request): Promise<string | null> {
   const raw = await cookie(req, 'musya_pid');
   const v = await verify(raw);
   return v?.id ? String(v.id) : null;
+}
+
+async function guestState(req: Request): Promise<any> {
+  const pid = await playerId(req);
+  if (!pid) return null;
+  const r = await dbOne(`/rest/v1/guest_state?player_id=eq.${encVal(pid)}&select=data`);
+  return r?.data || null;
+}
+
+async function touchSeen(id: string): Promise<void> {
+  try {
+    await dbFetch(`/rest/v1/accounts?id=eq.${encVal(id)}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ last_seen: new Date().toISOString() })
+    });
+  } catch (_) {}
 }
 
 async function syncPlayer(a: any, st: any): Promise<void> {
@@ -135,23 +185,28 @@ Deno.serve(async (req: Request) => {
         });
         const a = Array.isArray(rows) ? rows[0] : rows;
         const st = cleanState(body.state);
-        await saveState(a.id, st);
-        await syncPlayer(a, st);
-        await notify(a.id, 'system', 'Добро пожаловать в Муся-кликер!', 'Аккаунт создан. Прогресс теперь синхронизируется между устройствами.');
+        const merged = mergeGuestState(st, [await guestState(req)]);
+        const finalState = merged || st;
+        await saveState(a.id, finalState);
+        await syncPlayer(a, finalState);
+        await notify(a.id, 'system', 'Добро пожаловать в Муся-кликер!', 'Аккаунт создан. Гостевой прогресс перенесён, данные синхронизируются между устройствами.');
         const token = await sign({ sub: a.id, exp: Date.now() + 30 * 86400000 });
-        return json({ ok: true, account: publicAccount(a), state: st }, 200, { ...h, 'Set-Cookie': accountCookie(req, token) });
+        return json({ ok: true, account: publicAccount(a), state: finalState }, 200, { ...h, 'Set-Cookie': accountCookie(req, token) });
       }
       if (!existing) return json({ error: 'Неверный логин или пароль' }, 401, h);
       const a = await dbOne(`/rest/v1/accounts?id=eq.${encVal(existing.id)}&select=*`);
       const hash = await sha256(`${login}:${a.salt}:${pass}`);
       if (hash !== a.pass_hash || a.banned) return json({ error: 'Неверный логин или пароль' }, 401, h);
+      const incoming = [cleanState(body.state), await guestState(req)];
       let { data, updated_at } = await loadState(a.id);
       if (!data || !Object.keys(data).length) {
         data = cleanState(body.state);
+        const merged = mergeGuestState(data, incoming);
+        if (merged) data = merged;
         await saveState(a.id, data);
       } else {
-        const merged = mergeGuestState(data, cleanState(body.state));
-        if (merged !== data) { data = merged; updated_at = await saveState(a.id, data) }
+        const merged = mergeGuestState(data, incoming);
+        if (merged) { data = merged; updated_at = await saveState(a.id, data) }
       }
       await dbFetch(`/rest/v1/accounts?id=eq.${encVal(a.id)}`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },

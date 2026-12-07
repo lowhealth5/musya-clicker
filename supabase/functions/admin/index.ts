@@ -84,7 +84,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === 'users') {
-      const acc = await dbJson('/rest/v1/accounts?select=id,login,nick,banned,player_id,created_at,last_login&order=last_login.desc&limit=1000');
+      const acc = await dbJson('/rest/v1/accounts?select=id,login,nick,banned,player_id,created_at,last_login,last_seen&order=last_seen.desc&limit=1000');
       const pl = await dbJson('/rest/v1/players?select=id,account_id,nick,fish,mycr,level,achievements,last_visit,banned&order=last_visit.desc&limit=1000');
       return json({ ok: true, accounts: acc, players: pl }, 200, h);
     }
