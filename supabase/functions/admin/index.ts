@@ -136,6 +136,12 @@ Deno.serve(async (req: Request) => {
 
   let b: any = {};
   if (req.method === 'POST') { try { b = await req.json(); } catch (_) {} }
+  /* Модератор не может даже открывать карточку администратора — и, тем более,
+     блокировать, предупреждать или смотреть его историю. */
+  if (!isAdmin && b.id) {
+    const target = await accountById(String(b.id));
+    if (target && target.role === 'admin') return json({ error: 'Нельзя открывать или изменять аккаунт администратора' }, 403, h);
+  }
   const url = Deno.env.get('SUPABASE_URL');
   if (!url) return json({ error: 'db not configured' }, 503, h);
 

@@ -748,6 +748,12 @@ $('#uEditor').onclick=async e=>{
 };
 $('#rows').onclick=e=>{
  const c=e.target.closest('[data-pick]');if(!c)return;
+ const p=allRows().find(x=>x.id===c.dataset.pick);
+ uSelected=null;render();
+ if(ADM_ROLE==='moderator'&&p&&p.role==='admin'){
+  const ed=$('#uEditor');if(ed){ed.hidden=false;ed.innerHTML='<div class="uc-panel"><p class="uc-note" style="font-size:11px;text-align:center;padding:18px 8px">🔒 Администратор</p></div>'}
+  const empty=$('#uEmpty');if(empty)empty.hidden=true;return;
+ }
  uSelected=c.dataset.pick;render();loadHistory();
 };
 $('#search').oninput=()=>render(true);$('#sort').onchange=()=>render(true);$('#filter').onchange=()=>render(true);
