@@ -159,6 +159,7 @@ export function applyGameReward(st: any, r: any): any {
     case 'mycr': main.mysr = Math.round(((Number(main.mysr) || 0) + amount) * 100) / 100; break;
     case 'shard': cases.shards = (Number(cases.shards) || 0) + amount; break;
     case 'soul': main.souls = (Number(main.souls) || 0) + amount; break;
+    case 'skin':
     case 'item': {
       const i = Math.max(0, Math.min(26, Math.floor(Number(r.item) || 0)));
       const list = Array.isArray(main.s) ? main.s : [];
@@ -166,6 +167,19 @@ export function applyGameReward(st: any, r: any): any {
       main.s = list;
       if (!cases.lv || typeof cases.lv !== 'object') cases.lv = {};
       if (!cases.lv[i]) cases.lv[i] = 1;
+      break;
+    }
+    case 'achievement': {
+      const a = st['musya-ach-v1'] && typeof st['musya-ach-v1'] === 'object' ? st['musya-ach-v1'] : (st['musya-ach-v1'] = {});
+      a.got = a.got && typeof a.got === 'object' ? a.got : {};
+      a.got[String(r.achievement || r.item || 'admin')] = 1;
+      break;
+    }
+    case 'boost': {
+      const id = String(r.boost || r.item || '').slice(0, 8);
+      const list = Array.isArray(main.m) ? main.m : [];
+      if (id && !list.includes(id)) list.push(id);
+      main.m = list;
       break;
     }
     case 'case': {

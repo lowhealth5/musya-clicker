@@ -73,6 +73,65 @@ button:active:not(:disabled){transform:translateY(1px) scale(.97)}
 input:focus,select:focus,textarea:focus{outline:2px solid #ffd166;outline-offset:1px}
 .tabs button.on{background:linear-gradient(135deg,#ffc06a,#ff9f1c);box-shadow:0 6px 18px rgba(255,159,28,.35)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* ===== Пульт управления аккаунтами (только раздел «Пользователи») ===== */
+#v-users .uc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+#v-users .uc-shell{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:14px;align-items:start}
+#v-users .uc-side{background:#18233a;border-radius:16px;padding:12px;position:sticky;top:12px}
+#v-users .uc-search-label{display:block;color:#ffd166;font-weight:800;font-size:12px;margin-bottom:5px}
+#v-users .uc-filters{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}
+#v-users .uc-filters input,#v-users .uc-filters select{margin:0;padding:8px;font-size:12px;min-width:0}
+#v-users .uc-sidehead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 8px}
+#v-users .uc-sidehead button{padding:7px 10px;font-size:12px}
+#v-users .uc-list{display:flex;flex-direction:column;gap:7px;max-height:min(58vh,620px);overflow:auto;padding-right:3px}
+#v-users .uc-card{display:grid;grid-template-columns:38px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:13px;background:#0f1829;border:2px solid transparent;cursor:pointer;transition:.18s}
+#v-users .uc-card:hover{border-color:#ff9f1c;transform:translateY(-1px)}
+#v-users .uc-card.on{border-color:#ffd166;background:#1d2b47;box-shadow:0 6px 16px rgba(255,159,28,.18)}
+#v-users .uc-avatar{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,#ffc06a,#ff9f1c);color:#241200;font-size:18px;flex:0 0 auto}
+#v-users .uc-avatar.guest{background:linear-gradient(135deg,#9fb0d0,#64748b);color:#0e1626}
+#v-users .uc-name{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-users .uc-meta{font-size:11px;color:#9fb0d0;display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+#v-users .uc-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+#v-users .uc-tag{font-size:10px;padding:2px 6px;border-radius:99px;background:rgba(255,159,28,.16);color:#ffd166}
+#v-users .uc-tag.guest{background:rgba(159,176,208,.16);color:#c3d0e8}
+#v-users .uc-tag.ban{background:rgba(255,93,108,.22);color:#ff9eaa}
+#v-users .uc-tag.on{background:rgba(46,204,113,.18);color:#7ee2a8}
+#v-users .uc-auto{font-size:11px;color:#9fb0d0;margin:9px 0 0;display:flex;align-items:center;gap:6px}
+#v-users .uc-auto input{width:auto;margin:0}
+#v-users .uc-main{display:flex;flex-direction:column;gap:12px;min-width:0}
+#v-users .uc-hero{background:linear-gradient(135deg,#1e2c49,#18233a);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#v-users .uc-hero .uc-avatar{width:54px;height:54px;font-size:26px;border-radius:14px}
+#v-users .uc-hero h2{margin:0;font-size:19px}
+#v-users .uc-id{font-size:11px;color:#9fb0d0;word-break:break-all}
+#v-users .uc-bals{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+#v-users .uc-bal{background:#0f1829;border-radius:11px;padding:7px 11px;min-width:92px}
+#v-users .uc-bal small{display:block;font-size:10px;color:#9fb0d0}
+#v-users .uc-bal b{font-size:15px;color:#ffd166}
+#v-users .uc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+#v-users .uc-panel{background:#18233a;border-radius:15px;padding:13px;min-width:0}
+#v-users .uc-panel h3{margin:0 0 10px;font-size:14px;color:#ffd166}
+#v-users .uc-row{display:grid;grid-template-columns:minmax(78px,1fr) auto minmax(58px,84px);gap:6px;align-items:center;margin-bottom:7px}
+#v-users .uc-row .uc-btns{display:grid;grid-template-columns:repeat(4,32px);gap:4px;grid-column:1/-1;justify-content:end}
+#v-users .uc-row input,#v-users .uc-row select{margin:0;padding:7px;font-size:12px;min-width:0}
+#v-users .uc-btn{border:0;border-radius:9px;padding:7px 9px;background:#ff9f1c;color:#241200;font-weight:900;font-size:12px;cursor:pointer;min-width:32px}
+#v-users .uc-btn.alt{background:transparent;color:#ffb36b;border:1px solid #ff9f1c}
+#v-users .uc-btn.danger{background:#ff5d6c;color:#2b0006}
+#v-users .uc-btn.wide{width:100%;margin-top:6px}
+#v-users .uc-note{font-size:11px;color:#9fb0d0;margin:0 0 9px}
+#v-users .uc-statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:6px;margin-bottom:8px}
+#v-users .uc-statgrid div{background:#0f1829;border-radius:9px;padding:7px}
+#v-users .uc-statgrid small{display:block;color:#9fb0d0;font-size:10px}
+#v-users .uc-statgrid b{font-size:13px;color:#ffd166}
+#v-users .uc-hist{max-height:210px;overflow:auto;font-size:11px}
+#v-users .uc-hist div{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07);display:flex;gap:8px;justify-content:space-between}
+#v-users .uc-hist small{color:#9fb0d0}
+#v-users .uc-empty{background:#18233a;border-radius:16px;padding:40px 16px;text-align:center;color:#9fb0d0}
+#v-users .flash{animation:ucflash .8s ease}
+@keyframes ucflash{0%{color:#fff;background:rgba(255,209,102,.55);border-radius:6px}100%{color:#ffd166;background:transparent}}
+.uc-toast{position:fixed;right:16px;bottom:16px;z-index:999;background:#18233a;border:2px solid #ff9f1c;color:#fff;border-radius:12px;padding:11px 15px;font-weight:800;box-shadow:0 12px 30px rgba(0,0,0,.4);opacity:0;transform:translateY(12px);pointer-events:none;transition:.25s;max-width:min(340px,90vw)}
+.uc-toast.on{opacity:1;transform:none}
+.uc-toast.bad{border-color:#ff5d6c;color:#ffb9c1}
+@media(max-width:820px){#v-users .uc-shell{grid-template-columns:1fr}#v-users .uc-side{position:static}#v-users .uc-list{max-height:280px}}
+@media(max-width:520px){#v-users .uc-filters{grid-template-columns:1fr}#v-users .uc-bals{margin-left:0;width:100%}#v-users .uc-bal{flex:1;min-width:80px}}
 </style>
 </head>
 <body>
@@ -97,61 +156,26 @@ input:focus,select:focus,textarea:focus{outline:2px solid #ffd166;outline-offset
   </div>
 
   <section class="view" id="v-users">
-   <div class="stats" id="stats"></div>
-   <div class="card" style="margin-top:14px">
-    <div class="row">
-     <div><label>Поиск</label><input id="search" placeholder="ник, логин или ID"></div>
-     <div><label>Сортировка</label><select id="sort">
-      <option value="last_visit">По визиту</option><option value="fish">По рыбкам</option>
-      <option value="mycr">По $MYCR</option><option value="level">По уровню</option><option value="nick">По нику</option>
-     </select></div>
-     <div><label>Фильтр</label><select id="filter"><option value="all">Все</option><option value="acc">Аккаунты</option><option value="guest">Гости</option><option value="banned">Заблокированные</option></select></div>
-     <button id="refresh">Обновить</button>
-    </div>
-    <div class="legend"><span><i class="odot" style="background:#2ecc71"></i> онлайн (&lt;2 мин)</span><span><i class="odot" style="background:#ffd166"></i> недавно (&lt;1 ч)</span><span><i class="odot" style="background:#ff5d6c"></i> оффлайн (&lt;7 дн)</span><span><i class="odot" style="background:#9fb0d0"></i> неактивен (&gt;7 дн)</span></div>
+   <div class="uc-stats" id="stats"></div>
+   <div class="uc-shell">
+    <aside class="uc-side">
+     <label class="uc-search-label">🔎 Поиск игрока</label>
+     <input id="search" placeholder="ник, логин или ID">
+     <div class="uc-filters">
+      <select id="filter"><option value="all">Все игроки</option><option value="acc">Аккаунты</option><option value="guest">Гости</option><option value="banned">Заблокированные</option><option value="online">Онлайн</option></select>
+      <select id="sort"><option value="last_visit">По визиту</option><option value="fish">По рыбкам</option><option value="mycr">По $MYCR</option><option value="level">По уровню</option><option value="nick">По нику</option></select>
+      <select id="uLevel"><option value="all">Уровень: любой</option><option value="1-9">ур. 1–9</option><option value="10-19">ур. 10–19</option><option value="20-26">ур. 20–26</option></select>
+      <input id="uFrom" type="date" title="Активен с">
+      <input id="uTo" type="date" title="Активен до">
+     </div>
+     <div class="uc-sidehead"><b>Игроки</b><button id="refresh">⟳ Обновить</button></div>
+     <div class="uc-list" id="rows"></div>
+     <label class="uc-auto"><input type="checkbox" id="uAuto" checked> автообновление каждые 15 сек</label>
+     <select id="gCase" hidden></select><select id="gItem" hidden></select>
+    </aside>
+    <div class="uc-main" id="uEditor"></div>
+    <div class="uc-empty" id="uEmpty">👈 Выбери игрока в списке — здесь откроется пульт управления</div>
    </div>
-   <div class="card" id="editBox" hidden>
-    <div class="ehead"><h2 id="editTitle">Управление аккаунтом</h2><button class="alt" id="editClose">✕ Закрыть</button></div>
-    <div class="esec">
-     <h3>🎁 Выдача награды</h3>
-     <p class="sub">«Выдать награду» зачисляет сразу. «Подарок» ждёт, пока игрок примет его (нужен 10 уровень Муси).</p>
-     <div class="egrid egrant">
-      <div><label>Тип награды</label><select id="gKind"><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">🎨 Образ</option></select></div>
-      <div><label>Количество</label><input id="gAmount" type="number" min="1" value="1000"></div>
-      <div id="gCaseWrap" hidden><label>Какой кейс</label><select id="gCase"></select></div>
-      <div id="gItemWrap" hidden><label>Какой образ</label><select id="gItem"></select></div>
-      <button id="gGrant">Выдать награду</button>
-       <button class="alt" id="gGift">🎁 Подарок (принять)</button>
-     </div>
-    </div>
-    <div class="esec">
-     <h3>💰 Балансы и уровень</h3>
-     <p class="sub">Чтобы обнулить — оставь поле пустым и нажми кнопку рядом.</p>
-     <div class="egrid ebal">
-      <div><label>🐟 Рыбок — новое значение</label><input id="setFish" type="number" min="0" placeholder="0 = обнулить"></div>
-      <button id="doSetFish">Установить 🐟</button>
-      <div><label>💎 $MYCR — новое значение</label><input id="setMycr" type="number" min="0" step="0.01" placeholder="0 = обнулить"></div>
-      <button id="doSetMycr">Установить 💎</button>
-      <div><label>Уровень Муси (1–26)</label><input id="setLevel" type="number" min="1" max="26" value="1"></div>
-      <button id="doLevel">Установить ур.</button>
-     </div>
-    </div>
-    <div class="esec">
-     <h3>⚙️ Статус аккаунта</h3>
-     <p class="sub">Блокировка, сброс прогресса и удаление.</p>
-     <div class="egrid eactions">
-      <button class="alt" id="doBan">Заблокировать</button>
-      <button class="alt" id="doUnban">Разблокировать</button>
-      <button class="alt" id="doReset">Сбросить прогресс</button>
-      <button class="danger" id="doDelete">Удалить аккаунт</button>
-     </div>
-    </div>
-    <p class="msg" id="editMsg"></p>
-   </div>
-   <div class="card"><table><thead><tr>
-    <th data-sort="nick">ID / Ник</th><th>Аккаунт</th><th data-sort="fish">🐟 Рыбки</th><th data-sort="mycr">💎 $MYCR</th>
-    <th data-sort="level">Уровень</th><th>Достижения</th><th data-sort="last_visit">Визит</th><th>Действия</th>
-   </tr></thead><tbody id="rows"></tbody></table><p class="msg" id="msg"></p></div>
   </section>
 
   <section class="view" id="v-gifts" hidden>
@@ -222,84 +246,208 @@ $('#tabs').onclick=e=>{
  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
  document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+b.dataset.v);
 };
-/* ===== Пользователи ===== */
-async function loadUsers(){
- const r=await req('users');
- if(Array.isArray(r.accounts)){users=r.accounts;players=r.players||[];render()}else $('#msg').textContent=r.error||'Ошибка загрузки';
+/* ===== Пользователи: живой пульт управления ===== */
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let uSelected=null,uBusy=0,uToastT=0,guestStates={};
+const RES=[['fish','🐟','Рыбки'],['mycr','💎','$MYCR'],['shard','🪙','Осколки'],['soul','🐟','Души']];
+function panelToast(text,bad){
+ let el=document.querySelector('.uc-toast');
+ if(!el){el=document.createElement('div');el.className='uc-toast';document.body.appendChild(el)}
+ el.textContent=text;el.classList.toggle('bad',!!bad);el.classList.add('on');
+ clearTimeout(uToastT);uToastT=setTimeout(()=>el.classList.remove('on'),2800);
 }
+function isOnline(p){return Date.now()-new Date(p.last_seen||p.last_visit||0).getTime()<120000}
 function allRows(){
  const byAcc=new Map();
- users.forEach(a=>{const p=players.find(x=>x.account_id===a.id)||{};
+ users.forEach(a=>{const p=players.find(x=>x.account_id===a.id)||{},st=a.state||{},main=st['musya-clicker']||{},cases=st['musya-cases-v1']||{};
   byAcc.set(a.id,{id:a.id,pid:p.id||'',nick:p.nick||a.nick||a.login,login:a.login,acc:true,banned:!!a.banned,
-   fish:p.fish||0,mycr:p.mycr||0,level:p.level||1,ach:p.achievements||[],last_visit:p.last_visit||a.last_login,last_seen:p.last_seen||a.last_seen||a.last_login,state:a.state||{}});});
- players.filter(p=>!p.account_id).forEach(p=>byAcc.set(p.id,{id:p.id,pid:p.id,nick:p.nick||'Гость',login:'',acc:false,banned:!!p.banned,fish:p.fish||0,mycr:p.mycr||0,level:p.level||1,ach:p.achievements||[],last_visit:p.last_visit}));
+   fish:p.fish||0,mycr:p.mycr||0,level:p.level||1,ach:p.achievements||[],last_visit:p.last_visit||a.last_login,last_seen:p.last_seen||a.last_seen||a.last_login,
+   state:st,shards:cases.shards||0,souls:main.souls||0});});
+ players.filter(p=>!p.account_id).forEach(p=>{const st=guestStates[p.id]||{},main=st['musya-clicker']||{},cases=st['musya-cases-v1']||{};
+  byAcc.set(p.id,{id:p.id,pid:p.id,nick:p.nick||'Гость',login:'',acc:false,banned:!!p.banned,fish:p.fish||0,mycr:p.mycr||0,level:p.level||1,
+   ach:p.achievements||[],last_visit:p.last_visit,last_seen:p.last_visit,state:st,shards:cases.shards||0,souls:main.souls||0});});
  return [...byAcc.values()];
 }
-function render(){
- const rowsAll=allRows(),q=($('#search').value||'').toLowerCase().trim(),key=$('#sort').value,f=$('#filter').value;
- const now=Date.now(),today=rowsAll.filter(p=>now-new Date(p.last_visit).getTime()<86400000).length;
- const fish=rowsAll.reduce((a,p)=>a+(Number(p.fish)||0),0),mycr=rowsAll.reduce((a,p)=>a+(Number(p.mycr)||0),0);
- $('#stats').innerHTML=[['Всего игроков',rowsAll.length],['Аккаунтов',users.length],['Активных сегодня',today],['Суммарно рыбок',fmt(fish)],['Суммарно $MYCR',fmt(mycr)]].map(x=>`<div class="stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
- let rows=rowsAll.filter(p=>((p.nick||'')+' '+(p.login||'')+' '+p.id+' '+p.pid).toLowerCase().includes(q));
+function filteredRows(){
+ const q=($('#search').value||'').toLowerCase().trim(),f=$('#filter').value,key=$('#sort').value,lv=$('#uLevel').value,
+  from=$('#uFrom').value,to=$('#uTo').value;
+ let rows=allRows().filter(p=>((p.nick||'')+' '+(p.login||'')+' '+p.id+' '+p.pid).toLowerCase().includes(q));
  if(f==='acc')rows=rows.filter(p=>p.acc);
  if(f==='guest')rows=rows.filter(p=>!p.acc);
  if(f==='banned')rows=rows.filter(p=>p.banned);
+ if(f==='online')rows=rows.filter(p=>isOnline(p));
+ if(lv!=='all'){const [a,b]=lv.split('-').map(Number);rows=rows.filter(p=>p.level>=a&&p.level<=b)}
+ if(from)rows=rows.filter(p=>p.last_visit&&new Date(p.last_visit)>=new Date(from+'T00:00:00'));
+ if(to)rows=rows.filter(p=>p.last_visit&&new Date(p.last_visit)<=new Date(to+'T23:59:59'));
  rows.sort((a,b)=>key==='nick'?String(a.nick||'').localeCompare(String(b.nick||'')):(Number(b[key])||0)-(Number(a[key])||0));
- $('#rows').innerHTML=rows.map(p=>`<tr class="${p.banned?'banned':''}">
-  <td>${statusDot(p.last_seen||p.last_visit)}<b>${esc(p.nick)}</b><br><small>${esc(p.pid||p.id)}</small>${p.acc?('<br><small class="ach">'+esc(progressSummary(p.state))+'</small>'):''}</td>
-  <td>${p.acc?'<span class="tag">Аккаунт: '+esc(p.login)+'</span>':'<span class="tag guest">Гость</span>'}${p.banned?' <span class="tag ban">бан</span>':''}</td>
-  <td>${fmt(p.fish)}</td><td>${fmt(p.mycr)}</td><td>${Number(p.level)||1}</td>
-  <td class="ach">${(p.ach||[]).length} achiev: ${esc((p.ach||[]).slice(0,4).join(', '))}</td>
-  <td>${dt(p.last_visit)}</td>
-  <td><div class="acts"><button data-manage="${esc(p.id)}" ${p.acc?'':'disabled title=" Только аккаунт"'}>Управлять</button><button data-ban="${esc(p.id)}">${p.banned?'Разбан':'Бан'}</button><button class="danger" data-del="${esc(p.id)}">Удалить</button></div></td>
- </tr>`).join('')||'<tr><td colspan="8">Игроков пока нет</td></tr>';
+ return rows;
 }
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function progressSummary(st){
- st=st||{};
- const main=st['musya-clicker']||{},cases=st['musya-cases-v1']||{},skills=st['musya-skills-v1']||{},ach=st['musya-ach-v1']||{},mine=st['musya-mining-v1']||{};
- return 'Образов '+((main.s||[]).length)+'/27 · навыков '+Object.keys(skills.nodes||{}).length+
-  ' · достижений '+Object.keys(ach.got||{}).length+' · осколков '+fmt(cases.shards||0)+
-  ' · майнер '+Object.keys(mine.up||{}).length+' упр.';
+function cardHtml(p){
+ const on=isOnline(p);
+ return `<div class="uc-card${uSelected===p.id?' on':''}" data-pick="${esc(p.id)}">
+  <div class="uc-avatar${p.acc?'':' guest'}">${esc((p.nick||'?').slice(0,1).toUpperCase())}</div>
+  <div><div class="uc-name">${esc(p.nick||'Гость')}</div>
+  <div class="uc-meta">🐟 ${fmt(p.fish)} · 💎 ${fmt(p.mycr)} · ур. ${p.level||1}</div>
+  <div class="uc-tags"><span class="uc-tag${on?' on':''}">${on?'онлайн':'офлайн'}</span>${p.acc?'<span class="uc-tag">'+esc(p.login)+'</span>':'<span class="uc-tag guest">гость</span>'}${p.banned?'<span class="uc-tag ban">бан</span>':''}</div></div>
+ </div>`;
 }
-function statusDot(t){
- const ms=Date.now()-new Date(t||0).getTime();
- let c='#9fb0d0',title='неактивен (>7 дней)';
- if(ms<2*60000){c='#2ecc71';title='онлайн'}
- else if(ms<60*60000){c='#ffd166';title='был онлайн недавно'}
- else if(ms<7*86400000){c='#ff5d6c';title='оффлайн'}
- return '<i class="odot" style="background:'+c+'" title="'+title+'"></i>';
+function render(keepEditor){
+ const all=allRows(),rows=filteredRows(),now=Date.now();
+ const today=all.filter(p=>now-new Date(p.last_visit||0).getTime()<86400000).length;
+ const fish=all.reduce((a,p)=>a+(Number(p.fish)||0),0),mycr=all.reduce((a,p)=>a+(Number(p.mycr)||0),0);
+ $('#stats').innerHTML=[['Всего игроков',all.length],['Аккаунтов',users.length],['Активных сегодня',today],['Суммарно рыбок',fmt(fish)],['Суммарно $MYCR',fmt(mycr)]].map(x=>`<div class="stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
+ $('#rows').innerHTML=rows.map(cardHtml).join('')||'<div class="uc-note">Игроки не найдены — измени фильтры</div>';
+ if(uSelected&&!all.some(x=>x.id===uSelected))uSelected=null;
+ const ed=$('#uEditor');
+ if(uSelected){ed.hidden=false;$('#uEmpty').hidden=true;if(!keepEditor&&!uBusy)renderEditor()}
+ else{ed.hidden=true;ed.innerHTML='';$('#uEmpty').hidden=false}
 }
-$('#search').oninput=render;$('#sort').onchange=render;$('#filter').onchange=render;
-document.querySelectorAll('th[data-sort]').forEach(th=>th.onclick=()=>{$('#sort').value=th.dataset.sort;render()});
-$('#rows').onclick=async e=>{
- const man=e.target.closest('[data-manage]'),ban=e.target.closest('[data-ban]'),del=e.target.closest('[data-del]');
- if(man){editId=man.dataset.manage;const p=allRows().find(x=>x.id===editId);$('#editTitle').textContent='Управление: '+p.nick+' ('+p.login+')';$('#editBox').hidden=false;$('#editMsg').textContent='';$('#setLevel').value=p.level||1;$('#setFish').value=p.fish;$('#setMycr').value=p.mycr;
-   const k=$('#gKind'),sync=()=>{$('#gCaseWrap').hidden=k.value!=='case';$('#gItemWrap').hidden=k.value!=='item'};
-   k.onchange=sync;sync();
+async function loadUsers(silent){
+ const r=await req('users');
+ if(Array.isArray(r.accounts)){users=r.accounts;players=r.players||[];guestStates=r.guestStates||{};render(!!silent)}
+ else if(!silent)panelToast(r.error||'Ошибка загрузки игроков',true);
+}
+function flashVal(key){setTimeout(()=>{const el=$('#rv-'+key);if(el){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}},40)}
+async function act(name,body,okText,flashKey){
+ if(!uSelected)return;
+ uBusy=1;
+ try{
+  const r=await req(name,{id:uSelected,...body});
+  if(!r.ok){panelToast(r.error||'Не удалось выполнить действие',true);return}
+  panelToast(okText||'Готово ✓');
+  if(flashKey)flashVal(flashKey);
+  await loadUsers(true);
+  if(name==='delete'){uSelected=null;render()}
+  else{renderEditor();loadHistory()}
+ }finally{uBusy=0}
+}
+function resRow(key,icon,label,value,step){
+ return `<div class="uc-row"><span>${icon} ${label}</span><b id="rv-${key}">${fmt(value)}</b><input id="in-${key}" type="number" min="0" step="${step}" value="${step==='0.01'?'1':'1000'}"><div class="uc-btns"><button class="uc-btn" data-res="${key}" data-mode="add" title="Добавить">+</button><button class="uc-btn alt" data-res="${key}" data-mode="sub" title="Списать">−</button><button class="uc-btn alt" data-res="${key}" data-mode="set" title="Установить">=</button><button class="uc-btn danger" data-res="${key}" data-mode="zero" title="Обнулить">∅</button></div></div>`;
+}
+const statCell=(label,value)=>`<div><small>${label}</small><b>${value}</b></div>`;
+function renderEditor(){
+ const p=allRows().find(x=>x.id===uSelected);if(!p)return;
+ const st=p.state||{},main=st['musya-clicker']||{},cases=st['musya-cases-v1']||{},skills=st['musya-skills-v1']||{},ach=st['musya-ach-v1']||{},mine=st['musya-mining-v1']||{},stk=st['musya-staking-v1']||{},bn=st['musya-burn-v1']||{},mk=st['musya-market-v1']||{},dq=st['musya-daily-v1']||{},ct=st['musya-contracts-v1']||{};
+ const on=isOnline(p),tags=`<span class="uc-tag${on?' on':''}">${on?'онлайн':'офлайн'}</span>${p.acc?'<span class="uc-tag">'+esc(p.login)+'</span>':'<span class="uc-tag guest">гость</span>'}${p.banned?'<span class="uc-tag ban">бан</span>':''}`;
+ const stats=[
+  statCell('Образов',(main.s||[]).length+'/27'),statCell('Навыков',Object.keys(skills.nodes||{}).length),
+  statCell('Достижений',Object.keys(ach.got||{}).length),statCell('Осколков',fmt(cases.shards||0)),
+  statCell('Кейсов открыто',(cases.hist||[]).length),statCell('Майнер ур.',Object.keys(mine.up||{}).length),
+  statCell('Стейков',(stk.pools||[]).length),statCell('Сожжено $MYCR',fmt(bn.total||0)),
+  statCell('Сделок',(mk.stats?.trades)||0),statCell('Streak',dq.streak||0),
+  statCell('Контрактов',(ct.items||[]).length),statCell('Обнулений',main.rc||0)
+ ].join('');
+ const detail=[['Клики',(main.u?.clicks)||0],['Всего заработано',fmt(main.t||0)],['$MYCR куплено',fmt(mk.stats?.bought||0)],
+  ['Лучшая сделка',fmt(mk.stats?.best||0)],['Души',fmt(main.souls||0)],['Бонусы клика',(main.m||[]).length],
+  ['Уровень навыков',Object.keys(skills.nodes||{}).length],['Последний вход',dt(p.last_visit)],['ID игрока',p.pid||p.id]].map(x=>`<div><small>${x[0]}</small><b>${esc(String(x[1]))}</b></div>`).join('');
+ $('#uEditor').innerHTML=`
+  <div class="uc-hero"><div class="uc-avatar${p.acc?'':' guest'}">${esc((p.nick||'?').slice(0,1).toUpperCase())}</div>
+   <div><h2>${esc(p.nick||'Гость')}</h2><div class="uc-id">${p.acc?esc(p.login)+' · ':''}${esc(p.pid||p.id)} · визит ${dt(p.last_visit)}</div><div class="uc-tags">${tags}</div></div>
+   <div class="uc-bals"><div class="uc-bal"><small>🐟 Рыбки</small><b id="rv-fish">${fmt(p.fish)}</b></div><div class="uc-bal"><small>💎 $MYCR</small><b id="rv-mycr">${fmt(p.mycr)}</b></div><div class="uc-bal"><small>🪙 Осколки</small><b id="rv-shard">${fmt(p.shards)}</b></div><div class="uc-bal"><small>🐟 Души</small><b id="rv-soul">${fmt(p.souls)}</b></div><div class="uc-bal"><small>Уровень</small><b id="rv-level">${p.level||1}</b></div></div>
+  </div>
+  <div class="uc-note" id="uMsg">Изменения применяются сразу и сохраняются в базе — перезагружать страницу не нужно.</div>
+  <div class="uc-grid">
+   <section class="uc-panel"><h3>💰 Ресурсы</h3><p class="uc-note">Сумма в поле: + добавить, − списать, = установить, ∅ обнулить.</p>
+    ${resRow('fish','🐟','Рыбки',p.fish,'1')}${resRow('mycr','💎','$MYCR',p.mycr,'0.01')}${resRow('shard','🪙','Осколки',p.shards,'1')}${resRow('soul','🐟','Души',p.souls,'1')}</section>
+   <section class="uc-panel"><h3>⬆️ Уровень Муси</h3><p class="uc-note">Сейчас <b id="vl-level">${p.level||1}</b> из 26. Уровень зависит от общего заработанного.</p>
+    <div class="uc-row"><span>Количество</span><b>±</b><input id="in-level" type="number" min="1" max="26" value="1"><div class="uc-btns" style="grid-template-columns:repeat(3,1fr)"><button class="uc-btn" data-lv="up" title="Повысить">+</button><button class="uc-btn alt" data-lv="down" title="Понизить">−</button><button class="uc-btn alt" data-lv="set" title="Установить">=</button></div></div></section>
+   <section class="uc-panel"><h3>🎁 Награды</h3><p class="uc-note">«Выдать» — сразу на баланс. «Подарок» — игрок примет сам.</p>
+    <div class="uc-row"><select id="gKind"><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">🎨 Образ Муси</option><option value="achievement">🏆 Достижение</option><option value="boost">⚡ Буст</option></select><input id="gAmount" type="number" min="1" value="1000"></div>
+    <div class="uc-row" id="uCaseWrap" hidden><select id="uCase">${caseOpts}</select></div>
+    <div class="uc-row" id="uItemWrap" hidden><select id="uItem">${Array.from({length:27},(_,i)=>`<option value="${i}">${i}: ${SKN[Math.min(5,Math.floor(i/4.5))]} ${i+1}</option>`).join('')}</select></div>
+    <div class="uc-row" id="uAchWrap" hidden><input id="uAch" placeholder="ID достижения, например click100" value="admin_gift"></div>
+    <div class="uc-row" id="uBoostWrap" hidden><input id="uBoost" placeholder="ID буста, например B1" value="B1"></div>
+    <button class="uc-btn wide" data-grant>🎉 Выдать сразу</button><button class="uc-btn alt wide" data-gift>🎁 Подарок на принятие</button></section>
+   <section class="uc-panel"><h3>🧹 Прогресс</h3><div class="uc-statgrid">${stats}</div>
+    <button class="uc-btn alt wide" data-stats>📊 Полная статистика</button><div class="uc-statgrid" id="uStatsBox" hidden>${detail}</div>
+    <p class="uc-note" style="margin-top:9px">Сброс отдельной системы не трогает остальные.</p>
+    <div class="uc-grid" style="grid-template-columns:1fr 1fr"><button class="uc-btn alt" data-reset="cases">Кейсы</button><button class="uc-btn alt" data-reset="skills">Навыки</button><button class="uc-btn alt" data-reset="collection">Коллекцию</button><button class="uc-btn alt" data-reset="achievements">Достижения</button><button class="uc-btn alt" data-reset="market">Биржу</button><button class="uc-btn alt" data-reset="mining">Майнер</button><button class="uc-btn danger" data-reset="all">Весь прогресс</button></div></section>
+   <section class="uc-panel"><h3>🛡️ Модерация</h3><p class="uc-note">Блокировка и удаление требуют подтверждения. Гость и аккаунт — одинаково.</p>
+    <div class="uc-grid" style="grid-template-columns:1fr 1fr"><button class="uc-btn alt" data-ban>${p.banned?'🔓 Разблокировать':'⛔ Заблокировать'}</button><button class="uc-btn danger" data-del>🗑 Удалить</button></div></section>
+   <section class="uc-panel"><h3>✉️ Личные сообщения</h3><p class="uc-note">${p.acc?'Придёт в «Уведомления» игрока.':'У гостя нет аккаунта — сообщение отправить нельзя.'}</p>
+    <input id="uNotifyTitle" placeholder="Заголовок (необязательно)" ${p.acc?'':'disabled'}>
+    <input id="uNotifyBody" placeholder="Текст сообщения" ${p.acc?'':'disabled'}>
+    <button class="uc-btn wide" data-notify ${p.acc?'':'disabled'}>📨 Отправить</button><button class="uc-btn alt wide" data-warn ${p.acc?'':'disabled'}>⚠️ Предупреждение</button></section>
+  </div>
+  <section class="uc-panel"><h3>📜 История действий</h3><div class="uc-hist" id="uHist">Загрузка…</div></section>`;
+ const kind=$('#gKind'),sync=()=>{
+  $('#uCaseWrap').hidden=kind.value!=='case';$('#uItemWrap').hidden=kind.value!=='item';
+  $('#uAchWrap').hidden=kind.value!=='achievement';$('#uBoostWrap').hidden=kind.value!=='boost';
+ };
+ kind.onchange=sync;sync();
+}
+async function loadHistory(){
+ if(!uSelected)return;
+ const r=await req('account_history',{id:uSelected}),box=$('#uHist');
+ if(!box)return;
+ if(!r.ok){box.textContent=r.error||'Ошибка';return}
+ box.innerHTML=(r.list||[]).slice(0,40).map(x=>`<div><span>${esc(x.action)} · ${esc(String(JSON.stringify(x.details||{})).slice(0,110))}</span><small>${dt(x.created_at)}</small></div>`).join('')||'<small>Действий пока нет</small>';
+}
+$('#uEditor').onclick=async e=>{
+ const b=e.target.closest('[data-res],[data-lv],[data-grant],[data-gift],[data-reset],[data-ban],[data-del],[data-warn],[data-notify],[data-stats]');
+ if(!b||!uSelected)return;
+ const p=allRows().find(x=>x.id===uSelected);if(!p)return;
+ if(b.dataset.res){
+  const key=b.dataset.res,mode=b.dataset.mode,val=Number($('#in-'+key).value)||0;
+  if(mode!=='zero'&&val<=0){panelToast('Введи сумму больше нуля',true);return}
+  act('resource_change',{field:key,mode,value:val},'Ресурс обновлён',key);return;
+ }
+ if(b.dataset.lv){
+  const mode=b.dataset.lv,val=Number($('#in-level').value)||0;
+  if(mode!=='set'&&val<=0){panelToast('Введи количество уровней',true);return}
+  if(mode==='set'&&val<1){panelToast('Минимальный уровень — 1',true);return}
+  const body=mode==='set'?{mode:'set',value:val}:{mode:'delta',value:mode==='down'?-val:val};
+  act('level_change',body,'Уровень обновлён','level');return;
+ }
+ if(b.dataset.grant||b.dataset.gift){
+  const reward=rewardFrom($('#gKind'),$('#gAmount').value,'#uCase','#uItem','#uAch','#uBoost');
+  if(b.dataset.gift){
+   if(!p.acc){panelToast('Подарок можно отправить только зарегистрированному игроку',true);return}
+   const r=await req('gift_create',{id:uSelected,reward,message:'Подарок от администратора'});
+   panelToast(r.ok?'Подарок создан — ждёт принятия':(r.error||'Ошибка'),!r.ok);
+   if(r.ok){await loadGifts();loadHistory()}return;
   }
- if(ban){const id=ban.dataset.ban;const p=allRows().find(x=>x.id===id);
-  if(p.acc)await req(p.banned?'unban_account':'ban_account',{id});else await req('ban',{id,banned:!p.banned});await loadUsers()}
- if(del&&confirm('Удалить аккаунт/игрока и весь его прогресс?')){
-  const id=del.dataset.del,p=allRows().find(x=>x.id===id);
-  if(p&&p.acc)await req('delete_account',{id});else await req('delete',{id});await loadUsers()}
+  act('grant',{reward,message:'Награда от администратора'},'Награда выдана 🎉');return;
+ }
+ if(b.dataset.reset){
+  const sys=b.dataset.reset,label=sys==='all'?'весь прогресс':sys;
+  if(!confirm(`Сбросить ${label}? Это действие нельзя отменить.`))return;
+  act('reset_system',{system:sys},'Прогресс сброшен');return;
+ }
+ if(b.dataset.ban){
+  if(!p.banned&&!confirm('Заблокировать этого игрока?'))return;
+  const action=p.acc?(p.banned?'unban_account':'ban_account'):(p.banned?'unban':'ban');
+  act(action,{},p.banned?'Игрок разблокирован':'Игрок заблокирован');return;
+ }
+ if(b.dataset.del){
+  if(!confirm('Удалить игрока и весь его прогресс без возможности восстановления?'))return;
+  act(p.acc?'delete_account':'delete',{},'Игрок удалён');return;
+ }
+ if(b.dataset.warn||b.dataset.notify){
+  const text=$('#uNotifyBody').value.trim();
+  if(!text){panelToast('Введи текст сообщения',true);return}
+  const body={message:text};if(b.dataset.notify)body.title=$('#uNotifyTitle').value.trim();
+  act(b.dataset.warn?'warn':'notify_send',body,b.dataset.warn?'Предупреждение отправлено':'Сообщение отправлено');return;
+ }
+ if(b.dataset.stats){const box=$('#uStatsBox');if(box)box.hidden=!box.hidden}
 };
-$('#editClose').onclick=()=>{$('#editBox').hidden=true;editId=null};
-function rewardFrom(sel,amt){
+$('#rows').onclick=e=>{
+ const c=e.target.closest('[data-pick]');if(!c)return;
+ uSelected=c.dataset.pick;render();loadHistory();
+};
+$('#search').oninput=()=>render(true);$('#sort').onchange=()=>render(true);$('#filter').onchange=()=>render(true);
+$('#uLevel').onchange=()=>render(true);$('#uFrom').onchange=()=>render(true);$('#uTo').onchange=()=>render(true);
+$('#refresh').onclick=()=>loadUsers();
+setInterval(()=>{if(!$('#uAuto').checked||document.hidden||uBusy||$('#panel').hidden)return;loadUsers(true)},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#panel').hidden)loadUsers(true)});
+function rewardFrom(sel,amt,caseSel,itemSel,achSel,boostSel){
  const kind=sel.value,amount=Math.max(1,Math.floor(Number(amt)||1)),r={kind,amount};
- if(kind==='case'){const v=$('#gCase').value;r.caseKind=v[0]==='c'?'crypto':'fish';r.caseIndex=+v.slice(1)}
- if(kind==='item')r.item=+$('#gItem').value;
+ if(kind==='case'){const v=$(caseSel||'#gCase').value;r.caseKind=v[0]==='c'?'crypto':'fish';r.caseIndex=+v.slice(1)}
+ if(kind==='item'||kind==='skin')r.item=+$(itemSel||'#gItem').value;
+ if(kind==='achievement')r.achievement=$(achSel||'#uAch').value.trim()||'admin_gift';
+ if(kind==='boost')r.boost=$(boostSel||'#uBoost').value.trim()||'B1';
  return r;
 }
-$('#gGrant').onclick=async()=>{const r=await req('grant',{id:editId,reward:rewardFrom($('#gKind'),$('#gAmount')),message:'Награда от администратора'});$('#editMsg').textContent=r.ok?'Награда выдана':(r.error||'Ошибка');if(r.ok)await loadUsers()};
-$('#gGift').onclick=async()=>{const r=await req('gift_create',{id:editId,reward:rewardFrom($('#gKind'),$('#gAmount')),message:'Подарок от администратора'});$('#editMsg').textContent=r.ok?'Подарок создан — ждёт принятия':(r.error||'Ошибка');if(r.ok){await loadUsers();await loadGifts()}};
-$('#doSetFish').onclick=async()=>{const r=await req('balance_set',{id:editId,field:'fish',value:Number($('#setFish').value)||0});$('#editMsg').textContent=r.ok?'Баланс установлен':(r.error||'Ошибка');if(r.ok)await loadUsers()};
-$('#doSetMycr').onclick=async()=>{const r=await req('balance_set',{id:editId,field:'mycr',value:Number($('#setMycr').value)||0});$('#editMsg').textContent=r.ok?'Баланс установлен':(r.error||'Ошибка');if(r.ok)await loadUsers()};
-$('#doLevel').onclick=async()=>{const r=await req('level_set',{id:editId,level:Number($('#setLevel').value)||1});$('#editMsg').textContent=r.ok?'Уровень изменён':(r.error||'Ошибка');if(r.ok)await loadUsers()};
-$('#doBan').onclick=async()=>{await req('ban_account',{id:editId});$('#editMsg').textContent='Аккаунт заблокирован';await loadUsers()};
-$('#doUnban').onclick=async()=>{await req('unban_account',{id:editId});$('#editMsg').textContent='Аккаунт разблокирован';await loadUsers()};
-$('#doReset').onclick=async()=>{if(!confirm('Сбросить весь прогресс аккаунта?'))return;await req('reset_progress',{id:editId});$('#editMsg').textContent='Прогресс сброшен';await loadUsers()};
-$('#doDelete').onclick=async()=>{if(!confirm('Удалить аккаунт без возможности восстановления?'))return;await req('delete_account',{id:editId});$('#editBox').hidden=true;editId=null;await loadUsers()};
 /* ===== Подарки ===== */
 async function loadGifts(){const r=await req('gifts_log');if(r.ok){gifts=r.gifts||[];accs=r.accounts||[];renderGifts()}}
 function rewardText(x){const m={fish:'🐟',mycr:'💎',shard:'🪙',soul:'🐟 душ',item:'🎨 образ',case:'🎁 кейс'};return (m[x.kind]||x.kind)+' '+(x.kind==='item'?'#'+x.item:(x.kind==='case'?(x.caseKind==='crypto'?'💎':'🐟')+' #'+x.caseIndex:x.amount))}

@@ -23,6 +23,35 @@ async function stateOf(id: string) {
   const r = await dbOne(`/rest/v1/account_state?account_id=eq.${encVal(id)}&select=data`);
   return r?.data || {};
 }
+const gameLevel = (t: any): number => { let l = 1; for (let i = 1; i < LV.length; i++) { if (n(t) >= LV[i]) l = i + 1; else break } return l };
+
+/* Единая цель управления: зарегистрированный аккаунт или гость. */
+async function targetOf(id: string): Promise<any> {
+  const acc = await accountById(id);
+  if (acc) return { kind: 'account', row: acc, state: await stateOf(acc.id) };
+  const pl = await dbOne(`/rest/v1/players?id=eq.${encVal(id)}&select=*`);
+  if (!pl) return null;
+  const gs = await dbOne(`/rest/v1/guest_state?player_id=eq.${encVal(id)}&select=data`);
+  return { kind: 'guest', row: pl, state: gs?.data || {} };
+}
+async function saveTarget(t: any, st: any): Promise<void> {
+  if (t.kind === 'account') return saveState(t.row.id, st);
+  await post('/rest/v1/guest_state?on_conflict=player_id', { player_id: t.row.id, data: st, updated_at: new Date().toISOString() }, 'resolution=merge-duplicates,return=minimal');
+}
+async function syncTarget(t: any, st: any): Promise<void> {
+  const main = st?.['musya-clicker'] || {};
+  if (t.kind === 'account') return syncPlayer(t.row, st);
+  await patch(`/rest/v1/players?id=eq.${encVal(t.row.id)}`, {
+    nick: t.row.nick || 'Гость', fish: Math.floor(n(main.c)), mycr: Math.round(n(main.mysr) * 100) / 100,
+    level: gameLevel(main.t), achievements: Object.keys((st?.['musya-ach-v1'] || {}).got || {}), last_visit: new Date().toISOString()
+  });
+}
+async function targetNotify(t: any, title: string, body: string, data: any = {}): Promise<boolean> {
+  if (t.kind !== 'account') return false;
+  await notify(t.row.id, 'admin', title, body, data);
+  return true;
+}
+
 async function syncPlayer(a: any, st: any) {
   if (!a.player_id) return;
   const main = st?.['musya-clicker'] || {};
@@ -89,48 +118,150 @@ Deno.serve(async (req: Request) => {
       /* Полный снимок прогресса — админка видит те же системы, что и игрок */
       const states = await dbJson('/rest/v1/account_state?select=account_id,data&limit=1000');
       const byId = new Map((states || []).map((s: any) => [s.account_id, s.data || {}]));
-      return json({ ok: true, accounts: (acc || []).map((a: any) => ({ ...a, state: byId.get(a.id) || {} })), players: pl }, 200, h);
+      /* Гости хранят прогресс отдельно — пульт видит и их данные тоже. */
+      const guest = await dbJson('/rest/v1/guest_state?select=player_id,data&limit=1000');
+      const byGuest = new Map((guest || []).map((g: any) => [g.player_id, g.data || {}]));
+      return json({ ok: true, accounts: (acc || []).map((a: any) => ({ ...a, state: byId.get(a.id) || {} })), players: pl, guestStates: Object.fromEntries(byGuest) }, 200, h);
     }
 
-    /* ===== Начисления и балансы ===== */
+    /* ===== Ресурсы, уровень и награды (одинаково для гостей и аккаунтов) ===== */
+    if (action === 'resource_change') {
+      const t = await targetOf(String(b.id || ''));
+      if (!t) return json({ error: 'Игрок не найден' }, 404, h);
+      const field = String(b.field || ''), mode = String(b.mode || 'add');
+      if (!['fish', 'mycr', 'shard', 'soul'].includes(field)) return json({ error: 'Неизвестный ресурс' }, 400, h);
+      if (!['add', 'sub', 'set', 'zero'].includes(mode)) return json({ error: 'Неизвестная операция' }, 400, h);
+      const st = t.state;
+      st['musya-clicker'] = st['musya-clicker'] && typeof st['musya-clicker'] === 'object' ? st['musya-clicker'] : {};
+      st['musya-cases-v1'] = st['musya-cases-v1'] && typeof st['musya-cases-v1'] === 'object' ? st['musya-cases-v1'] : {};
+      const holder = field === 'shard' ? st['musya-cases-v1'] : st['musya-clicker'];
+      const key = field === 'fish' ? 'c' : field === 'mycr' ? 'mysr' : field === 'shard' ? 'shards' : 'souls';
+      const cur = n(holder[key]), val = Math.max(0, n(b.value));
+      const next = mode === 'zero' ? 0 : mode === 'set' ? val : mode === 'add' ? cur + val : cur - val;
+      holder[key] = field === 'mycr' ? Math.round(Math.max(0, next) * 100) / 100 : Math.max(0, Math.floor(next));
+      await saveTarget(t, st);
+      await syncTarget(t, st);
+      await logAdmin('resource_change', String(t.row.login || t.row.nick || ''), { accountId: t.row.id, field, mode, value: holder[key] });
+      return json({ ok: true, value: holder[key], state: st }, 200, h);
+    }
+
+    if (action === 'level_change') {
+      const t = await targetOf(String(b.id || ''));
+      if (!t) return json({ error: 'Игрок не найден' }, 404, h);
+      const st = t.state;
+      st['musya-clicker'] = st['musya-clicker'] && typeof st['musya-clicker'] === 'object' ? st['musya-clicker'] : {};
+      const cur = gameLevel(st['musya-clicker'].t);
+      const delta = Math.floor(n(b.value));
+      const lv = Math.min(LV.length, Math.max(1, b.mode === 'set' ? delta : cur + delta));
+      st['musya-clicker'].t = LV[lv - 1];
+      await saveTarget(t, st);
+      await syncTarget(t, st);
+      await logAdmin('level_change', String(t.row.login || t.row.nick || ''), { accountId: t.row.id, level: lv, mode: b.mode || 'delta' });
+      return json({ ok: true, level: lv }, 200, h);
+    }
+
     if (action === 'grant') {
-      const a = await accountById(String(b.id || ''));
-      if (!a) return json({ error: 'Аккаунт не найден' }, 404, h);
+      const t = await targetOf(String(b.id || ''));
+      if (!t) return json({ error: 'Игрок не найден' }, 404, h);
       const reward = b.reward;
-      if (!reward || !['fish', 'mycr', 'shard', 'soul', 'item', 'case'].includes(reward.kind)) return json({ error: 'Неизвестная награда' }, 400, h);
-      const st = await stateOf(a.id);
-      applyGameReward(st, reward);
-      await saveState(a.id, st);
-      await syncPlayer(a, st);
-      await notify(a.id, 'admin', 'Награда от администратора', String(b.message || b.title || 'Вам начислена награда'), { reward });
-      await logAdmin('grant', a.login, { reward, message: b.message || '' });
-      return json({ ok: true }, 200, h);
+      if (!reward || !['fish', 'mycr', 'shard', 'soul', 'item', 'skin', 'case', 'achievement', 'boost'].includes(reward.kind)) return json({ error: 'Неизвестная награда' }, 400, h);
+      if (n(reward.amount) > 1e12) return json({ error: 'Слишком большое количество' }, 400, h);
+      applyGameReward(t.state, reward);
+      await saveTarget(t, t.state);
+      await syncTarget(t, t.state);
+      await targetNotify(t, 'Награда от администратора', String(b.message || b.title || 'Вам начислена награда'), { reward });
+      await logAdmin('grant', String(t.row.login || t.row.nick || ''), { accountId: t.row.id, reward, message: b.message || '' });
+      return json({ ok: true, state: t.state }, 200, h);
     }
 
     if (action === 'balance_set') {
-      const a = await accountById(String(b.id || ''));
-      if (!a) return json({ error: 'Аккаунт не найден' }, 404, h);
-      const field = b.field === 'mycr' ? 'mysr' : b.field === 'fish' ? 'c' : null;
-      if (!field) return json({ error: 'Неверное поле' }, 400, h);
-      const st = await stateOf(a.id);
-      st['musya-clicker'] = st['musya-clicker'] || {};
-      st['musya-clicker'][field] = Math.max(0, n(b.value));
-      await saveState(a.id, st);
-      await syncPlayer(a, st);
-      await notify(a.id, 'admin', 'Баланс изменён', `Администратор установил ${field === 'c' ? '🐟 Рыбки' : '💎 $MYCR'}: ${b.value}`);
-      await logAdmin('balance_set', a.login, { field, value: n(b.value) });
-      return json({ ok: true }, 200, h);
+      const t = await targetOf(String(b.id || ''));
+      if (!t) return json({ error: 'Игрок не найден' }, 404, h);
+      const field = String(b.field || '');
+      if (!['fish', 'mycr', 'shard', 'soul'].includes(field)) return json({ error: 'Неверное поле' }, 400, h);
+      const st = t.state;
+      st['musya-clicker'] = st['musya-clicker'] && typeof st['musya-clicker'] === 'object' ? st['musya-clicker'] : {};
+      st['musya-cases-v1'] = st['musya-cases-v1'] && typeof st['musya-cases-v1'] === 'object' ? st['musya-cases-v1'] : {};
+      const holder = field === 'shard' ? st['musya-cases-v1'] : st['musya-clicker'];
+      const key = field === 'fish' ? 'c' : field === 'mycr' ? 'mysr' : field === 'shard' ? 'shards' : 'souls';
+      holder[key] = Math.max(0, n(b.value));
+      await saveTarget(t, st);
+      await syncTarget(t, st);
+      await logAdmin('balance_set', String(t.row.login || t.row.nick || ''), { accountId: t.row.id, field, value: holder[key] });
+      return json({ ok: true, value: holder[key] }, 200, h);
     }
 
     if (action === 'level_set') {
-      const a = await accountById(String(b.id || ''));
-      if (!a) return json({ error: 'Аккаунт не найден' }, 404, h);
-      const st = setLevel(await stateOf(a.id), n(b.level));
-      await saveState(a.id, st);
-      await syncPlayer(a, st);
-      await notify(a.id, 'admin', 'Уровень Муси изменён', `Новый уровень: ${n(b.level)}`);
-      await logAdmin('level_set', a.login, { level: n(b.level) });
+      const t = await targetOf(String(b.id || ''));
+      if (!t) return json({ error: 'Игрок не найден' }, 404, h);
+      const st = setLevel(t.state, n(b.level));
+      await saveTarget(t, st);
+      await syncTarget(t, st);
+      await logAdmin('level_set', String(t.row.login || t.row.nick || ''), { accountId: t.row.id, level: n(b.level) });
       return json({ ok: true }, 200, h);
+    }
+
+    /* ===== Выборочный и полный сброс прогресса ===== */
+    if (action === 'reset_system') {
+      const t = await targetOf(String(b.id || ''));
+      if (!t) return json({ error: 'Игрок не найден' }, 404, h);
+      const sys = String(b.system || '');
+      const allowed = ['cases', 'skills', 'collection', 'achievements', 'board', 'daily', 'mining', 'staking', 'burn', 'market', 'contracts', 'all'];
+      if (!allowed.includes(sys)) return json({ error: 'Неизвестная система' }, 400, h);
+      const st = t.state;
+      st['musya-clicker'] = st['musya-clicker'] && typeof st['musya-clicker'] === 'object' ? st['musya-clicker'] : {};
+      const main = st['musya-clicker'];
+      if (sys === 'all') {
+        const mycr = n(main.mysr), rc = n(main.rc);
+        Object.keys(st).forEach(k => delete st[k]);
+        st['musya-clicker'] = { c: 0, t: 0, u: {}, m: [], s: [0], sel: 0, cb: [], mysr: mycr, rc, resetAt: Date.now(), at: Date.now() };
+        if (t.kind === 'account' && t.row.player_id) await del(`/rest/v1/guest_state?player_id=eq.${encVal(t.row.player_id)}`);
+      } else if (sys === 'cases') st['musya-cases-v1'] = { shards: 0, pity: 0, lv: {}, cp: {}, hist: [] };
+      else if (sys === 'skills') st['musya-skills-v1'] = { nodes: {}, spent: 0 };
+      else if (sys === 'collection') {
+        main.s = [0]; main.sel = 0;
+        st['musya-cases-v1'] = st['musya-cases-v1'] || {};
+        st['musya-cases-v1'].lv = {};
+      }
+      else if (sys === 'achievements') st['musya-ach-v1'] = { st: {}, got: {} };
+      else if (sys === 'board') st['musya-board-v1'] = { rows: [], sort: 'fish' };
+      else if (sys === 'daily') st['musya-daily-v1'] = { day: '', tasks: [], done: [], base: {}, streak: 0, lastDone: '', maxCombo: 0 };
+      else if (sys === 'mining') st['musya-mining-v1'] = { last: 0, total: 0, up: {} };
+      else if (sys === 'staking') st['musya-staking-v1'] = { pools: [] };
+      else if (sys === 'burn') st['musya-burn-v1'] = { total: 0, lv: { click: 0, pass: 0 } };
+      else if (sys === 'market') st['musya-market-v1'] = { p: [], price: 1, orders: [], pos: { amt: 0, avg: 0 }, stats: { trades: 0, pnl: 0, best: 0, worst: 0 }, eq: [], log: [] };
+      else if (sys === 'contracts') st['musya-contracts-v1'] = { generatedAt: 0, nextAt: 0, items: [] };
+      await saveTarget(t, st);
+      await syncTarget(t, st);
+      await targetNotify(t, 'Прогресс изменён', `Администратор сбросил: ${sys === 'all' ? 'весь прогресс' : sys}`);
+      await logAdmin('reset_system', String(t.row.login || t.row.nick || ''), { accountId: t.row.id, system: sys });
+      return json({ ok: true, state: st }, 200, h);
+    }
+
+    /* ===== Личные сообщения и предупреждения ===== */
+    if (action === 'warn' || action === 'notify_send') {
+      const t = await targetOf(String(b.id || ''));
+      if (!t) return json({ error: 'Игрок не найден' }, 404, h);
+      if (t.kind !== 'account') return json({ error: 'У гостя нет аккаунта — уведомление можно отправить только после регистрации' }, 400, h);
+      const title = action === 'warn' ? '⚠️ Предупреждение от администратора' : String(b.title || 'Сообщение от администратора').slice(0, 120);
+      const text = String(b.message || b.body || '').slice(0, 1000);
+      if (!text) return json({ error: 'Введите текст сообщения' }, 400, h);
+      await notify(t.row.id, action === 'warn' ? 'warning' : 'admin', title, text);
+      await logAdmin(action, String(t.row.login || t.row.nick || ''), { accountId: t.row.id, message: text });
+      return json({ ok: true }, 200, h);
+    }
+
+    if (action === 'account_history') {
+      const id = String(b.id || '');
+      const t = await targetOf(id);
+      if (!t) return json({ error: 'Игрок не найден' }, 404, h);
+      const logs = await dbJson('/rest/v1/admin_logs?select=*&order=created_at.desc&limit=500');
+      const names = [id, String(t.row.login || ''), String(t.row.nick || '')].filter(Boolean).map(x => x.toLowerCase());
+      const list = (logs || []).filter((x: any) => {
+        const s = JSON.stringify(x).toLowerCase();
+        return names.some(name => s.includes(name));
+      });
+      return json({ ok: true, list }, 200, h);
     }
 
     /* ===== Блокировки и удаление ===== */
