@@ -521,21 +521,18 @@ button,input,select,textarea{border-radius:12px}
  .tabs button[data-t="x"]{display:none!important}
  .up{gap:8px;padding:10px;overflow:hidden}.up .buy{min-width:0;flex:none;max-width:46%;white-space:nowrap;font-size:12px;padding:9px 6px}
 }
-/* Курсоры Simplify Dot 2 — выбираются в настройках, только для ПК с мышью */
+/* Настройки курсора и следа — только для ПК с мышью */
 @media (hover:hover) and (pointer:fine){
- html[data-cursor="dark"]{--cur:url('cursors/dark/cursor.png');--curtxt:url('cursors/dark/cursor-text.png');--curlink:url('cursors/dark/cursor-link.png');--curx:url('cursors/dark/cursor@2x.png');--curtxtx:url('cursors/dark/cursor-text@2x.png');--curlinkx:url('cursors/dark/cursor-link@2x.png');--hx:16;--hy:16;--hx2:32;--hy2:32}
- html[data-cursor="light"]{--cur:url('cursors/light/cursor.png');--curtxt:url('cursors/light/cursor-text.png');--curlink:url('cursors/light/cursor-link.png');--curx:url('cursors/light/cursor@2x.png');--curtxtx:url('cursors/light/cursor-text@2x.png');--curlinkx:url('cursors/light/cursor-link@2x.png');--hx:16;--hy:16;--hx2:32;--hy2:32}
  html[data-cursor="dark"],html[data-cursor="light"]{cursor:var(--cur) var(--hx) var(--hy),auto}
  html[data-cursor="dark"] body,html[data-cursor="light"] body{cursor:var(--cur) var(--hx) var(--hy),auto}
  html[data-cursor="dark"] button,html[data-cursor="light"] button,html[data-cursor="dark"] a,html[data-cursor="light"] a,html[data-cursor="dark"] select,html[data-cursor="light"] select,html[data-cursor="dark"] label,html[data-cursor="light"] label,html[data-cursor="dark"] [role="button"],html[data-cursor="light"] [role="button"],html[data-cursor="dark"] .mb,html[data-cursor="light"] .mb{cursor:var(--curlink) var(--hx) var(--hy),pointer}
  html[data-cursor="dark"] input,html[data-cursor="light"] input,html[data-cursor="dark"] textarea,html[data-cursor="light"] textarea{cursor:var(--curtxt) var(--hx) var(--hy),text}
 }
-@media (hover:hover) and (pointer:fine) and (min-resolution:2dppx){
- html[data-cursor="dark"],html[data-cursor="light"]{cursor:var(--curx) var(--hx2) var(--hy2),auto}
- html[data-cursor="dark"] body,html[data-cursor="light"] body{cursor:var(--curx) var(--hx2) var(--hy2),auto}
- html[data-cursor="dark"] button,html[data-cursor="light"] button,html[data-cursor="dark"] a,html[data-cursor="light"] a,html[data-cursor="dark"] select,html[data-cursor="light"] select,html[data-cursor="dark"] label,html[data-cursor="light"] label,html[data-cursor="dark"] [role="button"],html[data-cursor="light"] [role="button"],html[data-cursor="dark"] .mb,html[data-cursor="light"] .mb{cursor:var(--curlinkx) var(--hx2) var(--hy2),pointer}
- html[data-cursor="dark"] input,html[data-cursor="light"] input,html[data-cursor="dark"] textarea,html[data-cursor="light"] textarea{cursor:var(--curtxtx) var(--hx2) var(--hy2),text}
-}
+#cursorTrail{position:fixed;inset:0;width:100%;height:100%;z-index:95;pointer-events:none;display:none}
+#cursorm .setbox{max-width:430px}
+#cursorm .cbox label{gap:8px}
+#cursorm input[type="range"]{width:140px}
+#cursorm .cprev{width:100%;display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:9px;font-size:12px}
 </style>
 </head>
 <body>
@@ -571,8 +568,10 @@ button,input,select,textarea{border-radius:12px}
 <div class="cm" id="mgm"><div class="cbox"><h3>⛏ Пока тебя не было…</h3><p class="note" id="mgtxt"></p><button class="buy" id="mgok">Забрать</button></div></div>
 <div class="cm" id="tupm"><div class="cbox"><h3>🔁 Трейд-ап коллекции</h3><div class="tupsteps" id="tupsteps"></div><div class="tupgrid" id="tupgrid"></div><div class="tupprev" id="tupprev"></div><div class="paytabs" id="tupactions"><button class="ccancel" id="tupclear">Снять всё</button><button class="buy" id="tupgo" disabled>Трейд-ап</button><button class="ccancel" id="tupcancel">Отмена</button></div><div class="tupresult" id="tupres" hidden><img id="tupimg" alt=""><b id="tupname"></b><p id="tuptext"></p><button class="buy" id="tupok">Забрать</button></div></div></div>
 <div class="cm" id="cm"><div class="cbox"><h3 id="ch"></h3><div class="cset" id="cset"><label class="skip"><input type="checkbox" id="cskip"> <span>Скипнуть анимацию кейсов</span></label><div class="cstats2" id="cstats2"><span>🪙 Осколки: <b id="mshards">0</b></span><span>🍀 Удача Муси: <b id="mpity">0</b></span><span>💎 $MYCR: <b id="mmycr">0</b></span></div><div class="qrow" id="cqr"></div><div class="qinp"><span>Открыть кейсов:</span><input id="cnum" type="number" min="1" max="1000" value="1" inputmode="numeric"></div><div class="paytabs" id="cpay"><button data-pay="mycr" class="on">💎 $MYCR</button><button data-pay="shards">🪙 Осколки</button></div><button class="buy cgo" id="cgo">Открыть</button><p class="paynote" id="cpaynote"></p><button class="ccancel" id="ccl">Отмена</button><p class="note" style="color:#fff;opacity:.8;margin:0">Чем больше кейсов за раз, тем меньше шанс арканы в каждом.</p></div><div class="vp" id="cvp" hidden><div class="strip" id="cs"></div></div><div class="cres" id="cres" hidden><img id="cri" alt=""><b id="crn"></b><p id="crt"></p><div class="clist" id="clist"></div><div class="row" id="crow"><button class="buy" id="cw">⭐ Выбрать лучшую</button><button class="buy" id="cagain">Открыть ещё</button><button class="buy" id="cc">Забрать</button></div></div></div></div>
-<div class="setm" id="setm"><div class="setbox"><h3>⚙️ Настройки</h3><label class="srow"><span>🔊 Звук</span><input type="checkbox" id="ssound"></label><label class="srow"><span>🌙 Тёмная тема</span><input type="checkbox" id="stheme"></label><label class="srow"><span>🖱 Курсор</span><select id="scursor" style="width:auto;max-width:170px;margin:0;padding:5px 8px"><option value="system">Системный</option><option value="dark">Simplify Dot · Dark</option><option value="light">Simplify Dot · Light</option></select></label><label class="srow"><span>⚡ Скипать анимацию кейсов</span><input type="checkbox" id="sskip"></label><label class="srow"><span>✨ Частицы при клике</span><input type="checkbox" id="spart"></label><label class="srow"><span>🕊️ Меньше анимации</span><input type="checkbox" id="scalm"></label><p class="note">Прогресс сохраняется автоматически.</p><button class="copen" id="copen">🎨 Кастомизация темы</button><button class="reset" id="rs">Сбросить прогресс</button><button class="sclose" id="sclose">Закрыть</button></div></div>
+<div class="setm" id="setm"><div class="setbox"><h3>⚙️ Настройки</h3><label class="srow"><span>🔊 Звук</span><input type="checkbox" id="ssound"></label><label class="srow"><span>🌙 Тёмная тема</span><input type="checkbox" id="stheme"></label><label class="srow"><span>⚡ Скипать анимацию кейсов</span><input type="checkbox" id="sskip"></label><label class="srow"><span>✨ Частицы при клике</span><input type="checkbox" id="spart"></label><label class="srow"><span>🕊️ Меньше анимации</span><input type="checkbox" id="scalm"></label><p class="note">Прогресс сохраняется автоматически.</p><button class="copen" id="ccursorOpen">🖱 Курсор и след</button><button class="copen" id="copen">🎨 Кастомизация темы</button><button class="reset" id="rs">Сбросить прогресс</button><button class="sclose" id="sclose">Закрыть</button></div></div>
 <div class="setm" id="customm"><div class="setbox cbox"><h3>🎨 Кастомизация темы</h3><label>Цвет фона <input type="color" id="cbg"></label><label>Цвет фона 2 <input type="color" id="cbg2"></label><label>Цвет карточек <input type="color" id="ccard"></label><label>Цвет текста <input type="color" id="cink"></label><label>Цвет доп. текста <input type="color" id="cmute"></label><label>Фон <select id="cpart"><option value="cats">Кошки Муси</option><option value="stars">Звёзды ⭐</option><option value="hearts">Сердечки ❤️</option><option value="fish">Рыбки 🐟</option><option value="snow">Снежинки ❄️</option><option value="none">Без частиц</option></select></label><label>Количество <input type="range" id="ccount" min="0" max="20" value="10"></label><label>Скорость <input type="range" id="cspeed" min="5" max="20" value="10"></label><label>Прозрачность <input type="range" id="cop" min="5" max="60" value="22"></label><button class="copen" id="cdone">Готово</button><button class="sclose" id="creset">Сбросить оформление</button><button class="sclose" id="cback">Назад</button></div></div>
+<div class="setm" id="cursorm"><div class="setbox cbox"><h3>🖱 Курсор и след</h3><div class="cprev"><span>Тип курсора</span><select id="ccursorKind" style="flex:1;margin:0"><option value="system">Системный</option><option value="dark">Simplify Dot · Dark</option><option value="light">Simplify Dot · Light</option></select></div><label>Размер курсора <input type="range" id="ccursorSize" min="16" max="64" step="2" value="32"><b id="ccursorSizeV">32 px</b></label><label>След за курсором <input type="checkbox" id="ctrailOn"></label><label>Вид следа <select id="ctrailStyle"><option value="solid">Сплошная линия</option><option value="dashed">Пунктирная линия</option></select></label><label>Цвет следа <input type="color" id="ctrailColor" value="#ff9a2e"></label><label>Толщина <input type="range" id="ctrailWidth" min="1" max="12" step="1" value="3"><b id="ctrailWidthV">3 px</b></label><label>Время затухания <input type="range" id="ctrailTime" min="200" max="3000" step="100" value="900"><b id="ctrailTimeV">0.9 с</b></label><button class="copen" id="ccursorDone">Готово</button><button class="sclose" id="ccursorReset">Сбросить курсор</button><button class="sclose" id="ccursorBack">Назад</button></div></div>
+<canvas id="cursorTrail"></canvas>
 <div class="setm" id="accm"><div class="setbox"><h3>👤 Аккаунт Муси</h3><div id="accmBody"></div><button class="sclose" id="accmClose">Закрыть</button></div></div>
 <div class="setm" id="notm"><div class="setbox"><h3>🔔 Уведомления</h3><div id="notmBody" style="display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto"></div><div class="accline"><button class="copen" id="notReadAll">Прочитать все</button><button class="alt" id="notHistory">История</button><button class="alt" id="notClear">Очистить</button></div><button class="sclose" id="notmClose">Закрыть</button></div></div>
 <div class="loadveil" id="loadveil" hidden>🐱 Загружаем прогресс из базы…</div>
@@ -912,7 +911,7 @@ tt.onclick=()=>{setTheme(!isDark());snd.ui()};
 const sm=$('#sm'),sml=()=>sm.textContent=S.mute?'🔇':'🔊';sml();
 sm.onclick=()=>{S.mute=S.mute?0:1;sml();save();if(!S.mute)snd.ui()};
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&b.id!=='mb'&&!b.classList.contains('buy')&&!b.disabled)snd.ui()});
-const bg=$('#bg'),TDEF={bg:'',bg2:'',card:'',ink:'',mute:'',particles:'cats',count:10,speed:10,opacity:22,cursor:'system'};
+const bg=$('#bg'),TDEF={bg:'',bg2:'',card:'',ink:'',mute:'',particles:'cats',count:10,speed:10,opacity:22,cursor:'system',cursorSize:32,trail:0,trailStyle:'solid',trailColor:'#ff9a2e',trailWidth:3,trailTime:900};
 S.theme=Object.assign({},TDEF,S.theme||{});
 const EMO={stars:['⭐','✨','🌟'],hearts:['❤️','💗','💖'],fish:['🐟','🐠','🐡'],snow:['❄️','❅','✦']};
 function renderBg(){bg.innerHTML='';const t=S.theme,n=Math.max(0,Math.min(20,t.count|0));for(let i=0;i<n;i++){
@@ -920,7 +919,75 @@ function renderBg(){bg.innerHTML='';const t=S.theme,n=Math.max(0,Math.min(20,t.c
  if(t.particles==='cats'){el.alt='';el.src=FACES[i%FACES.length]}
  else el.textContent=pick(EMO[t.particles]||['⭐']);
  el.style.cssText=`--x:${rnd(0,94)}%;--s:${t.particles==='cats'?rnd(36,80):rnd(20,44)}px;--d:${rnd(16,30)}s;--dl:${-rnd(0,30)}s;--r:${rnd(-360,360)}deg`;bg.append(el)}}
-function applyTheme(){const t=S.theme;['bg','bg2','card','ink','mute'].forEach(k=>{if(t[k])root.style.setProperty('--'+k,t[k]);else root.style.removeProperty('--'+k)});root.style.setProperty('--bgspeed',(t.speed||10)/10);root.style.setProperty('--bgopacity',(t.opacity||22)/100);if(t.cursor&&t.cursor!=='system')root.dataset.cursor=t.cursor;else root.removeAttribute('data-cursor');renderBg();save()}
+const CUR_IMG={};let curCacheKey='',trailPts=[],trailRAF=0;
+const curSize=()=>Math.max(16,Math.min(64,Number(S.theme.cursorSize)||32));
+function loadCurImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src})}
+async function scaledCursor(variant,file,size){
+ const key=variant+'/'+file+'@'+size;
+ if(CUR_IMG[key])return CUR_IMG[key];
+ const im=await loadCurImg(`cursors/${variant}/${file}@2x.png`);
+ const c=document.createElement('canvas');c.width=size;c.height=size;
+ c.getContext('2d').drawImage(im,0,0,size,size);
+ return (CUR_IMG[key]=c.toDataURL('image/png'));
+}
+async function applyCursor(){
+ const t=S.theme,kind=t.cursor||'system',size=curSize();
+ if(kind==='system'){
+  root.removeAttribute('data-cursor');curCacheKey='';
+ }else{
+  root.dataset.cursor=kind;
+  const key=kind+'@'+size;
+  if(curCacheKey!==key){
+   curCacheKey=key;
+   try{
+    const [a,b,c]=await Promise.all([scaledCursor(kind,'cursor',size),scaledCursor(kind,'cursor-text',size),scaledCursor(kind,'cursor-link',size)]);
+    root.style.setProperty('--cur','url("'+a+'")');
+    root.style.setProperty('--curtxt','url("'+b+'")');
+    root.style.setProperty('--curlink','url("'+c+'")');
+    const h=Math.round(size/2);root.style.setProperty('--hx',h);root.style.setProperty('--hy',h);
+   }catch(e){}
+  }
+ }
+ applyTrail();
+}
+function applyTrail(){
+ const cv=$('#cursorTrail');if(!cv)return;
+ const on=!!S.theme.trail&&matchMedia('(hover:hover) and (pointer:fine)').matches;
+ cv.style.display=on?'block':'none';
+ if(!on){if(trailRAF)cancelAnimationFrame(trailRAF);trailRAF=0;trailPts=[];return}
+ if(!trailRAF)trailRAF=requestAnimationFrame(trailLoop);
+}
+function trailLoop(){
+ const cv=$('#cursorTrail');if(!cv)return;
+ const dpr=Math.min(2,window.devicePixelRatio||1),w=innerWidth,h=innerHeight;
+ if(cv.width!==Math.floor(w*dpr)||cv.height!==Math.floor(h*dpr)){cv.width=Math.floor(w*dpr);cv.height=Math.floor(h*dpr)}
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+ const t=S.theme,life=Math.max(200,Number(t.trailTime)||900),now=Date.now();
+ trailPts=trailPts.filter(p=>now-p.t<life);
+ if(trailPts.length>1){
+  g.lineWidth=Math.max(1,Number(t.trailWidth)||3);
+  g.strokeStyle=t.trailColor||'#ff9a2e';g.lineCap='round';g.lineJoin='round';
+  g.setLineDash(t.trailStyle==='dashed'?[g.lineWidth*3,g.lineWidth*3]:[]);
+  for(let i=1;i<trailPts.length;i++){
+   g.globalAlpha=Math.max(0,1-(now-trailPts[i].t)/life)*.9;
+   g.beginPath();g.moveTo(trailPts[i-1].x,trailPts[i-1].y);g.lineTo(trailPts[i].x,trailPts[i].y);g.stroke();
+  }
+  g.globalAlpha=1;g.setLineDash([]);
+ }
+ trailRAF=requestAnimationFrame(trailLoop);
+}
+addEventListener('mousemove',e=>{if(!S.theme.trail)return;trailPts.push({x:e.clientX,y:e.clientY,t:Date.now()});if(trailPts.length>90)trailPts.shift()},{passive:true});
+addEventListener('resize',()=>{trailPts=[]});
+function syncCursor(){
+ const t=S.theme,sz=curSize();
+ $('#ccursorKind').value=t.cursor||'system';
+ $('#ccursorSize').value=sz;$('#ccursorSizeV').textContent=sz+' px';
+ $('#ctrailOn').checked=!!t.trail;
+ $('#ctrailStyle').value=t.trailStyle||'solid';
+ $('#ctrailColor').value=t.trailColor||'#ff9a2e';
+ $('#ctrailWidth').value=Number(t.trailWidth)||3;$('#ctrailWidthV').textContent=(Number(t.trailWidth)||3)+' px';
+ $('#ctrailTime').value=Number(t.trailTime)||900;$('#ctrailTimeV').textContent=((Number(t.trailTime)||900)/1000).toFixed(1)+' с';
+}
 const card=(id,e,n,d,x)=>`<div class="up"><div class="e">${e}</div><div class="t"><b>${n}</b><small>${d}${x||''}</small></div><button class="buy" data-id="${id}"></button></div>`;
 const upCard=u=>card(u.id,u.e,u.n,u.d,`${u.k==='x'?'':' · цена ×'+u.g.toFixed(2)+', прирост ×'+Math.pow(u.g,u.dcy).toFixed(2)+' за ур.'} · ур. <span id="l${u.id}">0</span>${u.max?'/'+u.max:''} · нужен ур. Муси ${u.req}`);
 const note='<p class="note">Цена растёт быстрее прироста — качай разные улучшения, а не одно бесконечно.</p>';
@@ -1845,19 +1912,18 @@ $('#cagain').onclick=()=>{
 const tabs=document.querySelectorAll('.tabs button');
 tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>{const on=x===b;x.classList.toggle('on',on);$('#tab-'+x.dataset.t).hidden=!on});if(b.dataset.t==='a'){renderAch();checkAch()}if(b.dataset.t==='pf'){renderProfile();updDaily()}if(b.dataset.t==='sk')renderSkills();});
 $('#wtop').onclick=()=>{const b=$('#tabx');b.click();$('#tab-x').scrollIntoView({behavior:'smooth',block:'start'});if(!allSkins())toast('Собери все образы Муси, чтобы открыть $MYCR');snd.ui()};
-const setm=$('#setm'),ss=$('#ssound'),sth=$('#stheme'),ssk=$('#sskip'),spart=$('#spart'),scalm=$('#scalm'),scursor=$('#scursor'),rs=$('#rs');
-const syncSet=()=>{ss.checked=!S.mute;sth.checked=isDark();ssk.checked=!!S.skip;spart.checked=S.part!==0;scalm.checked=!!S.calm;scursor.value=S.theme.cursor||'system';document.body.classList.toggle('calm',!!S.calm)};
+const setm=$('#setm'),ss=$('#ssound'),sth=$('#stheme'),ssk=$('#sskip'),spart=$('#spart'),scalm=$('#scalm'),rs=$('#rs'),cursorm=$('#cursorm');
+const syncSet=()=>{ss.checked=!S.mute;sth.checked=isDark();ssk.checked=!!S.skip;spart.checked=S.part!==0;scalm.checked=!!S.calm;document.body.classList.toggle('calm',!!S.calm)};
 const closeSet=()=>setm.classList.remove('on');
 $('#stg').onclick=()=>{syncSet();setm.classList.add('on');snd.ui()};
 $('#sclose').onclick=()=>{closeSet();snd.ui()};
 setm.onclick=e=>{if(e.target===setm)closeSet()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSet();cursorm.classList.remove('on')}});
 ss.onchange=()=>{S.mute=ss.checked?0:1;sml();save();if(!S.mute)snd.ui()};
 sth.onchange=()=>{setTheme(sth.checked);snd.ui()};
 ssk.onchange=()=>{S.skip=ssk.checked?1:0;save();snd.ui()};
 spart.onchange=()=>{S.part=spart.checked?1:0;save();snd.ui()};
 scalm.onchange=()=>{S.calm=scalm.checked?1:0;document.body.classList.toggle('calm',!!S.calm);save();snd.ui()};
-scursor.onchange=()=>{S.theme.cursor=scursor.value;applyTheme();toast('Курсор: '+(scursor.selectedOptions[0]?.textContent||scursor.value));snd.ui()};
 rs.onclick=()=>{if(rs.dataset.s){clearTimeout(rs.h);try{localStorage.removeItem(KEY)}catch(e){}
  S={c:0,t:0,u:{},m:[],s:[0],sel:0,mute:S.mute,op:0,skip:S.skip,part:S.part,calm:S.calm,theme:S.theme,mysr:0,cb:[],at:Date.now()};
  save();rs.textContent='Сбросить прогресс';delete rs.dataset.s;closeSet();resetCases();resetMining();resetStaking();resetBurn();resetAch();resetProfile();resetSkills();combo=0;comboLast=0;drawCombo();skin();renderSk();upd();resetMarket();toast('Прогресс сброшен');snd.buy();
@@ -1875,8 +1941,20 @@ $('#cpart').onchange=e=>{S.theme.particles=e.target.value;applyTheme();snd.ui()}
 $('#ccount').oninput=e=>{S.theme.count=+e.target.value;applyTheme()};
 $('#cspeed').oninput=e=>{S.theme.speed=+e.target.value;applyTheme()};
 $('#cop').oninput=e=>{S.theme.opacity=+e.target.value;applyTheme()};
-$('#creset').onclick=()=>{S.theme=Object.assign({},TDEF);applyTheme();syncCustom();toast('Оформление сброшено');snd.ui()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')cm.classList.remove('on')});
+$('#creset').onclick=()=>{S.theme=Object.assign({},TDEF);applyTheme();syncCustom();syncCursor();toast('Оформление сброшено');snd.ui()};
+$('#ccursorOpen').onclick=()=>{syncCursor();cursorm.classList.add('on');snd.ui()};
+$('#ccursorBack').onclick=()=>cursorm.classList.remove('on');
+$('#ccursorDone').onclick=()=>{cursorm.classList.remove('on');snd.ui()};
+cursorm.onclick=e=>{if(e.target===cursorm)cursorm.classList.remove('on')};
+$('#ccursorKind').onchange=e=>{S.theme.cursor=e.target.value;applyCursor();save();snd.ui()};
+$('#ccursorSize').oninput=e=>{S.theme.cursorSize=+e.target.value;syncCursor();applyCursor();save()};
+$('#ctrailOn').onchange=e=>{S.theme.trail=e.target.checked?1:0;applyTrail();save();snd.ui()};
+$('#ctrailStyle').onchange=e=>{S.theme.trailStyle=e.target.value;save()};
+$('#ctrailColor').oninput=e=>{S.theme.trailColor=e.target.value;save()};
+$('#ctrailWidth').oninput=e=>{S.theme.trailWidth=+e.target.value;syncCursor();save()};
+$('#ctrailTime').oninput=e=>{S.theme.trailTime=+e.target.value;syncCursor();save()};
+$('#ccursorReset').onclick=()=>{Object.assign(S.theme,{cursor:'system',cursorSize:32,trail:0,trailStyle:'solid',trailColor:'#ff9a2e',trailWidth:3,trailTime:900});applyCursor();syncCursor();save();toast('Настройки курсора сброшены');snd.ui()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){cm.classList.remove('on');cursorm.classList.remove('on')}});
 const el=(Date.now()-S.at)/1000,away=Math.min(el,offCap()/1000)*ps()*offSkill();
 if(el>20&&away>=1){S.c+=away;S.t+=away;toast('Пока тебя не было: +'+fmt(away)+' 🐟')}
 document.addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault()});
