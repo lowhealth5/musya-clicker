@@ -259,10 +259,20 @@ Deno.serve(async (req: Request) => {
       if (!t) return json({ error: 'Игрок не найден' }, 404, h);
       const logs = await dbJson('/rest/v1/admin_logs?select=*&order=created_at.desc&limit=500');
       const names = [id, String(t.row.login || ''), String(t.row.nick || '')].filter(Boolean).map(x => x.toLowerCase());
-      const list = (logs || []).filter((x: any) => {
+      const adminList = (logs || []).filter((x: any) => {
         const s = JSON.stringify(x).toLowerCase();
         return names.some(name => s.includes(name));
       });
+      /* Принятые и отклонённые подарки тоже часть истории аккаунта. */
+      const giftRows = await dbJson(`/rest/v1/gifts?select=*&receiver_id=eq.${encVal(id)}&limit=100`);
+      const giftList = (giftRows || []).filter((g: any) => g.status === 'accepted' || g.status === 'declined').map((g: any) => ({
+        id: g.id,
+        action: g.status === 'accepted' ? 'player_gift_accepted' : 'player_gift_declined',
+        target: String(t.row.login || t.row.nick || ''),
+        details: { reward: g.reward, from: g.sender_name || '' },
+        created_at: g.accepted_at || g.created_at
+      }));
+      const list = [...adminList, ...giftList].sort((a: any, b: any) => String(b.created_at).localeCompare(String(a.created_at)));
       return json({ ok: true, list }, 200, h);
     }
 
