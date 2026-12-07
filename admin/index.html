@@ -465,6 +465,7 @@ function renderEditor(){
    rewardButtons(!rewardFieldsValid());
   };
   kind.onchange=sync;sync();
+  const more=$('#uHistMore');if(more)more.onclick=()=>{histLimit+=20;renderHistory()};
 }
 let histAll=[],histLimit=20;
 const RF={fish:'Рыбок',mycr:'$MYCR',shard:'Осколков',soul:'Душ'};
@@ -513,7 +514,6 @@ function renderHistory(){
  box.innerHTML=histAll.slice(0,histLimit).map(x=>`<div><span>${esc(histText(x))}</span><small>${esc(histDate(x.created_at))}</small></div>`).join('')||'<small>Действий пока нет</small>';
  const more=$('#uHistMore');if(more)more.hidden=histAll.length<=histLimit;
 }
-$('#uHistMore').onclick=()=>{histLimit+=20;renderHistory()};
 async function loadHistory(){
  if(!uSelected)return;
  const r=await req('account_history',{id:uSelected}),box=$('#uHist');
