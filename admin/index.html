@@ -44,6 +44,16 @@ tr.banned{opacity:.45}
 .acts button{font-size:11px;padding:6px 8px}
 .sub{color:#9fb0d0;font-size:12px;margin:0 0 10px}
 img.thumb{width:44px;height:44px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:8px}
+/* Плавный и аккуратный вид панели */
+body{font-family:"Nunito","Segoe UI Variable Display",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .2s,filter .2s,border-color .2s}
+.card,.stat{transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.32)}
+button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 8px 18px rgba(0,0,0,.28)}
+button:active:not(:disabled){transform:translateY(1px) scale(.97)}
+input:focus,select:focus,textarea:focus{outline:2px solid #ffd166;outline-offset:1px}
+.tabs button.on{background:linear-gradient(135deg,#ffc06a,#ff9f1c);box-shadow:0 6px 18px rgba(255,159,28,.35)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
