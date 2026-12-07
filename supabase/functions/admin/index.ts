@@ -146,20 +146,72 @@ Deno.serve(async (req: Request) => {
     if (action === 'delete_account') {
       const a = await accountById(String(b.id || ''));
       if (!a) return json({ error: 'Аккаунт не найден' }, 404, h);
-      if (a.player_id) await del(`/rest/v1/players?id=eq.${encVal(a.player_id)}`);
+      if (a.player_id) {
+        await del(`/rest/v1/players?id=eq.${encVal(a.player_id)}`);
+        await del(`/rest/v1/guest_state?player_id=eq.${encVal(a.player_id)}`);
+      }
       await del(`/rest/v1/accounts?id=eq.${encVal(a.id)}`);
       await logAdmin('delete_account', a.login, {});
+      return json({ ok: true }, 200, h);
+    }
+
+    /* Гости живут в players, отдельно от accounts — удаление должно работать и для них. */
+    if (action === 'delete') {
+      const id = String(b.id || '');
+      const p = await dbOne(`/rest/v1/players?id=eq.${encVal(id)}&select=*`);
+      if (!p) return json({ error: 'Игрок не найден' }, 404, h);
+      if (p.account_id) return json({ error: 'Это аккаунт — используйте удаление аккаунта' }, 400, h);
+      await del(`/rest/v1/guest_state?player_id=eq.${encVal(id)}`);
+      await del(`/rest/v1/players?id=eq.${encVal(id)}`);
+      await logAdmin('delete_guest', p.nick || 'Гость', { id });
+      return json({ ok: true }, 200, h);
+    }
+
+    if (action === 'ban' || action === 'unban') {
+      const id = String(b.id || '');
+      const p = await dbOne(`/rest/v1/players?id=eq.${encVal(id)}&select=*`);
+      if (!p) return json({ error: 'Игрок не найден' }, 404, h);
+      if (p.account_id) return json({ error: 'Это аккаунт — используйте блокировку аккаунта' }, 400, h);
+      await patch(`/rest/v1/players?id=eq.${encVal(id)}`, { banned: action === 'ban' });
+      await logAdmin(action, p.nick || 'Гость', { id });
       return json({ ok: true }, 200, h);
     }
 
     if (action === 'reset_progress') {
       const a = await accountById(String(b.id || ''));
       if (!a) return json({ error: 'Аккаунт не найден' }, 404, h);
-      await saveState(a.id, {});
-      await syncPlayer(a, {});
-      await notify(a.id, 'admin', 'Прогресс сброшен', 'Администратор сбросил прогресс аккаунта');
+      const old = await stateOf(a.id);
+      const prev = old?.['musya-clicker'] || {};
+      /* Как и при обнулении игроком: $MYCR и бонус сохраняются. */
+      const st: any = { 'musya-clicker': {
+        mysr: Math.max(0, n(prev.mysr)),
+        rc: Math.min(10, Math.max(0, Math.floor(n(prev.rc)) + 1))
+      } };
+      await saveState(a.id, st);
+      await syncPlayer(a, st);
+      await notify(a.id, 'admin', 'Прогресс сброшен', 'Администратор сбросил прогресс аккаунта. $MYCR и бонус обнулений сохранены.');
       await logAdmin('reset_progress', a.login, {});
       return json({ ok: true }, 200, h);
+    }
+
+    /* Подарок от администратора — отдельная запись в gifts, которую игрок принимает сам. */
+    if (action === 'gift_create') {
+      const a = await accountById(String(b.id || ''));
+      if (!a) return json({ error: 'Аккаунт не найден' }, 404, h);
+      const reward = b.reward;
+      if (!reward || !['fish', 'mycr', 'shard', 'soul', 'item', 'case'].includes(reward.kind)) return json({ error: 'Неверная награда' }, 400, h);
+      if (n(reward.amount) < 1 || n(reward.amount) > 1e9) return json({ error: 'Неверное количество' }, 400, h);
+      const rows = await dbJson('/rest/v1/gifts', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+        body: JSON.stringify({
+          sender_id: null, sender_name: 'Администратор', receiver_id: a.id,
+          reward, message: String(b.message || 'Подарок от администратора').slice(0, 160), status: 'pending'
+        })
+      });
+      const gift = Array.isArray(rows) ? rows[0] : rows;
+      await notify(a.id, 'gift', 'Подарок от администратора', String(b.message || 'Загляните в подарки'), { giftId: gift.id, reward, from: 'Администратор' });
+      await logAdmin('gift_create', a.login, { reward });
+      return json({ ok: true, gift }, 200, h);
     }
 
     /* ===== Промокоды ===== */

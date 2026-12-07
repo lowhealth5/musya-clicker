@@ -11,7 +11,7 @@ body{margin:0;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;b
 .wrap{max-width:1100px;margin:0 auto;padding:20px}
 h1{font-size:22px;margin:0 0 14px}
 h2{font-size:17px;margin:0 0 10px}
-.card{background:#18233a;border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);margin-bottom:14px}
+.card{background:#18233a;border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);margin-bottom:14px;overflow-x:auto}
 label{display:block;font-size:12px;color:#9fb0d0;margin-bottom:4px}
 input,select,textarea{width:100%;border:2px solid #ff9f1c;background:#0f1829;color:#fff;border-radius:10px;padding:10px;font:inherit;margin-bottom:10px}
 textarea{min-height:90px;resize:vertical}
@@ -19,14 +19,14 @@ button{border:0;border-radius:10px;padding:9px 14px;background:#ff9f1c;color:#24
 button.alt{background:transparent;color:#ffb36b;border:2px solid #ff9f1c}
 button.danger{background:#ff5d6c;color:#2b0006}
 button:disabled{opacity:.5;cursor:default}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
-.row>*{flex:1;min-width:150px}
-.row button{flex:0 0 auto}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;align-items:end}
+.row>*{min-width:0}
+.row>button,.row button{justify-self:start;align-self:end;max-width:100%}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 .stat{background:#0f1829;border-radius:12px;padding:12px}
 .stat small{display:block;color:#9fb0d0;font-size:11px}
 .stat b{font-size:20px;color:#ffd166}
-table{width:100%;border-collapse:collapse;font-size:12px}
+table{width:100%;min-width:640px;border-collapse:collapse;font-size:12px}
 th,td{padding:8px 6px;text-align:left;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}
 th{color:#9fb0d0;font-size:11px;cursor:pointer}
 tr.banned{opacity:.45}
@@ -40,8 +40,8 @@ tr.banned{opacity:.45}
 .tag{display:inline-block;padding:2px 7px;border-radius:99px;background:rgba(255,159,28,.18);color:#ffd166;font-size:11px}
 .tag.guest{background:rgba(159,176,208,.18);color:#9fb0d0}
 .tag.ban{background:rgba(255,93,108,.2);color:#ff9eaa}
-.acts{display:flex;gap:5px;flex-wrap:wrap}
-.acts button{font-size:11px;padding:6px 8px}
+.acts{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-start}
+.acts button{font-size:11px;padding:6px 8px;white-space:nowrap;flex:0 0 auto}
 .sub{color:#9fb0d0;font-size:12px;margin:0 0 10px}
 img.thumb{width:44px;height:44px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:8px}
 .odot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
@@ -54,14 +54,15 @@ img.thumb{width:44px;height:44px;object-fit:cover;border-radius:8px;vertical-ali
 .esec h3{margin:0 0 4px;font-size:14px;color:#ffd166}
 .esec .sub{margin:0 0 10px}
 .egrid{display:grid;gap:10px;align-items:end}
-.egrant{grid-template-columns:1.1fr 1fr 1.2fr 1.2fr auto}
-.ebal{grid-template-columns:1.4fr auto 1.4fr auto 1fr auto}
-.eactions{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.egrant{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(110px,auto)}
+.ebal{grid-template-columns:minmax(0,1.4fr) minmax(110px,auto) minmax(0,1.4fr) minmax(110px,auto) minmax(0,1fr) minmax(110px,auto)}
+.eactions{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
 .egrid>*{min-width:0;margin:0}
 .egrid label{margin-bottom:5px}
 .egrid button{width:100%;white-space:nowrap;font-size:13px}
-@media(max-width:900px){.egrant,.ebal{grid-template-columns:1fr 1fr}.eactions{grid-template-columns:1fr 1fr}}
-@media(max-width:520px){.egrant,.ebal,.eactions{grid-template-columns:1fr}}
+@media(max-width:900px){.egrant,.ebal{grid-template-columns:repeat(2,minmax(0,1fr))}.eactions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.wrap{padding:12px}.top{flex-wrap:wrap}.tabs{gap:6px}.tabs button{flex:1 1 auto;text-align:center}}
+@media(max-width:520px){.egrant,.ebal,.eactions,.row{grid-template-columns:minmax(0,1fr)}.egrid button{width:100%}}
 /* Плавный и аккуратный вид панели */
 body{font-family:"Nunito","Segoe UI Variable Display",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .2s,filter .2s,border-color .2s}
@@ -113,13 +114,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid #ffd166;outline-offset
     <div class="ehead"><h2 id="editTitle">Управление аккаунтом</h2><button class="alt" id="editClose">✕ Закрыть</button></div>
     <div class="esec">
      <h3>🎁 Выдача награды</h3>
-     <p class="sub">Выбери тип и количество, затем нажми «Выдать награду».</p>
+     <p class="sub">«Выдать награду» зачисляет сразу. «Подарок» ждёт, пока игрок примет его (нужен 10 уровень Муси).</p>
      <div class="egrid egrant">
       <div><label>Тип награды</label><select id="gKind"><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">🎨 Образ</option></select></div>
       <div><label>Количество</label><input id="gAmount" type="number" min="1" value="1000"></div>
       <div id="gCaseWrap" hidden><label>Какой кейс</label><select id="gCase"></select></div>
       <div id="gItemWrap" hidden><label>Какой образ</label><select id="gItem"></select></div>
       <button id="gGrant">Выдать награду</button>
+       <button class="alt" id="gGift">🎁 Подарок (принять)</button>
      </div>
     </div>
     <div class="esec">
@@ -290,6 +292,7 @@ function rewardFrom(sel,amt){
  return r;
 }
 $('#gGrant').onclick=async()=>{const r=await req('grant',{id:editId,reward:rewardFrom($('#gKind'),$('#gAmount')),message:'Награда от администратора'});$('#editMsg').textContent=r.ok?'Награда выдана':(r.error||'Ошибка');if(r.ok)await loadUsers()};
+$('#gGift').onclick=async()=>{const r=await req('gift_create',{id:editId,reward:rewardFrom($('#gKind'),$('#gAmount')),message:'Подарок от администратора'});$('#editMsg').textContent=r.ok?'Подарок создан — ждёт принятия':(r.error||'Ошибка');if(r.ok){await loadUsers();await loadGifts()}};
 $('#doSetFish').onclick=async()=>{const r=await req('balance_set',{id:editId,field:'fish',value:Number($('#setFish').value)||0});$('#editMsg').textContent=r.ok?'Баланс установлен':(r.error||'Ошибка');if(r.ok)await loadUsers()};
 $('#doSetMycr').onclick=async()=>{const r=await req('balance_set',{id:editId,field:'mycr',value:Number($('#setMycr').value)||0});$('#editMsg').textContent=r.ok?'Баланс установлен':(r.error||'Ошибка');if(r.ok)await loadUsers()};
 $('#doLevel').onclick=async()=>{const r=await req('level_set',{id:editId,level:Number($('#setLevel').value)||1});$('#editMsg').textContent=r.ok?'Уровень изменён':(r.error||'Ошибка');if(r.ok)await loadUsers()};
@@ -301,8 +304,8 @@ $('#doDelete').onclick=async()=>{if(!confirm('Удалить аккаунт бе
 async function loadGifts(){const r=await req('gifts_log');if(r.ok){gifts=r.gifts||[];accs=r.accounts||[];renderGifts()}}
 function rewardText(x){const m={fish:'🐟',mycr:'💎',shard:'🪙',soul:'🐟 душ',item:'🎨 образ',case:'🎁 кейс'};return (m[x.kind]||x.kind)+' '+(x.kind==='item'?'#'+x.item:(x.kind==='case'?(x.caseKind==='crypto'?'💎':'🐟')+' #'+x.caseIndex:x.amount))}
 function renderGifts(){
- const name=id=>{const a=accs.find(x=>x.id===id);return a?(a.nick||a.login):id};
- $('#giftRows').innerHTML=gifts.map(g=>`<tr><td>${dt(g.created_at)}</td><td>${esc(name(g.sender_id))}</td><td>${esc(name(g.receiver_id))}</td><td>${esc(rewardText(g.reward))}</td><td>${esc(g.message)}</td><td>${esc(g.status)}</td></tr>`).join('')||'<tr><td colspan="6">Подарков пока нет</td></tr>';
+ const name=id=>{const a=accs.find(x=>x.id===id);return a?(a.nick||a.login):(id||'?')};
+ $('#giftRows').innerHTML=gifts.map(g=>`<tr><td>${dt(g.created_at)}</td><td>${esc(g.sender_name||name(g.sender_id))}</td><td>${esc(name(g.receiver_id))}</td><td>${esc(rewardText(g.reward))}</td><td>${esc(g.message)}</td><td>${esc(g.status)}</td></tr>`).join('')||'<tr><td colspan="6">Подарков пока нет</td></tr>';
 }
 /* ===== Промокоды ===== */
 async function loadPromos(){const r=await req('promo_list');if(r.ok){promos=r.list||[];renderPromos()}}

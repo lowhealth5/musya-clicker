@@ -555,6 +555,7 @@ const $=s=>document.querySelector(s),rnd=(a,b)=>Math.random()*(b-a)+a,pick=a=>a[
 /* ===== КУРС И КОМИССИЯ: единственное место, где меняется курс обмена ===== */
 const RATE=1e21;  // 1 секстиллион рыбок = 1 $MYCR
 const FEE=.05;    // комиссия сети 5% при покупке и продаже
+const RESET_CAP=10; // потолок бонуса за обнуления: 10 × 5% = +50%
 /* ===== Древо навыков Муси: очки за уровень, который растёт от кликов ===== */
 const SKKEY='musya-skills-v1';
 let SKL={nodes:{},spent:0};
@@ -578,7 +579,9 @@ const luckRare=()=>1+(skVal('lu1')?.15:0)+(skVal('lu4')?.5:0);
 const luckLeg=()=>skVal('lu2')?1.3:1;
 const shardBonus=()=>skVal('lu3')?1.25:1;
 const fee=()=>Math.max(.01,FEE-(skVal('ex1')?.01:0)-(skVal('ex2')?.01:0));
-const buyBonus=()=>skVal('ex2')?1.05:1;
+const resetCount=()=>Math.max(0,Math.min(RESET_CAP,Math.floor(Number(S.rc)||0)));
+const resetBonus=()=>resetCount()*.05;
+const buyBonus=()=>(skVal('ex2')?1.05:1)*(1+resetBonus());
 const sellBonus=()=>skVal('ex3')?1.1:1;
 const stakeSpeed=()=>skVal('ex4')?.5:1;
 const SKN=[
@@ -1230,9 +1233,16 @@ $('#tab-ct').onclick=e=>{
 
 $('#wrate').textContent=`Текущий курс: ${fmt(mktFish())} 🐟 = 1 $MYCR · комиссия сети ${Math.round(fee()*100)}%`;
 $('#wboosts').innerHTML=CB.map(b=>`<div class="wb"><div class="e">${b.e}</div><div class="t"><b>${b.n}</b><small>${b.d} · навсегда</small></div><button class="buy" data-cb="${b.id}"></button></div>`).join('');
+function renderWalletBoosts(){
+ let el=$('#wreset');
+ if(!el){el=document.createElement('p');el.className='note';el.id='wreset';const w=$('#wboosts');if(w&&w.parentNode)w.parentNode.insertBefore(el,w.nextSibling)}
+ if(el)el.textContent=`♻️ Обнулений: ${resetCount()} / ${RESET_CAP} · постоянный бонус к покупке $MYCR: +${Math.round(resetBonus()*100)}%`;
+ const rate=$('#wrate');if(rate)rate.textContent=`Текущий курс: ${fmt(mktFish())} 🐟 = 1 $MYCR · комиссия сети ${Math.round(fee()*100)}% · бонус покупки +${Math.round(resetBonus()*100)}%`;
+}
+renderWalletBoosts();
 const wamt=$('#wamt'),wcalc=$('#wcalc'),wcoin=$('#wcoin'),wpre=$('#wpre'),wlock=$('#wlock'),wwallet=$('#wwallet');
 const amount=()=>Math.max(0,parseFloat(wamt.value)||0);
-function wpreview(){const a=amount(),p=mktFish();const t=a?`Купить: ${fmt(a*p)} 🐟 → ${fm(a*(1-fee()))} $MYCR · Продать: ${fm(a)} $MYCR → ${fmt(Math.floor(a*p*(1-fee())))} 🐟`:'Введите количество $MYCR';if(wcalc.textContent!==t)wcalc.textContent=t}
+function wpreview(){const a=amount(),p=mktFish();const t=a?`Купить: ${fmt(a*p)} 🐟 → ${fm(a*(1-fee())*buyBonus())} $MYCR · Продать: ${fm(a)} $MYCR → ${fmt(Math.floor(a*p*(1-fee())))} 🐟`:'Введите количество $MYCR';if(wcalc.textContent!==t)wcalc.textContent=t}
 wamt.oninput=wpreview;
 /* Готовые кнопки количества: мин. / 1 / 10 / 20 / 30 / 40 / макс. */
 const buyMax=()=>Math.floor(S.c/mktFish()*100)/100,sellMax=()=>Math.floor(S.mysr*100)/100;
@@ -1960,7 +1970,12 @@ document.querySelectorAll('img').forEach(i=>{i.draggable=false});
 const ACCK='musya-account-v1',GUESTK='musya-guest-save-v1',SYNCATK='musya-acc-syncat-v1',SESSIONK='musya-session-v1';
 const SAVE_KEYS=[KEY,CKEY,MKEY,AKEY,DKEY,BKEY,CTKEY,MGKEY,STKEY,BNKEY,SKKEY,PKEY];
 let ACC=null;try{ACC=JSON.parse(localStorage.getItem(ACCK)||'null')}catch(e){}
-let NOTIFS=[],UNREAD=0,notifsInit=0,ntoT=0,accReady=0,accManualUpload=0,showRead=0,nToastId=null;
+let NOTIFS=[],UNREAD=0,notifsInit=0,ntoT=0,accReady=0,accManualUpload=0,showRead=0,nToastId=null,notifBusy=0,giftLevel=0;
+/* Уникальные ID уже показанных уведомлений: всплывашки не повторяются после перезагрузки и синхронизации */
+const NSEENK='musya-notif-seen-v1';
+let NSEEN={};try{NSEEN=JSON.parse(localStorage.getItem(NSEENK)||'{}')||{}}catch(e){}
+if(!NSEEN||typeof NSEEN!=='object'||Array.isArray(NSEEN))NSEEN={};
+function markNSeen(id){if(!id)return;NSEEN[id]=1;const ks=Object.keys(NSEEN);if(ks.length>400)ks.slice(0,ks.length-400).forEach(k=>delete NSEEN[k]);try{localStorage.setItem(NSEENK,JSON.stringify(NSEEN))}catch(e){}}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const snapState=()=>{const o={};SAVE_KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)o[k]=JSON.parse(v)}catch(e){}});return o};
 const applyRemoteState=o=>{if(!o||typeof o!=='object')return;SAVE_KEYS.forEach(k=>{if(o[k]===undefined)return;try{localStorage.setItem(k,JSON.stringify(o[k]))}catch(e){}})};
@@ -1974,7 +1989,7 @@ function applyServerStateLive(r){
  lastSyncLevel=mlvl();
  [skin,upd,updTrade,drawChart,renderTrades,renderStaking,renderBurn,renderSk,renderAch,renderCT,
   renderCases,renderFishCases,syncCaseList,syncFishCases,renderMining,showMiningOffline,
-  renderProfile,updDaily,renderAcc,renderGifts,renderNotifModal].forEach(f=>{try{f()}catch(e){}});
+  renderProfile,updDaily,renderAcc,renderGifts,renderNotifModal,renderWalletBoosts,wpreview].forEach(f=>{try{f()}catch(e){}});
 }
 async function accReq(action,body){
  if(!apiBase())return{error:'Нет подключения к серверу'};
@@ -2042,21 +2057,21 @@ function renderNotifModal(){
  box.innerHTML=NOTIFS.length?NOTIFS.map(n=>`<div class="noti${n.is_read?'':' unread'}">${n.image?'<img src="'+esc(n.image)+'" alt="">':''}<div class="ntx"><b>${esc(n.title)}</b><small>${esc(new Date(n.created_at).toLocaleString('ru-RU'))} · ${esc(n.type)}</small><p>${esc(n.body)}</p><div class="nbts"><button class="buy" data-nopen="${esc(n.id)}">Открыть</button><button class="alt" data-nread="${esc(n.id)}">Прочитано</button><button class="alt" data-ndel="${esc(n.id)}">Закрыть</button></div></div></div>`).join(''):'<p class="note">Уведомлений пока нет.</p>';
 }
 async function refreshNotifs(showToast){
- if(!ACC||!apiBase())return;
- const r=await accReq('notifications');if(!r.ok)return;
- const list=r.list||[];
- if(showToast&&notifsInit&&list.length&&(!NOTIFS.length||list[0].id!==NOTIFS[0].id)){
-  const nw=list[0];showNToast(nw);
-  /* награда пришла с сервера — сразу подтягиваем новый баланс */
-  if(nw.data&&(nw.data.reward||nw.data.giftId||nw.data.announcementId)){
-   try{
-    if(localStorage.getItem('musya-reward-seen')!==nw.id){
-     localStorage.setItem('musya-reward-seen',nw.id);applyRewardFromServer()
-    }
-   }catch(e){}
+ if(!ACC||!apiBase()||notifBusy)return;
+ notifBusy=1;
+ try{
+  const r=await accReq('notifications');if(!r.ok)return;
+  const list=r.list||[];
+  /* Награду тянем один раз для всех новых уведомлений, даже если их несколько.
+     ID запоминаем сразу — повторный опрос или перезагрузка ничего не начислит. */
+  const rewards=list.filter(n=>!n.is_read&&!NSEEN[n.id]&&n.data&&(n.data.reward||n.data.giftId||n.data.announcementId));
+  if(rewards.length){rewards.forEach(n=>markNSeen(n.id));await applyRewardFromServer()}
+  if(showToast&&notifsInit){
+   const fresh=list.find(n=>!n.is_read&&!NSEEN[n.id]);
+   if(fresh){showNToast(fresh);markNSeen(fresh.id)}
   }
- }
- NOTIFS=list.filter(x=>showRead||!x.is_read);UNREAD=r.unread||0;notifsInit=1;renderNotifBadge();renderNotifModal();
+  NOTIFS=list.filter(x=>showRead||!x.is_read);UNREAD=r.unread||0;notifsInit=1;renderNotifBadge();renderNotifModal();
+ }finally{notifBusy=0}
 }
 function rewardText(r){
  if(!r)return 'Награда';
@@ -2066,19 +2081,22 @@ function rewardText(r){
 function renderAcc(){
  const box=$('#accmBody');if(!box)return;
  if(!ACC){
-  box.innerHTML=`<div class="pblock"><div class="acchead"><div class="accav">🐱</div><div class="accmeta"><b>Войти в аккаунт</b><small>Прогресс будет храниться на сервере</small></div></div><p class="sub">Гость может играть без аккаунта. При входе текущий прогресс привяжется к аккаунту, а гостевой сохранится отдельно.</p><div class="accform"><label>Логин</label><input id="acLogin" maxlength="24" autocomplete="username"><label>Пароль (от 6 символов)</label><input id="acPass" type="password" autocomplete="current-password"><label>Ник (необязательно)</label><input id="acNick" maxlength="24"><div class="accline"><button class="buy" id="acLoginBtn">Войти</button><button class="alt" id="acRegBtn">Регистрация</button></div></div></div><div class="pblock"><h4>🔐 Безопасность</h4><p class="sub">Пароль хранится только хэшем на сервере. Сессия запоминается в cookie на 30 дней.</p></div>`;
+  box.innerHTML=`<div class="pblock"><div class="acchead"><div class="accav">🐱</div><div class="accmeta"><b>Войти в аккаунт</b><small>Прогресс будет храниться на сервере</small></div></div><p class="sub">Гость может играть без аккаунта. При входе текущий прогресс привяжется к аккаунту, а гостевой сохранится отдельно.</p><div class="accform"><label>Логин</label><input id="acLogin" maxlength="24" autocomplete="username"><label>Пароль (от 6 символов)</label><input id="acPass" type="password" autocomplete="current-password"><label>Ник (необязательно)</label><input id="acNick" maxlength="24"><div class="accline"><button class="buy" id="acLoginBtn">Войти</button><button class="alt" id="acRegBtn">Регистрация</button></div></div></div><div class="pblock"><h4>🔐 Безопасность</h4><p class="sub">Пароль хранится только хэшем на сервере. Сессия запоминается в cookie на 30 дней.</p></div><div class="pblock"><h4>♻️ Обнулить прогресс</h4><p class="sub">Начать с чистого листа. $MYCR сохранится, за каждое обнуление — постоянный +5% к покупке крипты (сейчас ${resetCount()} из ${RESET_CAP}, бонус +${Math.round(resetBonus()*100)}%).</p><button class="alt" id="acReset">Обнулить прогресс</button></div>`;
   $('#acLoginBtn').onclick=()=>accAuth('login');$('#acRegBtn').onclick=()=>accAuth('register');
+   const rs=$('#acReset');if(rs)rs.onclick=resetProgress;
   return;
  }
  const have=allSkins(),last=Number(localStorage.getItem(SYNCATK)||0);
  box.innerHTML=`<div class="pblock"><div class="acchead"><div class="accav">🐱</div><div class="accmeta"><b>${esc(ACC.login)}</b><small>${esc(ACC.nick||'')} · ID ${esc(ACC.playerId||ACC.id)}</small></div><span class="accpill">● в аккаунте</span></div><p class="sub">Прогресс хранится на сервере и подтягивается на любом устройстве.</p><button id="acSync" type="button">🔄 Загрузить с сервера</button><div class="accline"><button class="alt" id="acUpload" type="button">⬆ Отправить на сервер</button></div><p id="syncStatus">${last?'Последняя синхронизация: '+new Date(last).toLocaleString('ru-RU'):'Ещё не синхронизировалось'}</p><div class="accline"><button class="alt" id="acLogout">Выйти из аккаунта</button></div></div>
  <div class="pblock"><h4>🎟 Промокод</h4><p class="sub">Введи код от администратора — награда придёт сразу.</p><div class="accform"><input id="promoIn" placeholder="ПРОМОКОД" maxlength="40"><button class="buy" id="promoBtn">Активировать</button></div></div>
  <div class="pblock"><h4>🐟 Рыбные души</h4><p class="sub">Души: <b id="soulBal">${fmt(S.souls||0)}</b>. Обмен: 1 душа = 10 000 рыбок, 10 душ = 1 $MYCR.</p><div class="accline"><button class="buy" id="soulFish">1 душа → 10 000 🐟</button><button class="buy" id="soulMycr">10 душ → 1 💎</button></div></div>
- <div class="pblock"><h4>🎁 Отправить подарок</h4><p class="sub">${have?'Подарки доступны — коллекция собрана полностью.':'Подарки откроются после сбора всех '+SK.length+' образов ('+S.s.filter(i=>SK[i]).length+'/'+SK.length+'). Получатель должен иметь 10 уровень Муси.'}</p><div class="accform"><input id="giftTo" placeholder="Логин или ник получателя" maxlength="24" ${have?'':'disabled'}><select id="giftKind" ${have?'':'disabled'}><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">🎨 Образ</option></select><input id="giftAmount" type="number" min="1" value="1" inputmode="numeric" ${have?'':'disabled'}><select id="giftCase" ${have?'':'disabled'}>${CASES.map((c,i)=>`<option value="f${i}">🐟 ${c.n}</option>`).join('')}${CCASES.map((c,i)=>`<option value="c${i}">💎 ${c.n}</option>`).join('')}</select><select id="giftItem" ${have?'':'disabled'}>${SK.map((s,i)=>`<option value="${i}">${s.n}</option>`).join('')}</select><input id="giftMsg" placeholder="Сообщение (необязательно)" maxlength="160" ${have?'':'disabled'}><button class="buy" id="giftSend" ${have?'':'disabled'}>Отправить подарок</button></div></div>
+ <div class="pblock"><h4>♻️ Обнулить прогресс</h4><p class="sub">Сброс игры: $MYCR (${fm(S.mysr)}) сохранится. Обнулений: ${resetCount()} / ${RESET_CAP} · бонус к покупке крипты +${Math.round(resetBonus()*100)}%. Каждое обнуление добавляет +5%.</p><button class="alt" id="acReset">Обнулить прогресс</button></div>
+  <div class="pblock"><h4>🎁 Отправить подарок</h4><p class="sub">${have?'Подарки доступны — коллекция собрана полностью.':'Подарки откроются после сбора всех '+SK.length+' образов ('+S.s.filter(i=>SK[i]).length+'/'+SK.length+'). Получатель должен иметь 10 уровень Муси.'}</p><div class="accform"><input id="giftTo" placeholder="Логин или ник получателя" maxlength="24" ${have?'':'disabled'}><select id="giftKind" ${have?'':'disabled'}><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">🎨 Образ</option></select><input id="giftAmount" type="number" min="1" value="1" inputmode="numeric" ${have?'':'disabled'}><select id="giftCase" ${have?'':'disabled'}>${CASES.map((c,i)=>`<option value="f${i}">🐟 ${c.n}</option>`).join('')}${CCASES.map((c,i)=>`<option value="c${i}">💎 ${c.n}</option>`).join('')}</select><select id="giftItem" ${have?'':'disabled'}>${SK.map((s,i)=>`<option value="${i}">${s.n}</option>`).join('')}</select><input id="giftMsg" placeholder="Сообщение (необязательно)" maxlength="160" ${have?'':'disabled'}><button class="buy" id="giftSend" ${have?'':'disabled'}>Отправить подарок</button></div></div>
  <div class="pblock"><h4>📬 Мои подарки</h4><div id="giftList"><p class="note">Загрузка…</p></div></div>`;
  const syncBtn=$('#acSync');if(syncBtn)syncBtn.onclick=accSyncNow;
  const upBtn=$('#acUpload');if(upBtn)upBtn.onclick=accUploadNow;
  const out=$('#acLogout');if(out)out.onclick=accLogout;
+  const rs=$('#acReset');if(rs)rs.onclick=resetProgress;
  const pb=$('#promoBtn');if(pb)pb.onclick=async()=>{const code=$('#promoIn').value.trim();if(!code)return;const r=await accReq('promo_activate',{code});toast(r.ok?'Промокод активирован: '+rewardText(r.reward):(r.error||'Ошибка'));if(r.ok){applyServerStateLive(r)}};
  const sf=$('#soulFish');if(sf)sf.onclick=()=>exchangeSoul('fish');
  const sm=$('#soulMycr');if(sm)sm.onclick=()=>exchangeSoul('mycr');
@@ -2138,11 +2156,20 @@ async function renderGifts(){
  const box=$('#giftList');if(!box||!ACC)return;
  const r=await accReq('gifts');if(!r.ok){box.innerHTML='<p class="note">Не удалось загрузить подарки</p>';return}
  const label=x=>rewardText(x.reward);
- const inc=(r.incoming||[]).map(g=>`<div class="giftline"><span>🎁 ${label(g)} от <b>${esc(g.sender?.nick||g.sender?.login||'?')}</b> · ${esc(g.status)}</span>${g.status==='pending'?'<button class="buy" data-gacc="'+esc(g.id)+'">Принять</button><button class="alt" data-gdec="'+esc(g.id)+'">Отклонить</button>':''}</div>`).join('');
+ giftLevel=Number(r.level)||0;
+ const from=g=>esc(g.sender?.nick||g.sender?.login||g.sender_name||'Администратор');
+ const inc=(r.incoming||[]).map(g=>`<div class="giftline"><span>🎁 ${label(g)} от <b>${from(g)}</b> · ${esc(g.status)}</span>${g.status==='pending'?(giftLevel>=10?'<button class="buy" data-gacc="'+esc(g.id)+'">Принять</button>':'<span class="note">нужен 10 уровень Муси</span>'):'<span class="note">'+esc(g.status)+'</span>'}${g.status==='pending'?'<button class="alt" data-gdec="'+esc(g.id)+'">Отклонить</button>':''}</div>`).join('');
  const out=(r.outgoing||[]).map(g=>`<div class="giftline"><span>➡ ${label(g)} → <b>${esc(g.receiver?.nick||g.receiver?.login||'?')}</b> · ${esc(g.status)}</span></div>`).join('');
  box.innerHTML=(inc||'<p class="note">Входящих подарков нет</p>')+(out?'<h4 style="margin-top:8px">Отправленные</h4>'+out:'');
- box.querySelectorAll('[data-gacc]').forEach(b=>b.onclick=async()=>{const r=await accReq('gift_accept',{id:b.dataset.gacc});toast(r.ok?'Подарок принят':(r.error||'Ошибка'));if(r.ok){applyServerStateLive(r)}});
- box.querySelectorAll('[data-gdec]').forEach(b=>b.onclick=async()=>{await accReq('gift_decline',{id:b.dataset.gdec});renderGifts();toast('Подарок отклонён')});
+ /* Статус подарка проверяет сервер: после принятия кнопки больше нет, повтор не начислит. */
+ box.querySelectorAll('[data-gacc]').forEach(b=>b.onclick=async()=>{
+  b.disabled=true;
+  const r=await accReq('gift_accept',{id:b.dataset.gacc});
+  toast(r.ok?'Подарок принят':(r.error||'Ошибка'));
+  if(r.ok){applyServerStateLive(r);await renderGifts();await refreshNotifs(false)}
+  else b.disabled=false;
+ });
+ box.querySelectorAll('[data-gdec]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await accReq('gift_decline',{id:b.dataset.gdec});toast(r.ok?'Подарок отклонён':(r.error||'Ошибка'));await renderGifts()});
 }
 async function accAuth(action){
  const login=$('#acLogin').value.trim(),password=$('#acPass').value,nick=$('#acNick').value.trim();
@@ -2158,10 +2185,42 @@ async function accAuth(action){
 async function accLogout(){
  if(apiBase())await accReq('save',{state:snapState()});
  await accReq('logout');
- let guest={};try{guest=JSON.parse(localStorage.getItem(GUESTK)||'{}')}catch(e){}
- SAVE_KEYS.forEach(k=>{try{if(guest[k]!==undefined)localStorage.setItem(k,JSON.stringify(guest[k]));else localStorage.removeItem(k)}catch(e){}});
- try{localStorage.removeItem(ACCK);localStorage.removeItem(SESSIONK);localStorage.removeItem(SYNCATK)}catch(e){}
+ if(apiBase())await accReq('guest_clear');
+ /* Чистый гость: удаляем кэш аккаунта и старый гостевой снимок, чтобы
+    данные предыдущего аккаунта не смешались с новым состоянием. */
+ SAVE_KEYS.concat([GUESTK,SYNCATK,ACCK,SESSIONK,NSEENK,PKEY,'musya-reward-seen','accAppliedSig']).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+ NOTIFS=[];UNREAD=0;notifsInit=0;ACC=null;
  location.reload();
+}
+/* ===== Обнуление прогресса с постоянным бонусом к покупке $MYCR ===== */
+function freshState(mycr,count){
+ const mk={p:[],price:1,orders:[],pos:{amt:0,avg:0},sl:0,tp:0,alert:null,stats:{trades:0,pnl:0,best:0,worst:0},eq:[],log:[],boostUntil:0,boostReady:0,view:'line',tf:1,sma:false,smaP:20,rsi:false,rsiP:14};
+ const st={};
+ st[KEY]={c:0,t:0,u:{},m:[],s:[0],sel:0,mute:S.mute,op:0,skip:S.skip,part:S.part,calm:S.calm,theme:S.theme,mysr:Math.max(0,Math.round(Number(mycr)*100)/100),cb:[],rc:Math.min(RESET_CAP,Math.max(0,Math.floor(Number(count)||0))),at:Date.now()};
+ st[CKEY]={shards:0,pity:0,mode:'shards',lv:{},cp:{},hist:[],pay:'mycr'};
+ st[MKEY]=mk;
+ st[AKEY]={st:Object.assign({},AST),got:{}};
+ st[DKEY]=DQDEF();st[BKEY]={rows:[],sort:'fish'};
+ st[CTKEY]={generatedAt:0,nextAt:0,items:[]};
+ st[MGKEY]={last:0,total:0,up:{}};
+ st[STKEY]={pools:[]};
+ st[BNKEY]={total:0,lv:{click:0,pass:0}};
+ st[SKKEY]={nodes:{},spent:0};
+ st[PKEY]={id:PL.id,nick:PL.nick};
+ return st;
+}
+async function resetProgress(){
+ const keptMycr=Math.max(0,Number(S.mysr)||0)+(STK.pools||[]).reduce((a,s)=>a+(Number(s.amt)||0),0);
+ const next=resetCount()+1;
+ if(!confirm(`Обнулить прогресс? Рыбки, уровни, навыки, кейсы, достижения, коллекция, стейки и майнер сбросятся.\n\n$MYCR (${fm(keptMycr)}) сохранится. За обнуление ты получишь +5% к покупке $MYCR (всего +${Math.round(Math.min(RESET_CAP,next)*5)}%).`))return;
+ const st=freshState(keptMycr,next);
+ const r=ACC&&apiBase()?await accReq('reset',{state:st}):{ok:true,state:st};
+ if(!r.ok){toast(r.error||'Не удалось обнулить прогресс');return}
+ applyServerStateLive(r);
+ [save,saveCS,saveM,saveAX,saveDQ,saveBD,saveCT,saveMG,saveST,saveBN,saveSKL].forEach(f=>{try{f()}catch(e){}});
+ if(!ACC)syncSave(true);
+ toast(`♻️ Прогресс обнулен · бонус к покупке +${Math.round(resetBonus()*100)}%`);
+ snd.buy();
 }
 function consumeGift(num){
  if(!freeGift)return;

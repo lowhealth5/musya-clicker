@@ -11,6 +11,7 @@ const K_BURN = 'musya-burn-v1';
 const TOTAL_SKINS = 27;
 const GIFT_LEVEL = 10;
 const MAX_STATE = 900000;
+const RESET_CAP = 10; // максимум +50% к покупке $MYCR
 
 const num = (v: any): number => { const n = Number(v); return isFinite(n) ? n : 0; };
 const LV = [0, 50, 200, 800, 3e3, 1e4, 4e4, 1.5e5, 6e5, 2.5e6, 1e7, 4e7, 1.5e8, 6e8, 2.5e9, 1e10, 4e10, 1.5e11, 6e11, 2.5e12, 1e13, 4e13, 1.5e14, 6e14, 2.5e15, 1e16];
@@ -97,6 +98,22 @@ async function saveState(id: string, data: any): Promise<string> {
   });
   return at;
 }
+
+/* Атомарное изменение: если статус уже изменился — вернётся пустой список. */
+async function claimRow(path: string, body: any): Promise<any[]> {
+  const rows = await dbJson(path, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+    body: JSON.stringify(body)
+  });
+  return Array.isArray(rows) ? rows : (rows ? [rows] : []);
+}
+
+async function deleteRows(path: string): Promise<void> {
+  try { await dbFetch(path, { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } }); } catch (_) {}
+}
+
+const levelOf = (st: any, fallback: any): number => Math.max(gameLevel(st?.[K_MAIN]?.t), num(fallback));
 
 async function getAccount(req: Request): Promise<any> {
   const sess = await accountSession(req);
@@ -226,7 +243,11 @@ Deno.serve(async (req: Request) => {
       return json({ ok: true, account: publicAccount(a), state: data, updated_at, token }, 200, { ...h, 'Set-Cookie': accountCookie(req, token) });
     }
 
-    if (action === 'logout') {
+    if (action === 'logout' || action === 'guest_clear') {
+      /* Гостевой снимок удаляем при выходе, чтобы старый прогресс не смешивался
+         с чистым гостевым состоянием и не переносился в другой аккаунт. */
+      const pid = await playerId(req);
+      if (action === 'guest_clear' && pid) await deleteRows(`/rest/v1/guest_state?player_id=eq.${encVal(pid)}`);
       return json({ ok: true }, 200, { ...h, 'Set-Cookie': accountCookie(req, '') });
     }
 
@@ -243,6 +264,19 @@ Deno.serve(async (req: Request) => {
       const updated_at = await saveState(a.id, st);
       await syncPlayer(a, st);
       return json({ ok: true, updated_at }, 200, h);
+    }
+
+    if (action === 'reset') {
+      /* Обнуление прогресса игроком: $MYCR и счётчик бонусов сохраняются.
+         Клиент присылает уже очищенный снимок, сервер гарантирует поля бонуса. */
+      const st = cleanState(body.state);
+      const main = st[K_MAIN] && typeof st[K_MAIN] === 'object' ? st[K_MAIN] : (st[K_MAIN] = {});
+      main.mysr = Math.max(0, Math.round(num(main.mysr) * 100) / 100);
+      main.rc = Math.min(RESET_CAP, Math.max(0, Math.floor(num(main.rc))));
+      const updated_at = await saveState(a.id, st);
+      await syncPlayer(a, st);
+      await notify(a.id, 'system', 'Прогресс обнулен', `Обнулений: ${main.rc} · постоянный бонус к покупке $MYCR: +${main.rc * 5}%`);
+      return json({ ok: true, state: st, updated_at }, 200, h);
     }
 
     if (action === 'load') {
@@ -309,27 +343,50 @@ Deno.serve(async (req: Request) => {
     if (action === 'gifts') {
       const inc = await dbJson(`/rest/v1/gifts?receiver_id=eq.${encVal(a.id)}&select=*,sender:accounts!gifts_sender_id_fkey(login,nick)&order=created_at.desc&limit=100`);
       const out = await dbJson(`/rest/v1/gifts?sender_id=eq.${encVal(a.id)}&select=*,receiver:accounts!gifts_receiver_id_fkey(login,nick)&order=created_at.desc&limit=100`);
-      return json({ ok: true, incoming: inc, outgoing: out }, 200, h);
+      const pl = await dbOne(`/rest/v1/players?account_id=eq.${encVal(a.id)}&select=level&limit=1`);
+      const st = (await loadState(a.id)).data || {};
+      const level = levelOf(st, pl?.level);
+      return json({ ok: true, incoming: inc || [], outgoing: out || [], level, canAccept: level >= GIFT_LEVEL }, 200, h);
     }
 
     if (action === 'gift_accept' || action === 'gift_decline') {
-      const gift = await dbOne(`/rest/v1/gifts?id=eq.${encVal(String(body.id))}&select=*`);
+      const id = String(body.id || '');
+      const gift = await dbOne(`/rest/v1/gifts?id=eq.${encVal(id)}&select=*`);
       if (!gift || gift.receiver_id !== a.id || gift.status !== 'pending') return json({ error: 'Подарок недоступен' }, 404, h);
-      const sender = await dbOne(`/rest/v1/accounts?id=eq.${encVal(gift.sender_id)}&select=nick,login`);
+
       if (action === 'gift_decline') {
-        await dbFetch(`/rest/v1/gifts?id=eq.${encVal(gift.id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ status: 'declined' }) });
-        await notify(gift.sender_id, 'gift', 'Подарок отклонён', `${a.nick || a.login} не принял подарок`);
+        /* Статус меняется только у строки со статусом pending — второй запрос не пройдёт. */
+        const claim = await claimRow(`/rest/v1/gifts?id=eq.${encVal(id)}&status=eq.pending`, { status: 'declined' });
+        if (!claim.length) return json({ error: 'Подарок уже обработан' }, 409, h);
+        if (gift.sender_id) await notify(gift.sender_id, 'gift', 'Подарок отклонён', `${a.nick || a.login} не принял подарок`);
         return json({ ok: true }, 200, h);
       }
-      const pl = await dbOne(`/rest/v1/players?account_id=eq.${encVal(a.id)}&select=level&limit=1`);
-      const level = num(pl?.level) || 1;
-      if (level < GIFT_LEVEL) return json({ error: `Принять подарок можно с ${GIFT_LEVEL} уровня Муси (у вас ${level})`, need: GIFT_LEVEL }, 403, h);
+
       const { data: st } = await loadState(a.id);
-      applyGameReward(st, gift.reward);
-      await saveState(a.id, st);
-      await dbFetch(`/rest/v1/gifts?id=eq.${encVal(gift.id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ status: 'accepted', accepted_at: new Date().toISOString() }) });
-      await notify(gift.sender_id, 'gift', 'Подарок принят', `${a.nick || a.login} принял ваш подарок`);
-      return json({ ok: true, state: st }, 200, h);
+      const pl = await dbOne(`/rest/v1/players?account_id=eq.${encVal(a.id)}&select=level&limit=1`);
+      const level = levelOf(st, pl?.level);
+      /* Не подходит по условиям — подарок остаётся ждать, а не помечается принятым. */
+      if (level < GIFT_LEVEL) return json({ error: `Принять подарок можно с ${GIFT_LEVEL} уровня Муси (у вас ${level})`, need: GIFT_LEVEL }, 403, h);
+
+      const claim = await claimRow(`/rest/v1/gifts?id=eq.${encVal(id)}&status=eq.pending`, { status: 'accepted', accepted_at: new Date().toISOString() });
+      if (!claim.length) return json({ error: 'Подарок уже принят' }, 409, h);
+      try {
+        applyGameReward(st, gift.reward);
+        const updated_at = await saveState(a.id, st);
+        await syncPlayer(a, st);
+        /* Связанное уведомление больше не должно всплывать и повторно начислять награду. */
+        await dbFetch(`/rest/v1/notifications?account_id=eq.${encVal(a.id)}&data->>giftId=eq.${encVal(id)}`, {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ is_read: true })
+        });
+        if (gift.sender_id) await notify(gift.sender_id, 'gift', 'Подарок принят', `${a.nick || a.login} принял ваш подарок`);
+        return json({ ok: true, state: st, updated_at, gift: claim[0] }, 200, h);
+      } catch (e) {
+        /* Начисление не удалось — возвращаем подарок в ожидание, чтобы он не пропал. */
+        await dbFetch(`/rest/v1/gifts?id=eq.${encVal(id)}`, {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ status: 'pending', accepted_at: null })
+        });
+        throw e;
+      }
     }
 
     if (action === 'promo_activate') {
