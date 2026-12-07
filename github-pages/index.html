@@ -1957,7 +1957,7 @@ document.querySelectorAll('img').forEach(i=>{i.draggable=false});
 const ACCK='musya-account-v1',GUESTK='musya-guest-save-v1',SYNCATK='musya-acc-syncat-v1',SESSIONK='musya-session-v1';
 const SAVE_KEYS=[KEY,CKEY,MKEY,AKEY,DKEY,BKEY,CTKEY,MGKEY,STKEY,BNKEY,SKKEY,PKEY];
 let ACC=null;try{ACC=JSON.parse(localStorage.getItem(ACCK)||'null')}catch(e){}
-let NOTIFS=[],UNREAD=0,notifsInit=0,ntoT=0,accReady=0,showRead=0,nToastId=null;
+let NOTIFS=[],UNREAD=0,notifsInit=0,ntoT=0,accReady=0,accManualUpload=0,showRead=0,nToastId=null;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const snapState=()=>{const o={};SAVE_KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)o[k]=JSON.parse(v)}catch(e){}});return o};
 const applyRemoteState=o=>{if(!o||typeof o!=='object')return;SAVE_KEYS.forEach(k=>{if(o[k]===undefined)return;try{localStorage.setItem(k,JSON.stringify(o[k]))}catch(e){}})};
@@ -1970,17 +1970,20 @@ async function accReq(action,body){
  }catch(e){return{error:'Сервер недоступен'}}
 }
 async function accSave(){
- /* Не отправляем локальный кэш, пока не выгрузили данные сервера */
- if(!ACC||!apiBase()||!accReady)return;
+ /* База — источник правды. Автоотправка отключена: локальный кэш не должен
+    перетирать сервер. Отправка происходит только кнопкой «Отправить на сервер». */
+ if(!ACC||!apiBase()||!accReady||!accManualUpload)return;
  const base=localStorage.getItem(SYNCATK)||'';
  const r=await accReq('save',{state:snapState(),base});
  if(r.conflict){
+  accManualUpload=0;
   applyRemoteState(r.state||{});
   try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
   toast('На сервере более свежий прогресс — обновляем');
   setTimeout(()=>location.reload(),500);
   return;
  }
+ accManualUpload=0;
  if(r.ok&&r.updated_at)try{localStorage.setItem(SYNCATK,String(Date.parse(r.updated_at)||Date.now()))}catch(e){}
 }
 function showRelogin(msg){
@@ -2003,11 +2006,11 @@ async function accBootSync(){
  }
  const sig=o=>JSON.stringify(SAVE_KEYS.map(k=>o&&o[k]!==undefined?JSON.stringify(o[k]):null));
  const remoteSig=sig(r.state);
- /* Применяем новый снимок, но не делаем это дважды с одним и тем же содержимым —
-    иначе получается бесконечная перезагрузка. */
- if(sig(snapState())!==remoteSig&&sessionStorage.getItem('accAppliedSig')!==remoteSig){
+ /* База всегда главнее: если снимок отличается — применяем его и перезагружаемся.
+    Повторной перезагрузки не будет: после применения снимки совпадут. */
+ if(sig(snapState())!==remoteSig){
   applyRemoteState(r.state);
-  try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()));sessionStorage.setItem('accAppliedSig',remoteSig)}catch(e){}
+  try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
   accReady=1;location.reload();return;
  }
  try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
@@ -2081,10 +2084,7 @@ async function accSyncNow(){
   if(st)st.textContent='Ошибка: '+(r.error||'нет связи');toast('Не удалось загрузить');return
  }
  applyRemoteState(r.state||{});
- try{
-  localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()));
-  sessionStorage.setItem('accAppliedSig',JSON.stringify(SAVE_KEYS.map(k=>r.state&&r.state[k]!==undefined?JSON.stringify(r.state[k]):null)))
- }catch(e){}
+ try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
  if(st)st.textContent='Готово! Обновляем игру…';
  toast('✅ Прогресс с сервера загружен');
  setTimeout(()=>location.reload(),400);
@@ -2094,7 +2094,7 @@ async function accUploadNow(){
  if(!btn||btn.disabled)return;
  btn.disabled=true;btn.innerHTML='<span class="spin"></span> Отправка…';
  if(st)st.textContent='Отправляем прогресс на сервер…';
- accReady=1;
+ accReady=1;accManualUpload=1;
  await accSave();
  btn.disabled=false;btn.textContent='⬆ Отправить на сервер';
  if(st)st.textContent='Прогресс отправлен: '+new Date().toLocaleTimeString('ru-RU');
