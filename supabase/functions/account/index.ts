@@ -293,6 +293,17 @@ Deno.serve(async (req: Request) => {
       return json({ ok: true, state: st, updated_at }, 200, h);
     }
 
+    if (action === 'nick_set') {
+      const nick = String(body.nick || '').trim().slice(0, 24) || String(a.login);
+      await dbFetch(`/rest/v1/accounts?id=eq.${encVal(a.id)}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ nick })
+      });
+      if (a.player_id) await dbFetch(`/rest/v1/players?id=eq.${encVal(a.player_id)}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ nick })
+      });
+      return json({ ok: true, nick }, 200, h);
+    }
+
     if (action === 'load') {
       const r = await loadState(a.id);
       const merged = mergeGuestState(r.data, afterReset(r.data, [await guestState(req)]));
