@@ -256,6 +256,10 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 .cm{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(6,10,20,.94);padding:calc(16px + env(safe-area-inset-top,0px)) 0 calc(16px + env(safe-area-inset-bottom,0px));color:#fff;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 /* manipulation отключает double-tap zoom, но сохраняет прокрутку списка наград */
 .cm button,.cm input,.cm label,.cm .clist div,.cm .it{touch-action:manipulation}
+/* Поле количества: 16px — минимум, при котором Safari не зумит фокус; без узкого инпута. */
+#cnum{font-size:16px!important;width:100%;max-width:100%;min-width:0;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.qinp,.cset,.cbox{min-width:0;max-width:100%}
+.cm{overflow-x:hidden}
 .cm.on{display:flex}
 .cm h3{margin:0;font-size:1.3rem}
 .vp{position:relative;width:100%;overflow:hidden;height:126px}
@@ -617,7 +621,7 @@ button,input,select,textarea{border-radius:12px}
 </div>
 <div class="cm" id="mgm"><div class="cbox"><h3>⛏ Пока тебя не было…</h3><p class="note" id="mgtxt"></p><button class="buy" id="mgok">Забрать</button></div></div>
 <div class="cm" id="tupm"><div class="cbox"><h3>🔁 Трейд-ап коллекции</h3><div class="tupsteps" id="tupsteps"></div><div class="tupgrid" id="tupgrid"></div><div class="tupprev" id="tupprev"></div><div class="paytabs" id="tupactions"><button class="ccancel" id="tupclear">Снять всё</button><button class="buy" id="tupgo" disabled>Трейд-ап</button><button class="ccancel" id="tupcancel">Отмена</button></div><div class="tupresult" id="tupres" hidden><img id="tupimg" alt=""><b id="tupname"></b><p id="tuptext"></p><button class="buy" id="tupok">Забрать</button></div></div></div>
-<div class="cm" id="cm"><div class="cbox"><h3 id="ch"></h3><div class="cset" id="cset"><label class="skip"><input type="checkbox" id="cskip"> <span>Скипнуть анимацию кейсов</span></label><div class="cstats2" id="cstats2"><span>🪙 Осколки: <b id="mshards">0</b></span><span>🍀 Удача Муси: <b id="mpity">0</b></span><span>💎 $MYCR: <b id="mmycr">0</b></span></div><div class="qrow" id="cqr"></div><div class="qinp"><span>Открыть кейсов:</span><input id="cnum" type="number" min="1" max="1000" value="1" inputmode="numeric"></div><div class="paytabs" id="cpay"><button data-pay="mycr" class="on">💎 $MYCR</button><button data-pay="shards">🪙 Осколки</button></div><button class="buy cgo" id="cgo">Открыть</button><p class="paynote" id="cpaynote"></p><button class="ccancel" id="ccl">Отмена</button><p class="note" style="color:#fff;opacity:.8;margin:0">Чем больше кейсов за раз, тем меньше шанс арканы в каждом.</p></div><div class="vp" id="cvp" hidden><div class="strip" id="cs"></div></div><div class="cres" id="cres" hidden><img id="cri" alt=""><b id="crn"></b><p id="crt"></p><div class="clist" id="clist"></div><div class="row" id="crow"><button class="buy" id="cw">⭐ Выбрать лучшую</button><button class="buy" id="cagain">Открыть ещё</button><button class="buy" id="cc">Забрать</button></div></div></div></div>
+<div class="cm" id="cm"><div class="cbox"><h3 id="ch"></h3><div class="cset" id="cset"><label class="skip"><input type="checkbox" id="cskip"> <span>Скипнуть анимацию кейсов</span></label><div class="cstats2" id="cstats2"><span>🪙 Осколки: <b id="mshards">0</b></span><span>🍀 Удача Муси: <b id="mpity">0</b></span><span>💎 $MYCR: <b id="mmycr">0</b></span></div><div class="qrow" id="cqr"></div><div class="qinp"><span>Открыть кейсов:</span><input id="cnum" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="1" aria-label="Количество кейсов"></div><div class="paytabs" id="cpay"><button data-pay="mycr" class="on">💎 $MYCR</button><button data-pay="shards">🪙 Осколки</button></div><button class="buy cgo" id="cgo">Открыть</button><p class="paynote" id="cpaynote"></p><button class="ccancel" id="ccl">Отмена</button><p class="note" style="color:#fff;opacity:.8;margin:0">Чем больше кейсов за раз, тем меньше шанс арканы в каждом.</p></div><div class="vp" id="cvp" hidden><div class="strip" id="cs"></div></div><div class="cres" id="cres" hidden><img id="cri" alt=""><b id="crn"></b><p id="crt"></p><div class="clist" id="clist"></div><div class="row" id="crow"><button class="buy" id="cw">⭐ Выбрать лучшую</button><button class="buy" id="cagain">Открыть ещё</button><button class="buy" id="cc">Забрать</button></div></div></div></div>
 <div class="setm" id="setm"><div class="setbox"><h3>⚙️ Настройки</h3><label class="srow"><span>🔊 Звук</span><input type="checkbox" id="ssound"></label><label class="srow"><span>🌙 Тёмная тема</span><input type="checkbox" id="stheme"></label><label class="srow"><span>⚡ Скипать анимацию кейсов</span><input type="checkbox" id="sskip"></label><label class="srow"><span>✨ Частицы при клике</span><input type="checkbox" id="spart"></label><label class="srow"><span>🕊️ Меньше анимации</span><input type="checkbox" id="scalm"></label><p class="note">Прогресс сохраняется автоматически.</p><button class="copen" id="ccursorOpen">🖱 Курсор и след</button><button class="copen" id="copen">🎨 Кастомизация темы</button><button class="reset" id="rs">Сбросить прогресс</button><button class="sclose" id="sclose">Закрыть</button></div></div>
 <div class="setm" id="customm"><div class="setbox cbox"><h3>🎨 Кастомизация темы</h3><label>Цвет фона <input type="color" id="cbg"></label><label>Цвет фона 2 <input type="color" id="cbg2"></label><label>Цвет карточек <input type="color" id="ccard"></label><label>Цвет текста <input type="color" id="cink"></label><label>Цвет доп. текста <input type="color" id="cmute"></label><label>Фон <select id="cpart"><option value="cats">Кошки Муси</option><option value="stars">Звёзды ⭐</option><option value="hearts">Сердечки ❤️</option><option value="fish">Рыбки 🐟</option><option value="snow">Снежинки ❄️</option><option value="none">Без частиц</option></select></label><label>Количество <input type="range" id="ccount" min="0" max="20" value="10"></label><label>Скорость <input type="range" id="cspeed" min="5" max="20" value="10"></label><label>Прозрачность <input type="range" id="cop" min="5" max="60" value="22"></label><button class="copen" id="cdone">Готово</button><button class="sclose" id="creset">Сбросить оформление</button><button class="sclose" id="cback">Назад</button></div></div>
 <div class="setm" id="cursorm"><div class="setbox cbox"><h3>🖱 Курсор и след</h3><div class="cprev"><span>Тип курсора</span><select id="ccursorKind" style="flex:1;margin:0"><option value="system">Системный</option><option value="dark">Simplify Dot · Dark</option><option value="light">Simplify Dot · Light</option></select></div><label>Размер курсора <input type="range" id="ccursorSize" min="16" max="128" step="2" value="64"><b id="ccursorSizeV">64 px</b></label><label>След за курсором <input type="checkbox" id="ctrailOn"></label><label>Вид следа <select id="ctrailStyle"><option value="solid">Сплошная линия</option><option value="dashed">Пунктирная линия</option></select></label><label>Цвет следа <input type="color" id="ctrailColor" value="#ff9a2e"></label><label>Толщина <input type="range" id="ctrailWidth" min="1" max="24" step="1" value="3"><b id="ctrailWidthV">3 px</b></label><label>Время затухания <input type="range" id="ctrailTime" min="200" max="6000" step="100" value="900"><b id="ctrailTimeV">0.9 с</b></label><button class="copen" id="ccursorDone">Готово</button><button class="sclose" id="ccursorReset">Сбросить курсор</button><button class="sclose" id="ccursorBack">Назад</button></div></div>
@@ -1803,6 +1807,19 @@ function roll(c,batch,crypto){batch=batch||1;const w=c.w.slice();if(w[4])w[4]/=1
    Ручной зум (щипок) намеренно НЕ блокируем: пользователь может
    вернуть масштаб сам, если браузер всё же увеличил страницу. */
 function blurFocus(){try{const a=document.activeElement;if(a&&a!==document.body&&typeof a.blur==='function')a.blur()}catch(e){}}
+/* Если браузер всё же увеличил страницу, принудительно возвращаем масштаб 1,
+   временно перезаписав viewport. На десктопе масштаб всегда 1 — ничего не меняется. */
+function resetCaseZoom(){
+ blurFocus();
+ try{
+  const vv=window.visualViewport;
+  if(!vv||vv.scale<=1.01)return;
+  const mv=document.querySelector('meta[name="viewport"]');if(!mv)return;
+  const base='width=device-width, initial-scale=1, viewport-fit=cover';
+  mv.content=base;
+  setTimeout(()=>{mv.content=base+', maximum-scale=1, user-scalable=no'},60);
+ }catch(e){}
+}
 
 /* Второй быстрый тап в том же месте — это жест double-tap zoom.
    Гасим его по всему сайту; щипок и двойной клик тоже запрещены ниже. */
@@ -1823,6 +1840,12 @@ document.addEventListener('touchstart',antiDoubleTap,{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 document.addEventListener('dblclick',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()},true);
+/* Внутри окна кейсов запрещаем и щипок, и двойной тап, и двойной клик —
+   вне окна жесты остаются прежними. */
+M.addEventListener('touchstart',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+M.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+['gesturestart','gesturechange','gestureend'].forEach(t=>M.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+M.addEventListener('dblclick',e=>e.preventDefault(),true);
 qs.innerHTML=[1,5,10,25,50,100].map(n=>`<button type="button" data-q="${n}">${n}</button>`).join('');
 const nCases=()=>Math.max(1,Math.min(1000,parseInt(cnum.value,10)||1));
 function syncModalStats(){
@@ -1873,7 +1896,7 @@ M.onclick=e=>{if(e.target===M&&!busy)end()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&M.classList.contains('on')&&!busy)end()});
 function openModal(j,crypto,gift){
  if(busy)return;
- blurFocus();
+ resetCaseZoom();
  freeGift=gift||null;freeMode=gift?1:0;
  $('#cagain').hidden=!!freeMode;
  cKind=crypto?'crypto':'fish';curCase=j;
@@ -1883,7 +1906,7 @@ function openModal(j,crypto,gift){
  if(crypto&&CS.pay!=='mycr'&&CS.pay!=='shards'){CS.pay='mycr';saveCS()}
  syncModalStats();refreshCaseBtn();M.classList.add('on');snd.ui();
 }
-function end(){blurFocus();freeGift=null;freeMode=0;$('#cagain').hidden=false;M.classList.remove('on');busy=0;renderFishCases();renderCases();renderSk();upd();refreshCaseBtn()}
+function end(){resetCaseZoom();freeGift=null;freeMode=0;$('#cagain').hidden=false;M.classList.remove('on');busy=0;renderFishCases();renderCases();renderSk();upd();refreshCaseBtn()}
 function bindEnd(best){$('#cw').hidden=false;$('#cw').textContent='⭐ Выбрать лучшую';$('#cw').onclick=()=>{if(best!==null&&S.s.includes(best)){S.sel=best;skin();save()}end()};$('#cc').onclick=end}
 const RS=['Класс','Необ','Ред','Лег','Аркана','Секрет'];
 function makeList(res){
@@ -1896,6 +1919,7 @@ function bestMusya(res){
  return S.s.slice().sort((a,b)=>SK[b].r-SK[a].r||((CS.lv[b]||1)-(CS.lv[a]||1)))[0]||S.s[0];
 }
 function finish(res,n){
+ resetCaseZoom();
  const best=res.reduce((a,o)=>SK[o.w].r>SK[a.w].r?o:a,res[0]),br=RAR[SK[best.w].r];
  $('#cri').src=PIX(SK[best.w].i);$('#cri').style.objectPosition=pos(SK[best.w]);$('#cres').style.setProperty('--c',br.col);
  if(cKind==='fish'){
@@ -1958,7 +1982,7 @@ cgo.onclick=()=>{
    res.push({w,had,dup});if(dup){bump('dups');S.c+=dup}
   }
   save();saveCS();renderSk();upd();
-  blurFocus();busy=1;$('#cset').hidden=true;$('#cres').hidden=true;$('#cvp').hidden=true;
+  resetCaseZoom();busy=1;$('#cset').hidden=true;$('#cres').hidden=true;$('#cvp').hidden=true;
   playSpin(res,n,c);return;
  }
  const c=CCASES[curCase],pay=CS.pay;
@@ -1986,12 +2010,12 @@ cgo.onclick=()=>{
  CS.hist.unshift({t:Date.now(),c:curCase,w:best.w,dup:dups,sh:totalSh,lv:lvUps});
  CS.hist=CS.hist.slice(0,40);
  save();saveCS();renderCases();renderSk();upd();syncModalStats();
- busy=1;$('#cset').hidden=true;$('#cres').hidden=true;$('#cvp').hidden=true;
+ resetCaseZoom();busy=1;$('#cset').hidden=true;$('#cres').hidden=true;$('#cvp').hidden=true;
  playSpin(res,n,c);
 };
 $('#cagain').onclick=()=>{
  if(curCase<0)return;
- blurFocus();
+ resetCaseZoom();
  const n=nCases();
  if(cKind==='fish'){
   const c=CASES[curCase],total=c.c*n;
