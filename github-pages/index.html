@@ -416,7 +416,7 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 .trow time{color:var(--mute);font-size:10px}
 .wbtns .buy{font-size:14px;padding:12px 8px}
 /* ===== Аккаунты, уведомления, подарки ===== */
-#nbbtn{position:relative;isolation:isolate}
+#nbbtn{position:relative;top:auto;right:auto;isolation:isolate}
 #nbbtn.nb-alert{background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,0)),var(--card);border-color:#ff5d6c;box-shadow:0 0 0 3px rgba(255,61,90,.2),0 8px 22px rgba(255,61,90,.35);animation:nbglow 2s ease-in-out infinite}
 #nbbtn i{position:absolute;top:-8px;right:-8px;z-index:2;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:linear-gradient(135deg,#ff6a7d,#e1002f);color:#fff;font:900 11px/17px system-ui;font-style:normal;text-align:center;border:2px solid #fff;box-shadow:0 0 0 2px rgba(225,0,47,.35),0 0 14px rgba(255,61,90,.9);animation:nbpulse 1.8s ease-in-out infinite}
 #nbbtn i[hidden]{display:none}
@@ -2108,7 +2108,7 @@ function renderNotifModal(){
   const kind=notifKind(n),id=n.id||'',giftId=n.data&&n.data.giftId;
   NOTIF_DATA[id]=n;
   const label=kind==='gift'?'подарок':kind==='announce'?'объявление':kind==='warning'?'предупреждение':'сообщение';
-  const act=kind==='gift'?(n.is_read||!giftId?'<button class="buy" disabled>✅ Получено</button>':`<button class="buy" data-giftaccept="${esc(id)}">🎁 Принять</button><button class="alt" data-giftopen="${esc(id)}">Открыть</button>`):(n.is_read?'<span class="nstate">✓ Прочитано</span>':`<button class="alt" data-nread="${esc(id)}">Прочитать</button>`);
+  const act=kind==='gift'?(n.is_read||!giftId?'<button class="buy" disabled>✅ Получено</button>':`<button class="buy" data-giftaccept="${esc(giftId)}" data-nid="${esc(id)}">🎁 Принять</button><button class="alt" data-giftopen="${esc(id)}">Открыть</button>`):(n.is_read?'<span class="nstate">✓ Прочитано</span>':`<button class="alt" data-nread="${esc(id)}">Прочитать</button>`);
   return `<div class="noti ${kind}${n.is_read?' read':''}">${n.image?'<img src="'+esc(n.image)+'" alt="">':''}<div class="nicon">${notifIcon(kind)}</div><div class="ntx"><b>${esc(n.title)}</b><small><span class="ntype">${label}</span> · ${esc(new Date(n.created_at).toLocaleString('ru-RU'))}</small><p>${esc(n.body)}</p><div class="nbts">${act}</div></div></div>`;
  }).join('');
 }
@@ -2350,10 +2350,10 @@ $('#notmBody').onclick=async e=>{
  if(ga){
   if(ga.disabled)return;
   ga.disabled=true;
-  const id=ga.dataset.giftaccept,r=await accReq('gift_accept',{id});
+  const gid=ga.dataset.giftaccept,nid=ga.dataset.nid,r=await accReq('gift_accept',{id:gid});
   if(!r.ok){toast(r.error||'Не удалось принять подарок');ga.disabled=false;return}
-  const n=NOTIF_DATA[id];
-  applyServerStateLive(r);showGiftPop(id,n&&n.data&&n.data.reward);
+  const n=NOTIF_DATA[nid];
+  applyServerStateLive(r);showGiftPop(gid,n&&n.data&&n.data.reward);
   await refreshNotifs(false);await renderGifts();return;
  }
  if(go){
