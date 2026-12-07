@@ -432,6 +432,8 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 .noti p{margin:4px 0 6px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 .noti .nbts{display:flex;gap:6px;flex-wrap:wrap}
 .noti .nbts button{font-size:11px;padding:6px 9px;min-width:0}
+.loadveil{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(6,10,20,.92);color:#fff;font-weight:900;font-size:17px;letter-spacing:.3px;backdrop-filter:blur(6px)}
+.loadveil[hidden]{display:none}
 .ntoast{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(66px + env(safe-area-inset-top,0px));z-index:120;width:min(330px,90vw);background:var(--card);color:var(--ink);border:2px solid var(--acc);border-radius:16px;padding:10px 12px;box-shadow:0 12px 30px rgba(0,0,0,.35);opacity:0;transform:translateX(20px);pointer-events:none;transition:.25s;cursor:pointer}
 .ntoast.on{opacity:1;transform:none;pointer-events:auto}
 .ntoast img{width:100%;max-height:130px;object-fit:cover;border-radius:10px;margin-bottom:6px}
@@ -541,6 +543,7 @@ button,input,select,textarea{border-radius:12px}
 <div class="setm" id="customm"><div class="setbox cbox"><h3>🎨 Кастомизация темы</h3><label>Цвет фона <input type="color" id="cbg"></label><label>Цвет фона 2 <input type="color" id="cbg2"></label><label>Цвет карточек <input type="color" id="ccard"></label><label>Цвет текста <input type="color" id="cink"></label><label>Цвет доп. текста <input type="color" id="cmute"></label><label>Фон <select id="cpart"><option value="cats">Кошки Муси</option><option value="stars">Звёзды ⭐</option><option value="hearts">Сердечки ❤️</option><option value="fish">Рыбки 🐟</option><option value="snow">Снежинки ❄️</option><option value="none">Без частиц</option></select></label><label>Количество <input type="range" id="ccount" min="0" max="20" value="10"></label><label>Скорость <input type="range" id="cspeed" min="5" max="20" value="10"></label><label>Прозрачность <input type="range" id="cop" min="5" max="60" value="22"></label><button class="copen" id="cdone">Готово</button><button class="sclose" id="creset">Сбросить оформление</button><button class="sclose" id="cback">Назад</button></div></div>
 <div class="setm" id="accm"><div class="setbox"><h3>👤 Аккаунт Муси</h3><div id="accmBody"></div><button class="sclose" id="accmClose">Закрыть</button></div></div>
 <div class="setm" id="notm"><div class="setbox"><h3>🔔 Уведомления</h3><div id="notmBody" style="display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto"></div><div class="accline"><button class="copen" id="notReadAll">Прочитать все</button><button class="alt" id="notHistory">История</button><button class="alt" id="notClear">Очистить</button></div><button class="sclose" id="notmClose">Закрыть</button></div></div>
+<div class="loadveil" id="loadveil" hidden>🐱 Загружаем прогресс из базы…</div>
 <div class="ntoast" id="ntoast"></div>
 <div class="toast" id="toast"></div>
 <script src="config.js"></script>
@@ -1969,7 +1972,9 @@ function applyServerStateLive(r){
  try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
  S.at=Date.now();save();
  lastSyncLevel=mlvl();
- [skin,upd,renderSk,renderAch,renderCT,renderCases,renderFishCases,renderMining,renderProfile,renderAcc,renderNotifModal].forEach(f=>{try{f()}catch(e){}});
+ [skin,upd,updTrade,drawChart,renderTrades,renderStaking,renderBurn,renderSk,renderAch,renderCT,
+  renderCases,renderFishCases,syncCaseList,syncFishCases,renderMining,showMiningOffline,
+  renderProfile,updDaily,renderAcc,renderGifts,renderNotifModal].forEach(f=>{try{f()}catch(e){}});
 }
 async function accReq(action,body){
  if(!apiBase())return{error:'Нет подключения к серверу'};
@@ -1980,9 +1985,9 @@ async function accReq(action,body){
  }catch(e){return{error:'Сервер недоступен'}}
 }
 async function accSave(){
- /* База — источник правды. Автоотправка отключена: локальный кэш не должен
-    перетирать сервер. Отправка происходит только кнопкой «Отправить на сервер». */
- if(!ACC||!apiBase()||!accReady||!accManualUpload)return;
+ /* База — источник правды, но после её загрузки локальные изменения
+    автоматически отправляются обратно (батчем через syncSave). */
+ if(!ACC||!apiBase()||!accReady)return;
  const base=localStorage.getItem(SYNCATK)||'';
  const r=await accReq('save',{state:snapState(),base});
  if(r.conflict){
@@ -2195,19 +2200,27 @@ $('#notmBody').onclick=async e=>{
  if(rd){const id=rd.dataset.nread;await accReq('notif_read',{id});drop(id)}
  if(dl){const id=dl.dataset.ndel;await accReq('notif_delete',{id});drop(id)}
 };
-applyTheme();skin();upd();
-/* Рынок: восстанавливаем/догоняем историю и запускаем живой тик */
-ensureMarket();updTrade();drawChart();
-mineTick();showMiningOffline();checkAch();checkDaily();updDaily();renderSkills();renderMining();ctCheck();renderCT();updCtTimers();syncInit();setInterval(()=>syncSave(),30000);renderAcc();refreshNotifs(true);accBootSync();setInterval(()=>refreshNotifs(true),20000);
-const syncWtop=()=>$('#wtop').classList.toggle('compact',scrollY>80);
-addEventListener('scroll',syncWtop,{passive:true});syncWtop();
-setInterval(()=>{const a=ps()/10;if(a){S.c+=a;S.t+=a;upd()}},100);
-setInterval(marketTick,2500);
-setInterval(mineTick,1000);
-setInterval(()=>{if(!document.hidden){AX.st.play++;if(AX.st.play%5===0)saveAX()}comboCheck();checkAch();checkDaily();ctCheck();updCtTimers();updStakeTimers();refreshLiveProgress();if(!$('#tab-pf').hidden)updDaily()},1000);
-setInterval(save,5000);
-addEventListener('pagehide',()=>{save();saveM();saveCS();saveMG();saveAX();saveDQ();saveBD();saveSKL();saveMG();saveST();saveBN();saveCT();syncSave()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){save();saveM();saveCS();saveMG();saveAX();saveDQ();saveBD()}});
+function startGame(){
+ applyTheme();skin();upd();
+ /* Рынок: восстанавливаем/догоняем историю и запускаем живой тик */
+ ensureMarket();updTrade();drawChart();
+ mineTick();showMiningOffline();checkAch();checkDaily();updDaily();renderSkills();renderMining();ctCheck();renderCT();updCtTimers();syncInit();
+ setInterval(()=>syncSave(),30000);renderAcc();refreshNotifs(true);setInterval(()=>refreshNotifs(true),20000);
+ const syncWtop=()=>$('#wtop').classList.toggle('compact',scrollY>80);
+ addEventListener('scroll',syncWtop,{passive:true});syncWtop();
+ setInterval(()=>{const a=ps()/10;if(a){S.c+=a;S.t+=a;upd()}},100);
+ setInterval(marketTick,2500);
+ setInterval(mineTick,1000);
+ setInterval(()=>{if(!document.hidden){AX.st.play++;if(AX.st.play%5===0)saveAX()}comboCheck();checkAch();checkDaily();ctCheck();updCtTimers();updStakeTimers();refreshLiveProgress();if(!$('#tab-pf').hidden)updDaily()},1000);
+ setInterval(save,5000);
+ addEventListener('pagehide',()=>{save();saveM();saveCS();saveMG();saveAX();saveDQ();saveBD();saveSKL();saveMG();saveST();saveBN();saveCT();syncSave()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){save();saveM();saveCS();saveMG();saveAX();saveDQ();saveBD()}});
+}
+/* Сначала полностью тянем прогресс из базы, обновляем кэш и только потом рисуем игру */
+if(ACC&&apiBase()){
+ const veil=$('#loadveil');if(veil)veil.hidden=false;
+ accBootSync().finally(()=>{if(veil)veil.hidden=true;startGame()});
+}else startGame();
 })();
 </script>
 </body>

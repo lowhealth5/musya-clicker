@@ -86,7 +86,10 @@ Deno.serve(async (req: Request) => {
     if (action === 'users') {
       const acc = await dbJson('/rest/v1/accounts?select=id,login,nick,banned,player_id,created_at,last_login,last_seen&order=last_seen.desc&limit=1000');
       const pl = await dbJson('/rest/v1/players?select=id,account_id,nick,fish,mycr,level,achievements,last_visit,banned&order=last_visit.desc&limit=1000');
-      return json({ ok: true, accounts: acc, players: pl }, 200, h);
+      /* Полный снимок прогресса — админка видит те же системы, что и игрок */
+      const states = await dbJson('/rest/v1/account_state?select=account_id,data&limit=1000');
+      const byId = new Map((states || []).map((s: any) => [s.account_id, s.data || {}]));
+      return json({ ok: true, accounts: (acc || []).map((a: any) => ({ ...a, state: byId.get(a.id) || {} })), players: pl }, 200, h);
     }
 
     /* ===== Начисления и балансы ===== */

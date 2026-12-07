@@ -229,7 +229,7 @@ function allRows(){
  const byAcc=new Map();
  users.forEach(a=>{const p=players.find(x=>x.account_id===a.id)||{};
   byAcc.set(a.id,{id:a.id,pid:p.id||'',nick:p.nick||a.nick||a.login,login:a.login,acc:true,banned:!!a.banned,
-   fish:p.fish||0,mycr:p.mycr||0,level:p.level||1,ach:p.achievements||[],last_visit:p.last_visit||a.last_login,last_seen:p.last_seen||a.last_seen||a.last_login});});
+   fish:p.fish||0,mycr:p.mycr||0,level:p.level||1,ach:p.achievements||[],last_visit:p.last_visit||a.last_login,last_seen:p.last_seen||a.last_seen||a.last_login,state:a.state||{}});});
  players.filter(p=>!p.account_id).forEach(p=>byAcc.set(p.id,{id:p.id,pid:p.id,nick:p.nick||'Гость',login:'',acc:false,banned:!!p.banned,fish:p.fish||0,mycr:p.mycr||0,level:p.level||1,ach:p.achievements||[],last_visit:p.last_visit}));
  return [...byAcc.values()];
 }
@@ -244,7 +244,7 @@ function render(){
  if(f==='banned')rows=rows.filter(p=>p.banned);
  rows.sort((a,b)=>key==='nick'?String(a.nick||'').localeCompare(String(b.nick||'')):(Number(b[key])||0)-(Number(a[key])||0));
  $('#rows').innerHTML=rows.map(p=>`<tr class="${p.banned?'banned':''}">
-  <td>${statusDot(p.last_seen||p.last_visit)}<b>${esc(p.nick)}</b><br><small>${esc(p.pid||p.id)}</small></td>
+  <td>${statusDot(p.last_seen||p.last_visit)}<b>${esc(p.nick)}</b><br><small>${esc(p.pid||p.id)}</small>${p.acc?('<br><small class="ach">'+esc(progressSummary(p.state))+'</small>'):''}</td>
   <td>${p.acc?'<span class="tag">Аккаунт: '+esc(p.login)+'</span>':'<span class="tag guest">Гость</span>'}${p.banned?' <span class="tag ban">бан</span>':''}</td>
   <td>${fmt(p.fish)}</td><td>${fmt(p.mycr)}</td><td>${Number(p.level)||1}</td>
   <td class="ach">${(p.ach||[]).length} achiev: ${esc((p.ach||[]).slice(0,4).join(', '))}</td>
@@ -253,6 +253,13 @@ function render(){
  </tr>`).join('')||'<tr><td colspan="8">Игроков пока нет</td></tr>';
 }
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function progressSummary(st){
+ st=st||{};
+ const main=st['musya-clicker']||{},cases=st['musya-cases-v1']||{},skills=st['musya-skills-v1']||{},ach=st['musya-ach-v1']||{},mine=st['musya-mining-v1']||{};
+ return 'Образов '+((main.s||[]).length)+'/27 · навыков '+Object.keys(skills.nodes||{}).length+
+  ' · достижений '+Object.keys(ach.got||{}).length+' · осколков '+fmt(cases.shards||0)+
+  ' · майнер '+Object.keys(mine.up||{}).length+' упр.';
+}
 function statusDot(t){
  const ms=Date.now()-new Date(t||0).getTime();
  let c='#9fb0d0',title='неактивен (>7 дней)';
