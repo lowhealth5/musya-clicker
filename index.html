@@ -1961,6 +1961,16 @@ let NOTIFS=[],UNREAD=0,notifsInit=0,ntoT=0,accReady=0,accManualUpload=0,showRead
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const snapState=()=>{const o={};SAVE_KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)o[k]=JSON.parse(v)}catch(e){}});return o};
 const applyRemoteState=o=>{if(!o||typeof o!=='object')return;SAVE_KEYS.forEach(k=>{if(o[k]===undefined)return;try{localStorage.setItem(k,JSON.stringify(o[k]))}catch(e){}})};
+/* Подставляем серверный снимок прямо в уже загруженную игру — без перезагрузки страницы */
+function applyServerStateLive(r){
+ const st=r&&r.state||{};
+ [[KEY,S],[CKEY,CS],[MKEY,MK],[AKEY,AX],[DKEY,DQ],[BKEY,BD],[CTKEY,CT],[MGKEY,MG],[STKEY,STK],[BNKEY,BN],[SKKEY,SKL],[PKEY,PL]].forEach(([k,target])=>{if(st[k]&&target)Object.assign(target,st[k])});
+ applyRemoteState(st);
+ try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
+ S.at=Date.now();save();
+ lastSyncLevel=mlvl();
+ [skin,upd,renderSk,renderAch,renderCT,renderCases,renderFishCases,renderMining,renderProfile,renderAcc,renderNotifModal].forEach(f=>{try{f()}catch(e){}});
+}
 async function accReq(action,body){
  if(!apiBase())return{error:'Нет подключения к серверу'};
  try{
@@ -1977,10 +1987,8 @@ async function accSave(){
  const r=await accReq('save',{state:snapState(),base});
  if(r.conflict){
   accManualUpload=0;
-  applyRemoteState(r.state||{});
-  try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
-  toast('На сервере более свежий прогресс — обновляем');
-  setTimeout(()=>location.reload(),500);
+  applyServerStateLive(r);
+  toast('На сервере более свежий прогресс — данные обновлены');
   return;
  }
  accManualUpload=0;
@@ -2009,9 +2017,9 @@ async function accBootSync(){
  /* База всегда главнее: если снимок отличается — применяем его и перезагружаемся.
     Повторной перезагрузки не будет: после применения снимки совпадут. */
  if(sig(snapState())!==remoteSig){
-  applyRemoteState(r.state);
-  try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
-  accReady=1;location.reload();return;
+  applyServerStateLive(r);
+  toast('🐱 Прогресс обновлён из базы');
+  accReady=1;return;
  }
  try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
  accReady=1;
@@ -2038,7 +2046,7 @@ async function refreshNotifs(showToast){
   if(nw.data&&(nw.data.reward||nw.data.giftId||nw.data.announcementId)){
    try{
     if(localStorage.getItem('musya-reward-seen')!==nw.id){
-     localStorage.setItem('musya-reward-seen',nw.id);setTimeout(accSyncNow,300)
+     localStorage.setItem('musya-reward-seen',nw.id);applyRewardFromServer()
     }
    }catch(e){}
   }
@@ -2066,11 +2074,17 @@ function renderAcc(){
  const syncBtn=$('#acSync');if(syncBtn)syncBtn.onclick=accSyncNow;
  const upBtn=$('#acUpload');if(upBtn)upBtn.onclick=accUploadNow;
  const out=$('#acLogout');if(out)out.onclick=accLogout;
- const pb=$('#promoBtn');if(pb)pb.onclick=async()=>{const code=$('#promoIn').value.trim();if(!code)return;const r=await accReq('promo_activate',{code});toast(r.ok?'Промокод активирован: '+rewardText(r.reward):(r.error||'Ошибка'));if(r.ok){applyRemoteState(r.state);save();location.reload()}};
+ const pb=$('#promoBtn');if(pb)pb.onclick=async()=>{const code=$('#promoIn').value.trim();if(!code)return;const r=await accReq('promo_activate',{code});toast(r.ok?'Промокод активирован: '+rewardText(r.reward):(r.error||'Ошибка'));if(r.ok){applyServerStateLive(r)}};
  const sf=$('#soulFish');if(sf)sf.onclick=()=>exchangeSoul('fish');
  const sm=$('#soulMycr');if(sm)sm.onclick=()=>exchangeSoul('mycr');
  const gs=$('#giftSend');if(gs)gs.onclick=sendGift;
  renderGifts();
+}
+async function applyRewardFromServer(){
+ const r=await accReq('load');
+ if(!r.ok)return;
+ applyServerStateLive(r);
+ toast('🎁 Баланс обновлён');
 }
 async function accSyncNow(){
  const btn=$('#acSync'),st=$('#syncStatus');
@@ -2083,11 +2097,9 @@ async function accSyncNow(){
   if(String(r.error).includes('войти')){showRelogin('Сессия истекла — войдите ещё раз');return}
   if(st)st.textContent='Ошибка: '+(r.error||'нет связи');toast('Не удалось загрузить');return
  }
- applyRemoteState(r.state||{});
- try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
- if(st)st.textContent='Готово! Обновляем игру…';
+ applyServerStateLive(r);
+ if(st)st.textContent='Готово! '+new Date().toLocaleTimeString('ru-RU');
  toast('✅ Прогресс с сервера загружен');
- setTimeout(()=>location.reload(),400);
 }
 async function accUploadNow(){
  const btn=$('#acUpload'),st=$('#syncStatus');
@@ -2124,7 +2136,7 @@ async function renderGifts(){
  const inc=(r.incoming||[]).map(g=>`<div class="giftline"><span>🎁 ${label(g)} от <b>${esc(g.sender?.nick||g.sender?.login||'?')}</b> · ${esc(g.status)}</span>${g.status==='pending'?'<button class="buy" data-gacc="'+esc(g.id)+'">Принять</button><button class="alt" data-gdec="'+esc(g.id)+'">Отклонить</button>':''}</div>`).join('');
  const out=(r.outgoing||[]).map(g=>`<div class="giftline"><span>➡ ${label(g)} → <b>${esc(g.receiver?.nick||g.receiver?.login||'?')}</b> · ${esc(g.status)}</span></div>`).join('');
  box.innerHTML=(inc||'<p class="note">Входящих подарков нет</p>')+(out?'<h4 style="margin-top:8px">Отправленные</h4>'+out:'');
- box.querySelectorAll('[data-gacc]').forEach(b=>b.onclick=async()=>{const r=await accReq('gift_accept',{id:b.dataset.gacc});toast(r.ok?'Подарок принят':(r.error||'Ошибка'));if(r.ok){applyRemoteState(r.state);location.reload()}});
+ box.querySelectorAll('[data-gacc]').forEach(b=>b.onclick=async()=>{const r=await accReq('gift_accept',{id:b.dataset.gacc});toast(r.ok?'Подарок принят':(r.error||'Ошибка'));if(r.ok){applyServerStateLive(r)}});
  box.querySelectorAll('[data-gdec]').forEach(b=>b.onclick=async()=>{await accReq('gift_decline',{id:b.dataset.gdec});renderGifts();toast('Подарок отклонён')});
 }
 async function accAuth(action){
