@@ -185,16 +185,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid #ffd166;outline-offset
  #v-users .uc-bals{grid-template-columns:repeat(2,minmax(0,1fr))}
  #v-users .uc-bal{min-width:0;padding:6px 8px}
 }
-/* Кастомный курсор только для ПК с мышью */
+/* Курсор Simplify Dot 2 Dark в админке, только для ПК с мышью */
 @media (hover:hover) and (pointer:fine){
- html,body{cursor:url('../cursor.png') 7 1,auto}
- button,a,select,label{cursor:url('../cursor.png') 7 1,pointer}
- input,textarea{cursor:url('../cursor.png') 7 1,text}
+ html,body{cursor:url('../cursors/dark/cursor.png') 16 16,auto}
+ button,a,select,label{cursor:url('../cursors/dark/cursor-link.png') 16 16,pointer}
+ input,textarea{cursor:url('../cursors/dark/cursor-text.png') 16 16,text}
 }
 @media (hover:hover) and (pointer:fine) and (min-resolution:2dppx){
- html,body{cursor:url('../cursor@2x.png') 13 2,auto}
- button,a,select,label{cursor:url('../cursor@2x.png') 13 2,pointer}
- input,textarea{cursor:url('../cursor@2x.png') 13 2,text}
+ html,body{cursor:url('../cursors/dark/cursor@2x.png') 32 32,auto}
+ button,a,select,label{cursor:url('../cursors/dark/cursor-link@2x.png') 32 32,pointer}
+ input,textarea{cursor:url('../cursors/dark/cursor-text@2x.png') 32 32,text}
 }
 </style>
 </head>
