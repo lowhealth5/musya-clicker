@@ -1982,16 +1982,33 @@ async function accSave(){
  }
  if(r.ok&&r.updated_at)try{localStorage.setItem(SYNCATK,String(Date.parse(r.updated_at)||Date.now()))}catch(e){}
 }
+function showRelogin(msg){
+ ACC=null;try{localStorage.removeItem(ACCK);localStorage.removeItem(SESSIONK)}catch(e){}
+ renderAcc();
+ const box=$('#accmBody');
+ if(box){const hint=document.createElement('p');hint.className='msg';hint.style.color='#ffb36b';hint.textContent=msg||'Сессия истекла — войдите в аккаунт снова';box.prepend(hint)}
+ $('#accm').classList.add('on');
+}
 async function accBootSync(){
  if(!ACC||!apiBase())return;
- /* Если сессия была создана до появления токена — восстанавливаем его из cookie */
- if(!localStorage.getItem(SESSIONK)){
-  const me=await accReq('me');
-  if(me.ok&&me.token)try{localStorage.setItem(SESSIONK,me.token)}catch(e){}
+ /* Токен мог появиться позже — пробуем восстановить его даже по cookie */
+ const me=await accReq('me');
+ if(!me.ok||!me.account){showRelogin('Сессия на этом устройстве не найдена — войдите ещё раз');return}
+ if(me.token)try{localStorage.setItem(SESSIONK,me.token)}catch(e){}
+ await accSave();
+ const r=await accReq('load');
+ if(!r.ok){
+  if(String(r.error).includes('войти'))showRelogin('Сессия истекла — войдите ещё раз');
+  return;
  }
- const r=await accReq('load');if(!r.ok)return;
- const at=Date.parse(r.updated_at||'')||0,synced=Number(localStorage.getItem(SYNCATK)||0);
- if(at>synced+1000){applyRemoteState(r.state);try{localStorage.setItem(SYNCATK,String(at))}catch(e){};location.reload()}
+ const sig=o=>JSON.stringify(SAVE_KEYS.map(k=>o&&o[k]!==undefined?JSON.stringify(o[k]):null));
+ const localSig=sig(snapState()),remoteSig=sig(r.state);
+ const lastBoot=Number(sessionStorage.getItem('accBootAt')||0);
+ if(localSig!==remoteSig&&Date.now()-lastBoot>15000){
+  applyRemoteState(r.state);
+  try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()));sessionStorage.setItem('accBootAt',String(Date.now()))}catch(e){}
+  location.reload();
+ }
 }
 function showNToast(x){
  const el=$('#ntoast');if(!el)return;
@@ -2044,7 +2061,11 @@ async function accSyncNow(){
  if(st)st.textContent='Отправляем прогресс на сервер…';
  await accSave();
  const r=await accReq('load');
- if(!r.ok){btn.disabled=false;btn.textContent='🔄 Синхронизировать';if(st)st.textContent='Ошибка: '+(r.error||'нет связи');toast('Не удалось синхронизировать');return}
+ if(!r.ok){
+  btn.disabled=false;btn.textContent='🔄 Синхронизировать';
+  if(String(r.error).includes('войти')){showRelogin('Сессия истекла — войдите ещё раз');return}
+  if(st)st.textContent='Ошибка: '+(r.error||'нет связи');toast('Не удалось синхронизировать');return
+ }
  applyRemoteState(r.state||{});
  try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
  if(st)st.textContent='Готово! Обновляем игру…';
