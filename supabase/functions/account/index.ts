@@ -115,6 +115,15 @@ async function deleteRows(path: string): Promise<void> {
 
 const levelOf = (st: any, fallback: any): number => Math.max(gameLevel(st?.[K_MAIN]?.t), num(fallback));
 
+/* После обнуления старые локальные/гостевые снимки не должны вернуть прогресс
+   обратно через вход или загрузку. Пропускаем только снимки, которые знают
+   о этом обнулении (в них есть такой же или более свежий resetAt). */
+function afterReset(base: any, candidates: any[]): any[] {
+  const at = Number(base?.[K_MAIN]?.resetAt) || 0;
+  if (!at) return candidates;
+  return candidates.filter(s => s && Number(s?.[K_MAIN]?.resetAt) >= at);
+}
+
 async function getAccount(req: Request): Promise<any> {
   const sess = await accountSession(req);
   if (!sess?.sub) return null;
@@ -227,11 +236,11 @@ Deno.serve(async (req: Request) => {
       let { data, updated_at } = await loadState(a.id);
       if (!data || !Object.keys(data).length) {
         data = cleanState(body.state);
-        const merged = mergeGuestState(data, incoming);
+        const merged = mergeGuestState(data, afterReset(data, incoming));
         if (merged) data = merged;
         await saveState(a.id, data);
       } else {
-        const merged = mergeGuestState(data, incoming);
+        const merged = mergeGuestState(data, afterReset(data, incoming));
         if (merged) { data = merged; updated_at = await saveState(a.id, data) }
       }
       await dbFetch(`/rest/v1/accounts?id=eq.${encVal(a.id)}`, {
@@ -273,6 +282,11 @@ Deno.serve(async (req: Request) => {
       const main = st[K_MAIN] && typeof st[K_MAIN] === 'object' ? st[K_MAIN] : (st[K_MAIN] = {});
       main.mysr = Math.max(0, Math.round(num(main.mysr) * 100) / 100);
       main.rc = Math.min(RESET_CAP, Math.max(0, Math.floor(num(main.rc))));
+      main.resetAt = Date.now();
+      /* Сразу убираем гостевой снимок: иначе «Загрузить с сервера» снова
+         притянул бы старый прогресс через объединение с гостем. */
+      const pid = await playerId(req);
+      if (pid) await deleteRows(`/rest/v1/guest_state?player_id=eq.${encVal(pid)}`);
       const updated_at = await saveState(a.id, st);
       await syncPlayer(a, st);
       await notify(a.id, 'system', 'Прогресс обнулен', `Обнулений: ${main.rc} · постоянный бонус к покупке $MYCR: +${main.rc * 5}%`);
@@ -281,7 +295,7 @@ Deno.serve(async (req: Request) => {
 
     if (action === 'load') {
       const r = await loadState(a.id);
-      const merged = mergeGuestState(r.data, [await guestState(req)]);
+      const merged = mergeGuestState(r.data, afterReset(r.data, [await guestState(req)]));
       if (merged) { r.data = merged; r.updated_at = await saveState(a.id, merged) }
       return json({ ok: true, state: r.data, updated_at: r.updated_at, account: publicAccount(a) }, 200, h);
     }

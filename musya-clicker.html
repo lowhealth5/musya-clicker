@@ -2196,7 +2196,7 @@ async function accLogout(){
 function freshState(mycr,count){
  const mk={p:[],price:1,orders:[],pos:{amt:0,avg:0},sl:0,tp:0,alert:null,stats:{trades:0,pnl:0,best:0,worst:0},eq:[],log:[],boostUntil:0,boostReady:0,view:'line',tf:1,sma:false,smaP:20,rsi:false,rsiP:14};
  const st={};
- st[KEY]={c:0,t:0,u:{},m:[],s:[0],sel:0,mute:S.mute,op:0,skip:S.skip,part:S.part,calm:S.calm,theme:S.theme,mysr:Math.max(0,Math.round(Number(mycr)*100)/100),cb:[],rc:Math.min(RESET_CAP,Math.max(0,Math.floor(Number(count)||0))),at:Date.now()};
+ st[KEY]={c:0,t:0,u:{},m:[],s:[0],sel:0,mute:S.mute,op:0,skip:S.skip,part:S.part,calm:S.calm,theme:S.theme,mysr:Math.max(0,Math.round(Number(mycr)*100)/100),cb:[],rc:Math.min(RESET_CAP,Math.max(0,Math.floor(Number(count)||0))),resetAt:Date.now(),at:Date.now()};
  st[CKEY]={shards:0,pity:0,mode:'shards',lv:{},cp:{},hist:[],pay:'mycr'};
  st[MKEY]=mk;
  st[AKEY]={st:Object.assign({},AST),got:{}};
@@ -2218,8 +2218,10 @@ async function resetProgress(){
  if(!r.ok){toast(r.error||'Не удалось обнулить прогресс');return}
  applyServerStateLive(r);
  [save,saveCS,saveM,saveAX,saveDQ,saveBD,saveCT,saveMG,saveST,saveBN,saveSKL].forEach(f=>{try{f()}catch(e){}});
- if(!ACC)syncSave(true);
- toast(`♻️ Прогресс обнулен · бонус к покупке +${Math.round(resetBonus()*100)}%`);
+ if(ACC&&apiBase())await accSave();
+ await syncSave(true);
+ const stEl=$('#syncStatus');if(stEl)stEl.textContent='Обнулено и синхронизировано: '+new Date().toLocaleTimeString('ru-RU');
+ toast(`♻️ Прогресс обнулен и синхронизирован · бонус +${Math.round(resetBonus()*100)}%`);
  snd.buy();
 }
 function consumeGift(num){
