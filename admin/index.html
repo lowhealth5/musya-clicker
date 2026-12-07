@@ -192,19 +192,20 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--adm-acc2);outlin
  #v-users .uc-bals{grid-template-columns:repeat(2,minmax(0,1fr))}
  #v-users .uc-bal{min-width:0;padding:6px 8px}
 }
-/* Курсор Simplify Dot 2 Dark в админке, только для ПК с мышью */
+/* Курсор и след переносятся из настроек игры, только для ПК с мышью */
 @media (hover:hover) and (pointer:fine){
- html,body{cursor:url('../cursors/dark/cursor.png') 16 16,auto}
- button,a,select,label{cursor:url('../cursors/dark/cursor-link.png') 16 16,pointer}
- input,textarea{cursor:url('../cursors/dark/cursor-text.png') 16 16,text}
+ html[data-adm-cursor]{cursor:var(--adm-cur) var(--adm-hx) var(--adm-hy),auto}
+ html[data-adm-cursor] body{cursor:var(--adm-cur) var(--adm-hx) var(--adm-hy),auto}
+ html[data-adm-cursor] button,html[data-adm-cursor] a,html[data-adm-cursor] select,html[data-adm-cursor] label{cursor:var(--adm-curlink) var(--adm-hx) var(--adm-hy),pointer}
+ html[data-adm-cursor] input,html[data-adm-cursor] textarea{cursor:var(--adm-curtxt) var(--adm-hx) var(--adm-hy),text}
 }
-@media (hover:hover) and (pointer:fine) and (min-resolution:2dppx){
- html,body{cursor:url('../cursors/dark/cursor@2x.png') 32 32,auto}
- button,a,select,label{cursor:url('../cursors/dark/cursor-link@2x.png') 32 32,pointer}
- input,textarea{cursor:url('../cursors/dark/cursor-text@2x.png') 32 32,text}
-}
+#adminCursorTrail{position:fixed;inset:0;width:100%;height:100%;z-index:95;pointer-events:none;display:none}
 /* Тема игры применяется и к админке */
 :root{--adm-bg:#0e1626;--adm-bg2:#0e1626;--adm-card:#18233a;--adm-card2:#0f1829;--adm-ink:#eaf0ff;--adm-mute:#9fb0d0;--adm-acc:#ff9f1c;--adm-acc2:#ffd166;--adm-ona:#241200;--adm-danger:#ff5d6c;--adm-on-danger:#2b0006;--adm-line:rgba(255,255,255,.08)}
+/* Числа и длинный текст не выходят за границы блоков */
+th,td,.uc-name,.uc-meta,.uc-note,.uc-id,.uc-hist span,.ach,.msg,.legend,.uc-tag,.uc-toast{overflow-wrap:anywhere;word-break:break-word}
+.card,.stat,.uc-side,.uc-panel,.uc-hero,.uc-bal,.uc-statgrid div,.setbox,.uc-list .uc-card{min-width:0;overflow-wrap:anywhere}
+button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 body{background:radial-gradient(120% 60% at 50% 0,rgba(255,255,255,.06),transparent 70%),linear-gradient(180deg,var(--adm-bg),var(--adm-bg2));color:var(--adm-ink)}
 .card,.stat,.uc-side,.uc-panel,.uc-hero,.uc-bal,.uc-statgrid div,.uc-list .uc-card,.uc-toast{background:var(--adm-card);color:var(--adm-ink)}
 label,.sub,.uc-note,.uc-meta,.uc-id,.uc-hist small,.legend,.uc-auto,.uc-tag{color:var(--adm-mute)}
@@ -293,17 +294,72 @@ button{border-color:var(--adm-acc)}
   </section>
  </div>
 </div>
+<canvas id="adminCursorTrail"></canvas>
 <script>
+const $=(s)=>document.querySelector(s);
 function applyGameTheme(){
  let ui={};try{ui=JSON.parse(localStorage.getItem('musya-ui-theme')||'{}')}catch(e){}
  const r=document.documentElement;
  [['bg',ui.bg],['bg2',ui.bg2||ui.bg],['card2',ui.bg2||ui.bg],['card',ui.card],['ink',ui.ink],['mute',ui.mute],['acc',ui.acc],['acc2',ui.acc],['ona',ui.oa]].forEach(([k,v])=>{if(v)r.style.setProperty('--adm-'+k,v)});
   if(ui.mode)r.dataset.theme=ui.mode;
+  applyAdminCursor(ui.cursor);
 }
-applyGameTheme();
+let ACUR_CFG=null,acurKey='',atrailPts=[],atrailRAF=0;
+function adminCursorImage(kind,file,size){
+ return new Promise((res,rej)=>{
+  const im=new Image();
+  im.onload=()=>{const c=document.createElement('canvas');c.width=size;c.height=size;c.getContext('2d').drawImage(im,0,0,size,size);res(c.toDataURL('image/png'))};
+  im.onerror=rej;im.src='../cursors/'+kind+'/'+file+'@2x.png';
+ });
+}
+async function applyAdminCursor(cfg){
+ ACUR_CFG=cfg||{};
+ const kind=ACUR_CFG.cursor||'system',size=Math.max(16,Math.min(64,Number(ACUR_CFG.cursorSize)||32)),r=document.documentElement;
+ if(kind==='system'){r.removeAttribute('data-adm-cursor');acurKey='';applyAdminTrail();return}
+ r.dataset.admCursor=kind;
+ const key=kind+'@'+size;
+ if(acurKey!==key){
+  acurKey=key;
+  try{
+   const [a,b,c]=await Promise.all([adminCursorImage(kind,'cursor',size),adminCursorImage(kind,'cursor-text',size),adminCursorImage(kind,'cursor-link',size)]);
+   r.style.setProperty('--adm-cur','url("'+a+'")');
+   r.style.setProperty('--adm-curtxt','url("'+b+'")');
+   r.style.setProperty('--adm-curlink','url("'+c+'")');
+   const h=Math.round(size/2);r.style.setProperty('--adm-hx',h);r.style.setProperty('--adm-hy',h);
+  }catch(e){}
+ }
+ applyAdminTrail();
+}
+function applyAdminTrail(){
+ const cv=$('#adminCursorTrail');if(!cv)return;
+ const on=!!(ACUR_CFG&&ACUR_CFG.trail)&&matchMedia('(hover:hover) and (pointer:fine)').matches;
+ cv.style.display=on?'block':'none';
+ if(!on){if(atrailRAF)cancelAnimationFrame(atrailRAF);atrailRAF=0;atrailPts=[];return}
+ if(!atrailRAF)atrailRAF=requestAnimationFrame(adminTrailLoop);
+}
+function adminTrailLoop(){
+ const cv=$('#adminCursorTrail');if(!cv)return;
+ const dpr=Math.min(2,window.devicePixelRatio||1),w=innerWidth,h=innerHeight;
+ if(cv.width!==Math.floor(w*dpr)||cv.height!==Math.floor(h*dpr)){cv.width=Math.floor(w*dpr);cv.height=Math.floor(h*dpr)}
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+ const c=ACUR_CFG||{},life=Math.max(200,Number(c.trailTime)||900),now=Date.now();
+ atrailPts=atrailPts.filter(p=>now-p.t<life);
+ if(atrailPts.length>1){
+  g.lineWidth=Math.max(1,Number(c.trailWidth)||3);
+  g.strokeStyle=c.trailColor||'#ff9a2e';g.lineCap='round';g.lineJoin='round';
+  g.setLineDash(c.trailStyle==='dashed'?[g.lineWidth*3,g.lineWidth*3]:[]);
+  for(let i=1;i<atrailPts.length;i++){
+   g.globalAlpha=Math.max(0,1-(now-atrailPts[i].t)/life)*.9;
+   g.beginPath();g.moveTo(atrailPts[i-1].x,atrailPts[i-1].y);g.lineTo(atrailPts[i].x,atrailPts[i].y);g.stroke();
+  }
+  g.globalAlpha=1;g.setLineDash([]);
+ }
+ atrailRAF=requestAnimationFrame(adminTrailLoop);
+}
+addEventListener('mousemove',e=>{if(!ACUR_CFG||!ACUR_CFG.trail)return;atrailPts.push({x:e.clientX,y:e.clientY,t:Date.now()});if(atrailPts.length>90)atrailPts.shift()},{passive:true});
+addEventListener('resize',()=>{atrailPts=[]});
 addEventListener('storage',e=>{if(e.key==='musya-ui-theme')applyGameTheme()});
 const api=(window.MUSYA_API||'')+'/admin';
-const $=(s)=>document.querySelector(s);
 /* Cookie на телефоне могут блокироваться — храним токен и шлём его заголовком */
 const ATOKK='musya_admin_session_v1';
 const getATok=()=>{try{return localStorage.getItem(ATOKK)||''}catch(e){return ''}};
@@ -451,9 +507,9 @@ function renderEditor(){
   statCell('Кейсов открыто',(cases.hist||[]).length),statCell('Майнер ур.',Object.keys(mine.up||{}).length),
   statCell('Стейков',(stk.pools||[]).length),statCell('Сожжено $MYCR',fmt(bn.total||0)),
   statCell('Сделок',(mk.stats?.trades)||0),statCell('Streak',dq.streak||0),
-  statCell('Контрактов',(ct.items||[]).length),statCell('Обнулений',main.rc||0)
+  statCell('Контрактов',(ct.items||[]).length),statCell('Обнулений',fmt(main.rc||0))
  ].join('');
- const detail=[['Клики',(main.u?.clicks)||0],['Всего заработано',fmt(main.t||0)],['$MYCR куплено',fmt(mk.stats?.bought||0)],
+ const detail=[['Клики',fmt((main.u?.clicks)||0)],['Всего заработано',fmt(main.t||0)],['$MYCR куплено',fmt(mk.stats?.bought||0)],
   ['Лучшая сделка',fmt(mk.stats?.best||0)],['Души',fmt(main.souls||0)],['Бонусы клика',(main.m||[]).length],
   ['Уровень навыков',Object.keys(skills.nodes||{}).length],['Последний вход',dt(p.last_visit)],['ID игрока',p.pid||p.id]].map(x=>`<div><small>${x[0]}</small><b>${esc(String(x[1]))}</b></div>`).join('');
  $('#uEditor').innerHTML=`
@@ -659,7 +715,7 @@ function renderGifts(){
 async function loadPromos(){const r=await req('promo_list');if(r.ok){promos=r.list||[];renderPromos()}}
 function renderPromos(){
  const name=id=>{const a=users.find(x=>x.id===id);return a?(a.nick||a.login):'все'};
- $('#promoRows').innerHTML=promos.map(p=>`<tr><td><b>${esc(p.code)}</b></td><td>${esc(rewardText(p.reward))}</td><td>${p.uses} / ${p.max_uses}</td><td>${p.expires_at?dt(p.expires_at):'∞'}</td><td>${p.target_account?esc(name(p.target_account)):'все'}</td><td>${p.enabled?'<span class="tag">активен</span>':'<span class="tag ban">отключён</span>'}</td><td><button class="alt" data-poff="${esc(p.id)}" ${p.enabled?'':'disabled'}>Отключить</button></td></tr>`).join('')||'<tr><td colspan="7">Промокодов пока нет</td></tr>';
+ $('#promoRows').innerHTML=promos.map(p=>`<tr><td><b>${esc(p.code)}</b></td><td>${esc(rewardText(p.reward))}</td><td>${fmt(p.uses)} / ${fmt(p.max_uses)}</td><td>${p.expires_at?dt(p.expires_at):'∞'}</td><td>${p.target_account?esc(name(p.target_account)):'все'}</td><td>${p.enabled?'<span class="tag">активен</span>':'<span class="tag ban">отключён</span>'}</td><td><button class="alt" data-poff="${esc(p.id)}" ${p.enabled?'':'disabled'}>Отключить</button></td></tr>`).join('')||'<tr><td colspan="7">Промокодов пока нет</td></tr>';
 }
 $('#promoRows').onclick=async e=>{const b=e.target.closest('[data-poff]');if(!b)return;await req('promo_disable',{id:b.dataset.poff});$('#pMsg').textContent='Промокод отключён';await loadPromos()};
 $('#pCreate').onclick=async()=>{
