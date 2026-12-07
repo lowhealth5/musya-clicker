@@ -472,6 +472,21 @@ button,.buy{transition:transform .18s var(--ease),box-shadow .2s,filter .2s,back
 .accform input:focus,.accform select:focus{outline:2px solid var(--acc);outline-offset:2px}
 /* Изображения Муси — защита от выделения, перетаскивания и сохранения долгим нажатием */
 img,.mb img,.sc img,.it img,.clist img,#cri,.ntoast img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}
+/* Окно аккаунта */
+#accm .setbox{gap:14px;padding:18px}
+#accm .setbox .pblock{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),var(--bg);border:1px solid rgba(127,127,127,.2);border-radius:18px;padding:14px;margin:0}
+#accm .setbox h3{margin-bottom:2px}
+#accm .setbox h4{font-size:15px;display:flex;align-items:center;gap:7px}
+.acchead{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.accav{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,var(--acc),rgba(255,255,255,.3));border:2px solid rgba(255,255,255,.45);box-shadow:0 6px 16px rgba(0,0,0,.2);flex:none}
+.accmeta{flex:1;min-width:0}.accmeta b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.accmeta small{color:var(--mute);font-size:11px}
+.accpill{font-size:10px;font-weight:900;padding:4px 9px;border-radius:99px;background:rgba(46,204,113,.18);color:#2ecc71;white-space:nowrap}
+#acSync{width:100%;white-space:nowrap;font-size:13px;padding:10px 8px;border-radius:12px;border:1px solid rgba(255,255,255,.45);background:linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,0)),var(--acc);color:#241200;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.16)}
+#acSync:disabled{opacity:.75}
+#syncStatus{font-size:11px;color:var(--mute);text-align:center;min-height:1.2em;margin:4px 0 0}
+.spin{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid rgba(36,18,0,.25);border-top-color:#241200;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.accform .alt,.accline .alt{font-size:12px;padding:9px 10px}
 @media(max-width:520px){
  .topbtns{gap:6px;right:8px}.topbtns .tt{width:40px;height:40px;font-size:18px}
  .accform select{font-size:16px}
@@ -1983,23 +1998,37 @@ function rewardText(r){
 function renderAcc(){
  const box=$('#accmBody');if(!box)return;
  if(!ACC){
-  box.innerHTML=`<div class="pblock"><h4>👤 Войти или зарегистрироваться</h4><p class="sub">Гость может играть без аккаунта. При входе текущий прогресс привяжется к аккаунту, а гостевой сохранится отдельно.</p><div class="accform"><label>Логин</label><input id="acLogin" maxlength="24" autocomplete="username"><label>Пароль (от 6 символов)</label><input id="acPass" type="password" autocomplete="current-password"><label>Ник (необязательно)</label><input id="acNick" maxlength="24"><div class="accline"><button class="buy" id="acLoginBtn">Войти</button><button class="alt" id="acRegBtn">Регистрация</button></div></div></div><div class="pblock"><h4>🔐 Безопасность</h4><p class="sub">Пароль хранится только хэшем на сервере. Сессия запоминается в cookie на 30 дней.</p></div>`;
+  box.innerHTML=`<div class="pblock"><div class="acchead"><div class="accav">🐱</div><div class="accmeta"><b>Войти в аккаунт</b><small>Прогресс будет храниться на сервере</small></div></div><p class="sub">Гость может играть без аккаунта. При входе текущий прогресс привяжется к аккаунту, а гостевой сохранится отдельно.</p><div class="accform"><label>Логин</label><input id="acLogin" maxlength="24" autocomplete="username"><label>Пароль (от 6 символов)</label><input id="acPass" type="password" autocomplete="current-password"><label>Ник (необязательно)</label><input id="acNick" maxlength="24"><div class="accline"><button class="buy" id="acLoginBtn">Войти</button><button class="alt" id="acRegBtn">Регистрация</button></div></div></div><div class="pblock"><h4>🔐 Безопасность</h4><p class="sub">Пароль хранится только хэшем на сервере. Сессия запоминается в cookie на 30 дней.</p></div>`;
   $('#acLoginBtn').onclick=()=>accAuth('login');$('#acRegBtn').onclick=()=>accAuth('register');
   return;
  }
- const have=allSkins();
- box.innerHTML=`<div class="pblock"><h4>👤 ${esc(ACC.login)}</h4><p class="sub">Ник: ${esc(ACC.nick)} · ID: ${esc(ACC.playerId||ACC.id)} · прогресс синхронизируется между устройствами</p><div class="accline"><button class="buy" id="acSync">🔄 Синхронизировать</button><button class="alt" id="acLogout">Выйти из аккаунта</button></div></div>
+ const have=allSkins(),last=Number(localStorage.getItem(SYNCATK)||0);
+ box.innerHTML=`<div class="pblock"><div class="acchead"><div class="accav">🐱</div><div class="accmeta"><b>${esc(ACC.login)}</b><small>${esc(ACC.nick||'')} · ID ${esc(ACC.playerId||ACC.id)}</small></div><span class="accpill">● в аккаунте</span></div><p class="sub">Прогресс хранится на сервере и подтягивается на любом устройстве.</p><button id="acSync" type="button">🔄 Синхронизировать</button><p id="syncStatus">${last?'Последняя синхронизация: '+new Date(last).toLocaleString('ru-RU'):'Ещё не синхронизировалось'}</p><div class="accline"><button class="alt" id="acLogout">Выйти из аккаунта</button></div></div>
  <div class="pblock"><h4>🎟 Промокод</h4><p class="sub">Введи код от администратора — награда придёт сразу.</p><div class="accform"><input id="promoIn" placeholder="ПРОМОКОД" maxlength="40"><button class="buy" id="promoBtn">Активировать</button></div></div>
  <div class="pblock"><h4>🐟 Рыбные души</h4><p class="sub">Души: <b id="soulBal">${fmt(S.souls||0)}</b>. Обмен: 1 душа = 10 000 рыбок, 10 душ = 1 $MYCR.</p><div class="accline"><button class="buy" id="soulFish">1 душа → 10 000 🐟</button><button class="buy" id="soulMycr">10 душ → 1 💎</button></div></div>
  <div class="pblock"><h4>🎁 Отправить подарок</h4><p class="sub">${have?'Подарки доступны — коллекция собрана полностью.':'Подарки откроются после сбора всех '+SK.length+' образов ('+S.s.filter(i=>SK[i]).length+'/'+SK.length+'). Получатель должен иметь 10 уровень Муси.'}</p><div class="accform"><input id="giftTo" placeholder="Логин или ник получателя" maxlength="24" ${have?'':'disabled'}><select id="giftKind" ${have?'':'disabled'}><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">🎨 Образ</option></select><input id="giftAmount" type="number" min="1" value="1" inputmode="numeric" ${have?'':'disabled'}><select id="giftCase" ${have?'':'disabled'}>${CASES.map((c,i)=>`<option value="f${i}">🐟 ${c.n}</option>`).join('')}${CCASES.map((c,i)=>`<option value="c${i}">💎 ${c.n}</option>`).join('')}</select><select id="giftItem" ${have?'':'disabled'}>${SK.map((s,i)=>`<option value="${i}">${s.n}</option>`).join('')}</select><input id="giftMsg" placeholder="Сообщение (необязательно)" maxlength="160" ${have?'':'disabled'}><button class="buy" id="giftSend" ${have?'':'disabled'}>Отправить подарок</button></div></div>
  <div class="pblock"><h4>📬 Мои подарки</h4><div id="giftList"><p class="note">Загрузка…</p></div></div>`;
- const syncBtn=$('#acSync');if(syncBtn)syncBtn.onclick=async()=>{await accSave();const r=await accReq('load');if(r.ok){applyRemoteState(r.state);toast('Прогресс синхронизирован')}};
+ const syncBtn=$('#acSync');if(syncBtn)syncBtn.onclick=accSyncNow;
  const out=$('#acLogout');if(out)out.onclick=accLogout;
  const pb=$('#promoBtn');if(pb)pb.onclick=async()=>{const code=$('#promoIn').value.trim();if(!code)return;const r=await accReq('promo_activate',{code});toast(r.ok?'Промокод активирован: '+rewardText(r.reward):(r.error||'Ошибка'));if(r.ok){applyRemoteState(r.state);save();location.reload()}};
  const sf=$('#soulFish');if(sf)sf.onclick=()=>exchangeSoul('fish');
  const sm=$('#soulMycr');if(sm)sm.onclick=()=>exchangeSoul('mycr');
  const gs=$('#giftSend');if(gs)gs.onclick=sendGift;
  renderGifts();
+}
+async function accSyncNow(){
+ const btn=$('#acSync'),st=$('#syncStatus');
+ if(!btn||btn.disabled)return;
+ btn.disabled=true;btn.innerHTML='<span class="spin"></span> Синхронизация…';
+ if(st)st.textContent='Отправляем прогресс на сервер…';
+ await accSave();
+ const r=await accReq('load');
+ if(!r.ok){btn.disabled=false;btn.textContent='🔄 Синхронизировать';if(st)st.textContent='Ошибка: '+(r.error||'нет связи');toast('Не удалось синхронизировать');return}
+ applyRemoteState(r.state||{});
+ try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
+ if(st)st.textContent='Готово! Обновляем игру…';
+ toast('✅ Прогресс синхронизирован');
+ setTimeout(()=>location.reload(),400);
 }
 function exchangeSoul(kind){
  const need=kind==='fish'?1:10;
@@ -2036,7 +2065,7 @@ async function accAuth(action){
  if(!r.ok){toast(r.error||'Ошибка входа');return}
  if(!ACC)try{localStorage.setItem(GUESTK,JSON.stringify(guest))}catch(e){}
  applyRemoteState(r.state||{});
- try{localStorage.setItem(ACCK,JSON.stringify(r.account));localStorage.setItem(SYNCATK,String(Date.now()))}catch(e){}
+ try{localStorage.setItem(ACCK,JSON.stringify(r.account));localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
  location.reload();
 }
 async function accLogout(){

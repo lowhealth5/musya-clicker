@@ -29,7 +29,10 @@ function cleanState(raw: any): any {
 
 function mergeGuestState(base: any, sources: any[]): any {
   const list = sources.filter(s => s && typeof s === 'object' && Object.keys(s).length);
-  if (!list.length || base?.[K_MAIN]?._guestBound) return null;
+  if (!list.length) return null;
+  /* Объединение идемпотентно (максимумы + объединение списков), поэтому его
+     безопасно повторять при каждом входе: новые данные подтянутся, старые не удвоятся. */
+  const before = JSON.stringify(base);
   const mx = (a: any, b: any) => Math.max(num(a), num(b));
   const mergeMap = (dst: any, src: any) => {
     const d = dst && typeof dst === 'object' ? dst : {};
@@ -72,8 +75,7 @@ function mergeGuestState(base: any, sources: any[]): any {
     bn.lv = mergeMap(bn.lv, gb.lv);
     Object.keys(guest).forEach(k => { if (base[k] === undefined) base[k] = guest[k] });
   });
-  bm._guestBound = true;
-  return base;
+  return JSON.stringify(base) === before ? null : base;
 }
 
 async function loadState(id: string): Promise<{ data: any; updated_at: string }> {
@@ -233,6 +235,8 @@ Deno.serve(async (req: Request) => {
 
     if (action === 'load') {
       const r = await loadState(a.id);
+      const merged = mergeGuestState(r.data, [await guestState(req)]);
+      if (merged) { r.data = merged; r.updated_at = await saveState(a.id, merged) }
       return json({ ok: true, state: r.data, updated_at: r.updated_at, account: publicAccount(a) }, 200, h);
     }
 
