@@ -101,7 +101,7 @@ async function saveState(id: string, data: any): Promise<string> {
 }
 
 /* ===== Общий рынок $MYCR: цена, объёмы и история хранятся в одной строке БД ===== */
-const MKT_MIN = 0.5, MKT_MAX = 2.5, MKT_TAU = 600000; // 10 минут затухания объёмов
+const MKT_MIN = 0.3, MKT_MAX = 5, MKT_TAU = 600000; // 10 минут затухания объёмов
 const clampPrice = (p: number) => Math.max(MKT_MIN, Math.min(MKT_MAX, p));
 async function marketRow(): Promise<any> {
   let r = await dbOne('/rest/v1/market_state?id=eq.1&select=*');
@@ -348,9 +348,9 @@ Deno.serve(async (req: Request) => {
       if (Array.isArray(rows) && rows.length) {
         /* Чем больше сделка, тем сильнее курс. Логарифм не даёт одной сделке
            улететь в бесконечность, а общий объём торгов слегка гасит влияние. */
-        const liquidity = 10000 + num(m.buy_volume) + num(m.sell_volume);
-        const damp = Math.min(1, 10000 / liquidity);
-        const impact = Math.min(.1, Math.log10(1 + amount) / 50 * damp);
+        const liquidity = 5000 + num(m.buy_volume) + num(m.sell_volume);
+        const damp = Math.min(1, Math.sqrt(50000 / liquidity));
+        const impact = Math.min(.3, Math.log10(1 + amount) / 20 * damp);
         m.price = clampPrice(side === 'buy' ? m.price * (1 + impact) : m.price / (1 + impact));
         if (side === 'buy') m.buy_volume = num(m.buy_volume) + amount;
         else m.sell_volume = num(m.sell_volume) + amount;
