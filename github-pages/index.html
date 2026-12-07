@@ -797,8 +797,10 @@ async function syncSave(force){
  const now=Date.now();
  if(!force&&now-lastSync<10000)return;
  lastSync=now;
- accSave();
- if(!PL.id)return;
+  accSave();
+  /* Для вошедшего аккаунта гостевой endpoint не нужен: он пишет денормализованную
+     таблицу players и может перезаписать её устаревшим локальным снимком. */
+  if(ACC||!PL.id)return;
  try{
   await fetch(apiBase()+'/save',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({
    nick:PL.nick||'Гость',fish:Math.floor(S.c),mycr:Math.round(S.mysr*100)/100,level:mlvl(),
@@ -919,7 +921,7 @@ function renderBg(){bg.innerHTML='';const t=S.theme,n=Math.max(0,Math.min(20,t.c
  if(t.particles==='cats'){el.alt='';el.src=FACES[i%FACES.length]}
  else el.textContent=pick(EMO[t.particles]||['⭐']);
  el.style.cssText=`--x:${rnd(0,94)}%;--s:${t.particles==='cats'?rnd(36,80):rnd(20,44)}px;--d:${rnd(16,30)}s;--dl:${-rnd(0,30)}s;--r:${rnd(-360,360)}deg`;bg.append(el)}}
-function publishTheme(){try{const t=S.theme,acc=(getComputedStyle(root).getPropertyValue('--acc')||'').trim();localStorage.setItem('musya-ui-theme',JSON.stringify({mode:root.dataset.theme||(isDark()?'dark':'light'),bg:t.bg||'',bg2:t.bg2||'',card:t.card||'',ink:t.ink||'',mute:t.mute||'',acc}))}catch(e){}}
+function publishTheme(){try{const t=S.theme,cs=getComputedStyle(root),acc=(cs.getPropertyValue('--acc')||'').trim(),oa=(cs.getPropertyValue('--oa')||'').trim();localStorage.setItem('musya-ui-theme',JSON.stringify({mode:root.dataset.theme||(isDark()?'dark':'light'),bg:t.bg||'',bg2:t.bg2||'',card:t.card||'',ink:t.ink||'',mute:t.mute||'',acc,oa}))}catch(e){}}
 function applyTheme(){const t=S.theme;['bg','bg2','card','ink','mute'].forEach(k=>{if(t[k])root.style.setProperty('--'+k,t[k]);else root.style.removeProperty('--'+k)});root.style.setProperty('--bgspeed',(t.speed||10)/10);root.style.setProperty('--bgopacity',(t.opacity||22)/100);applyCursor();renderBg();publishTheme();save()}
 const CUR_IMG={};let curCacheKey='',trailPts=[],trailRAF=0;
 const curSize=()=>Math.max(16,Math.min(64,Number(S.theme.cursorSize)||32));
