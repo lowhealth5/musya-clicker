@@ -1,0 +1,291 @@
+import { accountCookie, accountSession, applyGameReward, cors, cookie, dbFetch, dbJson, dbOne, encVal, json, sha256, sign, verify } from '../_shared.ts';
+
+/* Аккаунты игроков: регистрация, вход, облачный прогресс, уведомления,
+   подарки и промокоды. Все награды начисляются здесь, на сервере. */
+
+const K_MAIN = 'musya-clicker';
+const K_CASES = 'musya-cases-v1';
+const TOTAL_SKINS = 27;
+const GIFT_LEVEL = 10;
+const MAX_STATE = 900000;
+
+const num = (v: any): number => { const n = Number(v); return isFinite(n) ? n : 0; };
+const LV = [0, 50, 200, 800, 3e3, 1e4, 4e4, 1.5e5, 6e5, 2.5e6, 1e7, 4e7, 1.5e8, 6e8, 2.5e9, 1e10, 4e10, 1.5e11, 6e11, 2.5e12, 1e13, 4e13, 1.5e14, 6e14, 2.5e15, 1e16];
+const gameLevel = (total: any): number => { let l = 1; for (let i = 1; i < LV.length; i++) { if (num(total) >= LV[i]) l = i + 1; else break } return l };
+
+function cleanState(raw: any): any {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const s: any = {};
+  for (const k of Object.keys(raw)) {
+    if (k.length > 60 || raw[k] === undefined) continue;
+    s[k] = raw[k];
+  }
+  if (JSON.stringify(s).length > MAX_STATE) throw new Error('Слишком большой прогресс');
+  return s;
+}
+
+function mergeGuestState(base: any, guest: any): any {
+  if (!guest || !Object.keys(guest).length) return null;
+  if (base?.[K_MAIN]?._guestBound) return null;
+  const bm = base[K_MAIN] || (base[K_MAIN] = {});
+  const gm = guest[K_MAIN] || {};
+  const bc = base[K_CASES] || (base[K_CASES] = {});
+  const gc = guest[K_CASES] || {};
+  bm.c = num(bm.c) + num(gm.c);
+  bm.t = num(bm.t) + num(gm.t);
+  bm.mysr = Math.round((num(bm.mysr) + num(gm.mysr)) * 100) / 100;
+  bm.souls = num(bm.souls) + num(gm.souls);
+  const skins = Array.isArray(bm.s) ? bm.s : [];
+  (Array.isArray(gm.s) ? gm.s : []).forEach((i: any) => { if (!skins.includes(i)) skins.push(i) });
+  bm.s = skins;
+  bc.shards = num(bc.shards) + num(gc.shards);
+  bm._guestBound = true;
+  return base;
+}
+
+async function loadState(id: string): Promise<{ data: any; updated_at: string }> {
+  const row = await dbOne(`/rest/v1/account_state?account_id=eq.${encVal(id)}&select=data,updated_at`);
+  return { data: row?.data || {}, updated_at: row?.updated_at || new Date(0).toISOString() };
+}
+
+async function saveState(id: string, data: any): Promise<string> {
+  const at = new Date().toISOString();
+  await dbFetch('/rest/v1/account_state', {
+    method: 'POST',
+    headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ account_id: id, data, updated_at: at })
+  });
+  return at;
+}
+
+async function getAccount(req: Request): Promise<any> {
+  const sess = await accountSession(req);
+  if (!sess?.sub) return null;
+  const a = await dbOne(`/rest/v1/accounts?id=eq.${encVal(String(sess.sub))}&select=*`);
+  if (!a || a.banned) return null;
+  return a;
+}
+
+async function playerId(req: Request): Promise<string | null> {
+  const raw = await cookie(req, 'musya_pid');
+  const v = await verify(raw);
+  return v?.id ? String(v.id) : null;
+}
+
+async function syncPlayer(a: any, st: any): Promise<void> {
+  const main = st?.[K_MAIN] || {};
+  const body: any = {
+    nick: String(a.nick || 'Гость').slice(0, 40),
+    fish: Math.floor(num(main.c)),
+    mycr: Math.round(num(main.mysr) * 100) / 100,
+    level: gameLevel(main.t),
+    last_visit: new Date().toISOString(),
+    account_id: a.id
+  };
+  try {
+    if (a.player_id) {
+      await dbFetch(`/rest/v1/players?id=eq.${encVal(a.player_id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify(body) });
+    } else {
+      const pid = crypto.randomUUID();
+      await dbFetch('/rest/v1/players', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ id: pid, ...body }) });
+      await dbFetch(`/rest/v1/accounts?id=eq.${encVal(a.id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ player_id: pid }) });
+    }
+  } catch (_) {}
+}
+
+async function notify(accountId: string, type: string, title: string, body: string, data: any = {}, image: string | null = null): Promise<void> {
+  await dbFetch('/rest/v1/notifications', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+    body: JSON.stringify({ account_id: accountId, type, title, body, data, image, is_read: false })
+  });
+}
+
+function publicAccount(a: any) {
+  return { id: a.id, login: a.login, nick: a.nick, banned: !!a.banned, playerId: a.player_id || '', createdAt: a.created_at };
+}
+
+Deno.serve(async (req: Request) => {
+  const h = cors(req);
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
+  const action = new URL(req.url).searchParams.get('action') || 'me';
+  let body: any = {};
+  if (req.method === 'POST') { try { body = await req.json(); } catch (_) {} }
+
+  try {
+    if (action === 'me') {
+      const a = await getAccount(req);
+      return json({ ok: !!a, account: a ? publicAccount(a) : null }, 200, h);
+    }
+
+    if (action === 'register' || action === 'login') {
+      const login = String(body.login || '').trim();
+      const pass = String(body.password || '');
+      if (!/^[A-Za-zА-Яа-яЁё0-9_-]{3,24}$/.test(login)) return json({ error: 'Неверный логин (3–24 символа)' }, 400, h);
+      if (pass.length < 6 || pass.length > 128) return json({ error: 'Пароль от 6 до 128 символов' }, 400, h);
+      const existing = await dbOne(`/rest/v1/accounts?login=eq.${encVal(login)}&select=id`);
+      if (action === 'register') {
+        if (existing) return json({ error: 'Этот логин уже занят' }, 409, h);
+        const salt = [...new Uint8Array(crypto.getRandomValues(new Uint8Array(16)))].map(x => x.toString(16).padStart(2, '0')).join('');
+        const hash = await sha256(`${login}:${salt}:${pass}`);
+        const rows = await dbJson('/rest/v1/accounts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+          body: JSON.stringify({ login, nick: String(body.nick || login).slice(0, 24) || login, pass_hash: hash, salt, player_id: await playerId(req) })
+        });
+        const a = Array.isArray(rows) ? rows[0] : rows;
+        const st = cleanState(body.state);
+        await saveState(a.id, st);
+        await syncPlayer(a, st);
+        await notify(a.id, 'system', 'Добро пожаловать в Муся-кликер!', 'Аккаунт создан. Прогресс теперь синхронизируется между устройствами.');
+        const token = await sign({ sub: a.id, exp: Date.now() + 30 * 86400000 });
+        return json({ ok: true, account: publicAccount(a), state: st }, 200, { ...h, 'Set-Cookie': accountCookie(req, token) });
+      }
+      if (!existing) return json({ error: 'Неверный логин или пароль' }, 401, h);
+      const a = await dbOne(`/rest/v1/accounts?id=eq.${encVal(existing.id)}&select=*`);
+      const hash = await sha256(`${login}:${a.salt}:${pass}`);
+      if (hash !== a.pass_hash || a.banned) return json({ error: 'Неверный логин или пароль' }, 401, h);
+      let { data, updated_at } = await loadState(a.id);
+      if (!data || !Object.keys(data).length) {
+        data = cleanState(body.state);
+        await saveState(a.id, data);
+      } else {
+        const merged = mergeGuestState(data, cleanState(body.state));
+        if (merged !== data) { data = merged; updated_at = await saveState(a.id, data) }
+      }
+      await dbFetch(`/rest/v1/accounts?id=eq.${encVal(a.id)}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+        body: JSON.stringify({ last_login: new Date().toISOString() })
+      });
+      await syncPlayer(a, data);
+      const token = await sign({ sub: a.id, exp: Date.now() + 30 * 86400000 });
+      return json({ ok: true, account: publicAccount(a), state: data, updated_at }, 200, { ...h, 'Set-Cookie': accountCookie(req, token) });
+    }
+
+    if (action === 'logout') {
+      return json({ ok: true }, 200, { ...h, 'Set-Cookie': accountCookie(req, '') });
+    }
+
+    const a = await getAccount(req);
+    if (!a) return json({ error: 'Нужно войти в аккаунт' }, 401, h);
+
+    if (action === 'save') {
+      const st = cleanState(body.state);
+      const updated_at = await saveState(a.id, st);
+      await syncPlayer(a, st);
+      return json({ ok: true, updated_at }, 200, h);
+    }
+
+    if (action === 'load') {
+      const r = await loadState(a.id);
+      return json({ ok: true, state: r.data, updated_at: r.updated_at, account: publicAccount(a) }, 200, h);
+    }
+
+    if (action === 'notifications') {
+      const list = await dbJson(`/rest/v1/notifications?account_id=eq.${encVal(a.id)}&select=*&order=created_at.desc&limit=100`);
+      const unread = await dbOne(`/rest/v1/notifications?account_id=eq.${encVal(a.id)}&is_read=eq.false&select=id&limit=1`);
+      const r = await dbFetch(`/rest/v1/notifications?account_id=eq.${encVal(a.id)}&is_read=eq.false&select=id`, { headers: { 'Prefer': 'count=exact', 'Range': '0-0' } });
+      const total = Number(r.headers.get('content-range')?.split('/')[1] || (unread ? 1 : 0));
+      return json({ ok: true, list, unread: total }, 200, h);
+    }
+
+    if (action === 'notif_read') {
+      if (body.all) await dbFetch(`/rest/v1/notifications?account_id=eq.${encVal(a.id)}&is_read=eq.false`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ is_read: true }) });
+      else if (body.id) await dbFetch(`/rest/v1/notifications?id=eq.${encVal(String(body.id))}&account_id=eq.${encVal(a.id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ is_read: true }) });
+      return json({ ok: true }, 200, h);
+    }
+
+    if (action === 'notif_delete') {
+      if (body.all) await dbFetch(`/rest/v1/notifications?account_id=eq.${encVal(a.id)}`, { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } });
+      else if (body.id) await dbFetch(`/rest/v1/notifications?id=eq.${encVal(String(body.id))}&account_id=eq.${encVal(a.id)}`, { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } });
+      return json({ ok: true }, 200, h);
+    }
+
+    if (action === 'gift_send') {
+      const { data: st } = await loadState(a.id);
+      const skins = Array.isArray(st?.[K_MAIN]?.s) ? st[K_MAIN].s.length : 0;
+      if (skins < TOTAL_SKINS) return json({ error: `Подарки откроются после сбора всех ${TOTAL_SKINS} образов (сейчас ${skins})` }, 403, h);
+      const to = String(body.to || '').trim();
+      let target = await dbOne(`/rest/v1/accounts?login=eq.${encVal(to)}&select=*`);
+      if (!target) target = await dbOne(`/rest/v1/accounts?nick=eq.${encVal(to)}&select=*`);
+      if (!target && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(to)) target = await dbOne(`/rest/v1/accounts?id=eq.${encVal(to)}&select=*`);
+      if (!target || target.id === a.id) return json({ error: 'Игрок не найден' }, 404, h);
+      if (target.banned) return json({ error: 'Этот аккаунт заблокирован' }, 403, h);
+      const reward = body.reward;
+      if (!reward || !['fish', 'mycr', 'case', 'item', 'shard', 'soul'].includes(reward.kind)) return json({ error: 'Неверный подарок' }, 400, h);
+      const amount = Math.floor(num(reward.amount));
+      if (amount < 1 || amount > 1e9) return json({ error: 'Неверное количество' }, 400, h);
+      if (reward.kind === 'fish' && num(st[K_MAIN].c) < amount) return json({ error: 'Не хватает рыбок' }, 400, h);
+      if (reward.kind === 'mycr' && num(st[K_MAIN].mysr) < amount) return json({ error: 'Не хватает $MYCR' }, 400, h);
+      if (reward.kind === 'shard' && num(st[K_CASES].shards) < amount) return json({ error: 'Не хватает осколков' }, 400, h);
+      if (reward.kind === 'soul' && num(st[K_MAIN].souls) < amount) return json({ error: 'Не хватает душ' }, 400, h);
+      /* Списываем у отправителя */
+      if (reward.kind === 'fish') st[K_MAIN].c = num(st[K_MAIN].c) - amount;
+      if (reward.kind === 'mycr') st[K_MAIN].mysr = Math.round((num(st[K_MAIN].mysr) - amount) * 100) / 100;
+      if (reward.kind === 'shard') st[K_CASES].shards = num(st[K_CASES].shards) - amount;
+      if (reward.kind === 'soul') st[K_MAIN].souls = num(st[K_MAIN].souls) - amount;
+      await saveState(a.id, st);
+      const rows = await dbJson('/rest/v1/gifts', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+        body: JSON.stringify({ sender_id: a.id, receiver_id: target.id, reward, message: String(body.message || '').slice(0, 160) })
+      });
+      const gift = Array.isArray(rows) ? rows[0] : rows;
+      await notify(target.id, 'gift', 'Вам подарок от ' + (a.nick || a.login), String(body.message || 'Загляните в подарки'), { giftId: gift.id, reward, from: a.nick || a.login });
+      await notify(a.id, 'gift', 'Подарок отправлен', `Подарок для ${target.nick || target.login} ждёт получателя`);
+      return json({ ok: true }, 200, h);
+    }
+
+    if (action === 'gifts') {
+      const inc = await dbJson(`/rest/v1/gifts?receiver_id=eq.${encVal(a.id)}&select=*,sender:accounts!gifts_sender_id_fkey(login,nick)&order=created_at.desc&limit=100`);
+      const out = await dbJson(`/rest/v1/gifts?sender_id=eq.${encVal(a.id)}&select=*,receiver:accounts!gifts_receiver_id_fkey(login,nick)&order=created_at.desc&limit=100`);
+      return json({ ok: true, incoming: inc, outgoing: out }, 200, h);
+    }
+
+    if (action === 'gift_accept' || action === 'gift_decline') {
+      const gift = await dbOne(`/rest/v1/gifts?id=eq.${encVal(String(body.id))}&select=*`);
+      if (!gift || gift.receiver_id !== a.id || gift.status !== 'pending') return json({ error: 'Подарок недоступен' }, 404, h);
+      const sender = await dbOne(`/rest/v1/accounts?id=eq.${encVal(gift.sender_id)}&select=nick,login`);
+      if (action === 'gift_decline') {
+        await dbFetch(`/rest/v1/gifts?id=eq.${encVal(gift.id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ status: 'declined' }) });
+        await notify(gift.sender_id, 'gift', 'Подарок отклонён', `${a.nick || a.login} не принял подарок`);
+        return json({ ok: true }, 200, h);
+      }
+      const pl = await dbOne(`/rest/v1/players?account_id=eq.${encVal(a.id)}&select=level&limit=1`);
+      const level = num(pl?.level) || 1;
+      if (level < GIFT_LEVEL) return json({ error: `Принять подарок можно с ${GIFT_LEVEL} уровня Муси (у вас ${level})`, need: GIFT_LEVEL }, 403, h);
+      const { data: st } = await loadState(a.id);
+      applyGameReward(st, gift.reward);
+      await saveState(a.id, st);
+      await dbFetch(`/rest/v1/gifts?id=eq.${encVal(gift.id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ status: 'accepted', accepted_at: new Date().toISOString() }) });
+      await notify(gift.sender_id, 'gift', 'Подарок принят', `${a.nick || a.login} принял ваш подарок`);
+      return json({ ok: true, state: st }, 200, h);
+    }
+
+    if (action === 'promo_activate') {
+      const code = String(body.code || '').trim().toUpperCase().slice(0, 40);
+      const p = await dbOne(`/rest/v1/promo_codes?code=eq.${encVal(code)}&select=*`);
+      if (!p || !p.enabled) return json({ error: 'Промокод не найден или отключён' }, 404, h);
+      if (p.expires_at && new Date(p.expires_at).getTime() < Date.now()) return json({ error: 'Срок действия промокода истёк' }, 410, h);
+      if (num(p.uses) >= num(p.max_uses)) return json({ error: 'Лимит использований исчерпан' }, 410, h);
+      if (p.target_account && p.target_account !== a.id) return json({ error: 'Промокод доступен другому аккаунту' }, 403, h);
+      const used = await dbOne(`/rest/v1/promo_uses?code_id=eq.${encVal(p.id)}&account_id=eq.${encVal(a.id)}&select=code_id`);
+      if (used) return json({ error: 'Вы уже использовали этот промокод' }, 409, h);
+      const { data: st } = await loadState(a.id);
+      applyGameReward(st, p.reward);
+      await saveState(a.id, st);
+      await dbFetch('/rest/v1/promo_uses', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ code_id: p.id, account_id: a.id }) });
+      await dbFetch(`/rest/v1/promo_codes?id=eq.${encVal(p.id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ uses: num(p.uses) + 1 }) });
+      await notify(a.id, 'promo', 'Промокод активирован', code);
+      return json({ ok: true, state: st, reward: p.reward }, 200, h);
+    }
+
+    if (action === 'promos') {
+      const list = await dbJson(`/rest/v1/promo_uses?account_id=eq.${encVal(a.id)}&select=code_id,used_at,codes:promo_codes(code,reward)`);
+      return json({ ok: true, list }, 200, h);
+    }
+
+    return json({ error: 'unknown action' }, 404, h);
+  } catch (e) {
+    return json({ error: String(e?.message || e) }, 500, h);
+  }
+});

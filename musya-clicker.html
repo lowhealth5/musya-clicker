@@ -415,6 +415,32 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 .trow.sell span{color:#ffb36b}
 .trow time{color:var(--mute);font-size:10px}
 .wbtns .buy{font-size:14px;padding:12px 8px}
+/* ===== Аккаунты, уведомления, подарки ===== */
+.acbtn{right:168px}.nbbtn{right:220px}
+.nbbtn i{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 4px;border-radius:99px;background:#e5343f;color:#fff;font:800 11px/19px system-ui;font-style:normal;text-align:center;border:2px solid var(--card)}
+.accform{display:flex;flex-direction:column;gap:8px;width:100%;max-width:420px;margin:0 auto}
+.accform label{font-size:12px;color:var(--mute);font-weight:800;margin-bottom:0}
+.accform input,.accform select{width:100%;border:2px solid var(--acc);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px;font:inherit;touch-action:manipulation}
+.accform button{width:100%}
+.accline{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.accline button{flex:1;min-width:120px}
+.noti{display:flex;gap:10px;background:var(--bg);border-radius:14px;padding:10px;box-shadow:var(--sh);align-items:flex-start}
+.noti.unread{border-left:4px solid var(--acc)}
+.noti img{width:54px;height:54px;border-radius:12px;object-fit:cover;flex:none}
+.noti .ntx{flex:1;min-width:0}
+.noti b{display:block;font-size:14px}
+.noti small{display:block;color:var(--mute);font-size:11px}
+.noti p{margin:4px 0 6px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.noti .nbts{display:flex;gap:6px;flex-wrap:wrap}
+.noti .nbts button{font-size:11px;padding:6px 9px;min-width:0}
+.ntoast{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(66px + env(safe-area-inset-top,0px));z-index:120;width:min(330px,90vw);background:var(--card);color:var(--ink);border:2px solid var(--acc);border-radius:16px;padding:10px 12px;box-shadow:0 12px 30px rgba(0,0,0,.35);opacity:0;transform:translateX(20px);pointer-events:none;transition:.25s;cursor:pointer}
+.ntoast.on{opacity:1;transform:none;pointer-events:auto}
+.ntoast img{width:100%;max-height:130px;object-fit:cover;border-radius:10px;margin-bottom:6px}
+.ntoast b{display:block;font-size:14px}.ntoast p{margin:3px 0 0;font-size:12px;color:var(--mute)}
+.giftline{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:12px;flex-wrap:wrap}
+.giftline b{color:var(--acc)}
+.giftline button{font-size:11px;padding:6px 9px;min-width:0}
+@media(max-width:520px){.acbtn{right:164px}.nbbtn{right:212px}.accform select{font-size:16px}}
 </style>
 </head>
 <body>
@@ -422,17 +448,19 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 <button class="tt" id="tt" aria-label="Сменить тему">🌙</button>
 <button class="tt sm" id="sm" aria-label="Звук">🔊</button>
 <button class="tt stg" id="stg" aria-label="Настройки">⚙️</button>
+<button class="tt accbtn" id="acbtn" aria-label="Аккаунт">👤</button>
+<button class="tt nbbtn" id="nbbtn" aria-label="Уведомления">🔔<i id="nbcount" hidden>0</i></button>
 <button class="tt wtopbtn" id="wtop" aria-label="Криптовалюта">💎<span class="lbl">$MYCR</span></button>
 <div class="app">
 <p class="coins">🐟 <span id="c">0</span></p>
-<div class="stats"><span>уровень Муси: <b id="ml">1</b></span><span>за клик: <b id="cv">1</b></span><span>в секунду: <b id="ps">0</b></span><span>крит: <b id="cr">0%</b></span><span>бонус образов: <b id="mu">×1.0</b></span><span>🦴 навыки: ур. <b id="sklvl">1</b> · <b id="skpts">0</b> очков</span><span>🔥 сжигание: <b id="burnmul">×1.0</b></span></div>
+<div class="stats"><span>уровень Муси: <b id="ml">1</b></span><span>за клик: <b id="cv">1</b></span><span>в секунду: <b id="ps">0</b></span><span>крит: <b id="cr">0%</b></span><span>бонус образов: <b id="mu">×1.0</b></span><span>🦴 навыки: ур. <b id="sklvl">1</b> · <b id="skpts">0</b> очков</span><span>🔥 сжигание: <b id="burnmul">×1.0</b></span><span>🐟 души: <b id="souls">0</b></span></div>
 <p class="ttl" id="ttl">Котёнок</p>
 <div class="bar"><i id="pb"></i></div>
 <div class="combo" id="combo" hidden><span class="cico">🔥</span><b id="comboN">0</b><span class="cmul" id="comboMul">×1.0</span><i class="cbar"><em id="comboBar"></em></i></div>
 <button class="mb" id="mb" aria-label="Погладить Мусю"><img id="mi" alt="Муся"></button>
 <p class="sbd" id="sbd"></p>
 <p class="hint">Тапай по Мусе — она платит рыбками</p>
-<div class="tabs"><button class="on" data-t="c">Клик</button><button data-t="p">Доход</button><button data-t="m">Бусты</button><button data-t="k">Кейсы</button><button data-t="s">Образы</button><button data-t="a">Достижения</button><button data-t="pf">Профиль</button><button data-t="sk">Навыки</button><button data-t="ct">Контракты</button><button data-t="x" id="tabx" style="display:none" aria-hidden="true"></button></div>
+<div class="tabs"><button class="on" data-t="c">Клик</button><button data-t="p">Доход</button><button data-t="m">Бусты</button><button data-t="k">Кейсы</button><button data-t="s">Образы</button><button data-t="a">Достижения</button><button data-t="pf">Профиль</button><button data-t="sk">Навыки</button><button data-t="ct">Контракты</button><button data-t="ac">Аккаунт</button><button data-t="x" id="tabx" style="display:none" aria-hidden="true"></button></div>
 <div class="list" id="tab-c"></div>
 <div class="list" id="tab-p" hidden></div>
 <div class="list" id="tab-m" hidden></div>
@@ -442,6 +470,7 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 <div class="list prof" id="tab-pf" hidden></div>
 <div class="list" id="tab-sk" hidden></div>
 <div class="list" id="tab-ct" hidden></div>
+<div class="list" id="tab-ac" hidden></div>
 <div class="list" id="tab-x" hidden><div class="wlock" id="wlock"><div class="ic">🔒</div><b>Криптовалюта пока закрыта</b><small>Собери все образы Муси, чтобы открыть кошелёк $MYCR. Собрано: <span id="wleft">0 / 0</span>.</small><div class="bar" style="max-width:240px;margin:0"><i id="wprog" style="width:0"></i></div><button class="buy" id="wgo">Перейти к образам</button></div><div id="wmain" hidden><div class="wsubtabs" id="wsubtabs"><button class="on" data-wt="wallet">Кошелёк</button><button data-wt="trade">Трейдинг</button><button data-wt="cases">Кейсы</button><button data-wt="mining">Майнинг</button></div><div class="wallet" id="wwallet"><div class="wtop"><span class="coin" id="wcoin">💎</span><div><b>$MYCR</b><small>MysyaCoin · игровая валюта</small></div><span class="wbal" id="wbal">0.00</span></div><div class="wrate" id="wrate"></div><div class="wboosts" id="wboosts"></div></div><div class="trade" id="wtrade" hidden><div class="tcard tmain"><div class="thead"><div><b>$MYCR / 🐟</b><small>цена за 1 $MYCR</small></div><div><div class="mprice" id="mprice">—</div><div class="mchg" id="mchg">—</div></div></div><canvas id="tchart" width="600" height="220"></canvas><p class="note">Покупай дешевле — продавай дороже. Комиссия <b id="tfee">5%</b> с каждой сделки.</p></div><div class="tcard"><div class="thead"><b>Торговля</b><button class="buy" id="mboostBtn" style="min-width:0;padding:6px 10px" title="Ускорить рынок">⚡</button></div><div class="wrow"><input id="wamt" type="number" min="0.01" step="0.01" value="10" inputmode="decimal" aria-label="Количество $MYCR"></div><div class="wbtns"><button class="buy" id="wbuy">Купить</button><button class="buy alt" id="wsell">Продать</button></div><div class="wpre" id="wpre"></div><div class="wcalc" id="wcalc"></div></div><div class="tcard"><div class="thead"><b>Балансы</b></div><div class="prow"><span>🐟 Рыбки</span><b id="tbalFish">0</b></div><div class="prow"><span>💎 $MYCR</span><b id="tbalMycr">0.00</b></div><p class="note" id="capit"></p></div><div class="tcard"><div class="thead"><b>Последние сделки</b></div><div class="tradelist" id="tradelist"></div></div></div><div class="list" id="wcrypto" hidden></div><div class="list" id="wmining" hidden><div class="pblock"><h4>⛏ Муся-майнер</h4><p class="sub">Монеты капают автоматически, пока открыт кошелёк</p><div class="mine" id="mine"><div class="mhead"><div><b>Скорость майнинга</b><small id="mineRate">—</small></div><span class="mhash" id="mineHash">—</span></div><div class="mbar"><i id="mineProg"></i></div><div class="mfoot"><span id="mineNext">—</span><b id="mineTotal">0.00 $MYCR</b></div></div><div class="mups" id="mgups"></div></div><div class="pblock"><h4>🔒 Стейкинг</h4><p class="sub" id="stakeInfo">Заморозь $MYCR на срок — получишь монеты с процентом</p><div class="wrow"><input id="stakeAmt" type="number" min="1" step="0.01" value="10" inputmode="decimal" aria-label="Сумма стейка"></div><div class="bctl stake-plans" id="stakePlans"><button class="buy" data-stake="h1">1 час · 5%</button><button class="buy" data-stake="d1">24 часа · 20%</button><button class="buy" data-stake="d7">7 дней · 60%</button><button class="buy" data-stake="d30">30 дней · 150%</button></div><div id="stakeList"></div></div><div class="pblock"><h4>🔥 Сжигание $MYCR</h4><p class="sub" id="burnInfo">Сожги монеты ради постоянного бонуса</p><div id="burnList"></div></div></div></div></div>
 </div>
 <div class="cm" id="mgm"><div class="cbox"><h3>⛏ Пока тебя не было…</h3><p class="note" id="mgtxt"></p><button class="buy" id="mgok">Забрать</button></div></div>
@@ -449,6 +478,9 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 <div class="cm" id="cm"><div class="cbox"><h3 id="ch"></h3><div class="cset" id="cset"><label class="skip"><input type="checkbox" id="cskip"> <span>Скипнуть анимацию кейсов</span></label><div class="cstats2" id="cstats2"><span>🪙 Осколки: <b id="mshards">0</b></span><span>🍀 Удача Муси: <b id="mpity">0</b></span><span>💎 $MYCR: <b id="mmycr">0</b></span></div><div class="qrow" id="cqr"></div><div class="qinp"><span>Открыть кейсов:</span><input id="cnum" type="number" min="1" max="1000" value="1" inputmode="numeric"></div><div class="paytabs" id="cpay"><button data-pay="mycr" class="on">💎 $MYCR</button><button data-pay="shards">🪙 Осколки</button></div><button class="buy cgo" id="cgo">Открыть</button><p class="paynote" id="cpaynote"></p><button class="ccancel" id="ccl">Отмена</button><p class="note" style="color:#fff;opacity:.8;margin:0">Чем больше кейсов за раз, тем меньше шанс арканы в каждом.</p></div><div class="vp" id="cvp" hidden><div class="strip" id="cs"></div></div><div class="cres" id="cres" hidden><img id="cri" alt=""><b id="crn"></b><p id="crt"></p><div class="clist" id="clist"></div><div class="row" id="crow"><button class="buy" id="cw">⭐ Выбрать лучшую</button><button class="buy" id="cagain">Открыть ещё</button><button class="buy" id="cc">Забрать</button></div></div></div></div>
 <div class="setm" id="setm"><div class="setbox"><h3>⚙️ Настройки</h3><label class="srow"><span>🔊 Звук</span><input type="checkbox" id="ssound"></label><label class="srow"><span>🌙 Тёмная тема</span><input type="checkbox" id="stheme"></label><label class="srow"><span>⚡ Скипать анимацию кейсов</span><input type="checkbox" id="sskip"></label><label class="srow"><span>✨ Частицы при клике</span><input type="checkbox" id="spart"></label><label class="srow"><span>🕊️ Меньше анимации</span><input type="checkbox" id="scalm"></label><p class="note">Прогресс сохраняется автоматически.</p><button class="copen" id="copen">🎨 Кастомизация темы</button><button class="reset" id="rs">Сбросить прогресс</button><button class="sclose" id="sclose">Закрыть</button></div></div>
 <div class="setm" id="customm"><div class="setbox cbox"><h3>🎨 Кастомизация темы</h3><label>Цвет фона <input type="color" id="cbg"></label><label>Цвет фона 2 <input type="color" id="cbg2"></label><label>Цвет карточек <input type="color" id="ccard"></label><label>Цвет текста <input type="color" id="cink"></label><label>Цвет доп. текста <input type="color" id="cmute"></label><label>Фон <select id="cpart"><option value="cats">Кошки Муси</option><option value="stars">Звёзды ⭐</option><option value="hearts">Сердечки ❤️</option><option value="fish">Рыбки 🐟</option><option value="snow">Снежинки ❄️</option><option value="none">Без частиц</option></select></label><label>Количество <input type="range" id="ccount" min="0" max="20" value="10"></label><label>Скорость <input type="range" id="cspeed" min="5" max="20" value="10"></label><label>Прозрачность <input type="range" id="cop" min="5" max="60" value="22"></label><button class="copen" id="cdone">Готово</button><button class="sclose" id="creset">Сбросить оформление</button><button class="sclose" id="cback">Назад</button></div></div>
+<div class="setm" id="accm"><div class="setbox"><h3>👤 Аккаунт Муси</h3><div id="accmBody"></div><button class="sclose" id="accmClose">Закрыть</button></div></div>
+<div class="setm" id="notm"><div class="setbox"><h3>🔔 Уведомления</h3><div id="notmBody" style="display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto"></div><div class="accline"><button class="copen" id="notReadAll">Прочитать все</button><button class="copen" id="notClear">Очистить</button></div><button class="sclose" id="notmClose">Закрыть</button></div></div>
+<div class="ntoast" id="ntoast"></div>
 <div class="toast" id="toast"></div>
 <script src="config.js"></script>
 <script>
@@ -662,10 +694,12 @@ async function syncInit(){
  }catch(e){}
 }
 async function syncSave(force){
- if(!apiBase()||!PL.id)return;
+ if(!apiBase())return;
  const now=Date.now();
  if(!force&&now-lastSync<10000)return;
  lastSync=now;
+ accSave();
+ if(!PL.id)return;
  try{
   await fetch(apiBase()+'/save',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({
    nick:PL.nick||'Гость',fish:Math.floor(S.c),mycr:Math.round(S.mysr*100)/100,level:mlvl(),
@@ -800,7 +834,7 @@ renderSk();
 /* ===== Витрина кейсов: $MYCR, осколки, удача и история ===== */
 /* ===== Старые кейсы за рыбок (раздел «Кейсы») ===== */
 function renderFishCases(){
- $('#tab-k').innerHTML=CASES.map((c,j)=>`<div class="up"><div class="e">${c.e}</div><div class="t"><b>${c.n}</b><small>${c.w.map((w,i)=>w?`<i class="dt" style="background:${RAR[i].col}"></i>${w}%`:'').join('')}</small></div><button class="buy" data-case="${j}">🐟 ${fmt(c.c)}</button></div>`).join('')+'<p class="note">Нажми на кейс, чтобы выбрать количество. Дубликат возвращает 25% цены. Каждый образ даёт бонус к рыбкам навсегда.</p>';
+ $('#tab-k').innerHTML=caseGiftHtml()+CASES.map((c,j)=>`<div class="up"><div class="e">${c.e}</div><div class="t"><b>${c.n}</b><small>${c.w.map((w,i)=>w?`<i class="dt" style="background:${RAR[i].col}"></i>${w}%`:'').join('')}</small></div><button class="buy" data-case="${j}">🐟 ${fmt(c.c)}</button></div>`).join('')+'<p class="note">Нажми на кейс, чтобы выбрать количество. Дубликат возвращает 25% цены. Каждый образ даёт бонус к рыбкам навсегда.</p>';
  syncFishCases();
 }
 function syncFishCases(){
@@ -1436,7 +1470,7 @@ mb.addEventListener('pointerdown',e=>{lastTap=Date.now();catTap(e.clientX,e.clie
 mb.addEventListener('click',e=>{if(Date.now()-lastTap<400)return;const b=mb.getBoundingClientRect();catTap(e.detail?e.clientX:b.left+b.width/2,e.detail?e.clientY:b.top+b.height/3)});
 
 function upd(){
-const k=R.k;put(k.c,fmt(S.c));put(k.cv,fmt(cv()));put(k.ps,fmt(ps()));put(k.mu,'×'+mult().toFixed(1));put(k.cr,Math.round(crit()*100)+'%');put(k.ml,String(mlvl()));put($('#sklvl'),String(skLvl()));put($('#skpts'),fmt(skAvail()));put($('#burnmul'),'×'+burnMulClick().toFixed(1));
+const k=R.k;put(k.c,fmt(S.c));put(k.cv,fmt(cv()));put(k.ps,fmt(ps()));put(k.mu,'×'+mult().toFixed(1));put(k.cr,Math.round(crit()*100)+'%');put(k.ml,String(mlvl()));put($('#sklvl'),String(skLvl()));put($('#skpts'),fmt(skAvail()));put($('#burnmul'),'×'+burnMulClick().toFixed(1));put($('#souls'),fmt(S.souls||0));
 let q=0;TT.forEach((t,i)=>{if(S.t>=t[0])q=i});put(k.ttl,TT[q][1]);
 const nx=TT[q+1];R.pb.style.width=(nx?Math.min(100,(S.t-TT[q][0])/(nx[0]-TT[q][0])*100):100)+'%';
 const L=mlvl();
@@ -1605,7 +1639,7 @@ function antiDoubleTap(e){
   lastTapAt=now;lastTapX=t.clientX;lastTapY=t.clientY;
 }
 
-let busy=0,curCase=-1,cKind='fish';
+let busy=0,curCase=-1,cKind='fish',freeGift=null,freeMode=0;
 const M=$('#cm'),st=$('#cs'),cnum=$('#cnum'),cskip=$('#cskip'),cgo=$('#cgo'),qs=$('#cqr');
 M.addEventListener('touchstart',antiDoubleTap,{passive:false});
 qs.innerHTML=[1,5,10,25,50,100].map(n=>`<button type="button" data-q="${n}">${n}</button>`).join('');
@@ -1624,6 +1658,12 @@ function syncModalStats(){
 }
 function refreshCaseBtn(){
  if(curCase<0)return;
+ if(freeMode){
+  cgo.textContent=`🎁 Открыть подарок · ${freeGift?freeGift.n:0}`;
+  cgo.disabled=!freeGift||freeGift.n<1;
+  [...qs.children].forEach(b=>b.classList.remove('on'));
+  syncModalStats();syncCaseList();syncFishCases();return;
+ }
  const n=nCases();
  if(cKind==='fish'){
   const c=CASES[curCase];
@@ -1650,9 +1690,11 @@ cskip.onchange=()=>{S.skip=cskip.checked?1:0;save()};
 $('#ccl').onclick=()=>{snd.ui();end()};
 M.onclick=e=>{if(e.target===M&&!busy)end()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&M.classList.contains('on')&&!busy)end()});
-function openModal(j,crypto){
+function openModal(j,crypto,gift){
  if(busy)return;
  blurFocus();
+ freeGift=gift||null;freeMode=gift?1:0;
+ $('#cagain').hidden=!!freeMode;
  cKind=crypto?'crypto':'fish';curCase=j;
  const c=(crypto?CCASES:CASES)[j];
  $('#ch').textContent=c.n;$('#cset').hidden=false;$('#cres').hidden=true;$('#cvp').hidden=true;$('#clist').innerHTML='';$('#crow').hidden=false;
@@ -1660,7 +1702,7 @@ function openModal(j,crypto){
  if(crypto&&CS.pay!=='mycr'&&CS.pay!=='shards'){CS.pay='mycr';saveCS()}
  syncModalStats();refreshCaseBtn();M.classList.add('on');snd.ui();
 }
-function end(){blurFocus();M.classList.remove('on');busy=0;renderFishCases();renderCases();renderSk();upd();refreshCaseBtn()}
+function end(){blurFocus();freeGift=null;freeMode=0;$('#cagain').hidden=false;M.classList.remove('on');busy=0;renderFishCases();renderCases();renderSk();upd();refreshCaseBtn()}
 function bindEnd(best){$('#cw').hidden=false;$('#cw').textContent='⭐ Выбрать лучшую';$('#cw').onclick=()=>{if(best!==null&&S.s.includes(best)){S.sel=best;skin();save()}end()};$('#cc').onclick=end}
 const RS=['Класс','Необ','Ред','Лег','Аркана','Секрет'];
 function makeList(res){
@@ -1720,11 +1762,14 @@ function playSpin(res,n,c){
 }
 cgo.onclick=()=>{
  if(busy||curCase<0)return;
- const n=nCases();
+ const n=freeMode?Math.min(freeGift?freeGift.n:1,nCases()):nCases();
  if(cKind==='fish'){
   const c=CASES[curCase],total=c.c*n;
-  if(S.c<total){toast('Не хватает рыбок');snd.tick();return}
-  S.c-=total;bump('fishSpent',total);S.op=(S.op||0)+n;bump('fishCases',n);
+  if(!freeMode){
+   if(S.c<total){toast('Не хватает рыбок');snd.tick();return}
+   S.c-=total;bump('fishSpent',total);
+  }
+  S.op=(S.op||0)+n;bump('fishCases',n);if(freeMode)consumeGift(n);
   const res=[];
   for(let i=0;i<n;i++){
    const w=roll(c,n,false),had=S.s.includes(w),dup=had?Math.floor(c.c*.25):0;
@@ -1736,11 +1781,13 @@ cgo.onclick=()=>{
   playSpin(res,n,c);return;
  }
  const c=CCASES[curCase],pay=CS.pay;
- if(pay!=='mycr'&&pay!=='shards'){toast('Выбери способ оплаты');return}
- const cost=caseCost(c,n,pay),have=caseHave(pay);
- if(have<cost){toast('Не хватает '+(pay==='shards'?'осколков':'$MYCR'));snd.tick();return}
- if(pay==='shards')CS.shards-=cost;else{S.mysr-=cost;bump('mycrSpent',cost)}
- S.op=(S.op||0)+n;bump('myCases',n);
+ if(!freeMode){
+  if(pay!=='mycr'&&pay!=='shards'){toast('Выбери способ оплаты');return}
+  const cost=caseCost(c,n,pay),have=caseHave(pay);
+  if(have<cost){toast('Не хватает '+(pay==='shards'?'осколков':'$MYCR'));snd.tick();return}
+  if(pay==='shards')CS.shards-=cost;else{S.mysr-=cost;bump('mycrSpent',cost)}
+ }
+ S.op=(S.op||0)+n;bump('myCases',n);if(freeMode)consumeGift(n);
  const res=[];
  for(let i=0;i<n;i++){
   const w=roll(c,n,true),r=SK[w].r,had=S.s.includes(w);
@@ -1776,7 +1823,7 @@ $('#cagain').onclick=()=>{
 };
 
 const tabs=document.querySelectorAll('.tabs button');
-tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>{const on=x===b;x.classList.toggle('on',on);$('#tab-'+x.dataset.t).hidden=!on});if(b.dataset.t==='a'){renderAch();checkAch()}if(b.dataset.t==='pf'){renderProfile();updDaily()}if(b.dataset.t==='sk')renderSkills();if(b.dataset.t==='ct'){renderCT();updCtTimers()}});
+tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>{const on=x===b;x.classList.toggle('on',on);$('#tab-'+x.dataset.t).hidden=!on});if(b.dataset.t==='a'){renderAch();checkAch()}if(b.dataset.t==='pf'){renderProfile();updDaily()}if(b.dataset.t==='sk')renderSkills();if(b.dataset.t==='ct'){renderCT();updCtTimers()}if(b.dataset.t==='ac')renderAcc()});
 $('#wtop').onclick=()=>{const b=$('#tabx');b.click();$('#tab-x').scrollIntoView({behavior:'smooth',block:'start'});if(!allSkins())toast('Собери все образы Муси, чтобы открыть $MYCR');snd.ui()};
 const setm=$('#setm'),ss=$('#ssound'),sth=$('#stheme'),ssk=$('#sskip'),spart=$('#spart'),scalm=$('#scalm'),rs=$('#rs');
 const syncSet=()=>{ss.checked=!S.mute;sth.checked=isDark();ssk.checked=!!S.skip;spart.checked=S.part!==0;scalm.checked=!!S.calm;document.body.classList.toggle('calm',!!S.calm)};
@@ -1812,10 +1859,156 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')cm.classList.remove(
 const el=(Date.now()-S.at)/1000,away=Math.min(el,offCap()/1000)*ps()*offSkill();
 if(el>20&&away>=1){S.c+=away;S.t+=away;toast('Пока тебя не было: +'+fmt(away)+' 🐟')}
 document.addEventListener('selectstart',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
+/* ===== Аккаунты, синхронизация, уведомления, подарки, промокоды ===== */
+const ACCK='musya-account-v1',GUESTK='musya-guest-save-v1',SYNCATK='musya-acc-syncat-v1';
+const SAVE_KEYS=[KEY,CKEY,MKEY,AKEY,DKEY,BKEY,CTKEY,MGKEY,STKEY,BNKEY,SKKEY,PKEY];
+let ACC=null;try{ACC=JSON.parse(localStorage.getItem(ACCK)||'null')}catch(e){}
+let NOTIFS=[],UNREAD=0,notifsInit=0,ntoT=0;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const snapState=()=>{const o={};SAVE_KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)o[k]=JSON.parse(v)}catch(e){}});return o};
+const applyRemoteState=o=>{if(!o||typeof o!=='object')return;SAVE_KEYS.forEach(k=>{if(o[k]===undefined)return;try{localStorage.setItem(k,JSON.stringify(o[k]))}catch(e){}})};
+async function accReq(action,body){
+ if(!apiBase())return{error:'Нет подключения к серверу'};
+ try{
+  const r=await fetch(apiBase()+'/account?action='+action,{method:body?'POST':'GET',credentials:'include',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+  return await r.json();
+ }catch(e){return{error:'Сервер недоступен'}}
+}
+async function accSave(){
+ if(!ACC||!apiBase())return;
+ const r=await accReq('save',{state:snapState()});
+ if(r.ok&&r.updated_at)try{localStorage.setItem(SYNCATK,String(Date.parse(r.updated_at)||Date.now()))}catch(e){}
+}
+async function accBootSync(){
+ if(!ACC||!apiBase())return;
+ const r=await accReq('load');if(!r.ok)return;
+ const at=Date.parse(r.updated_at||'')||0,synced=Number(localStorage.getItem(SYNCATK)||0);
+ if(at>synced+1000){applyRemoteState(r.state);try{localStorage.setItem(SYNCATK,String(at))}catch(e){};location.reload()}
+}
+function showNToast(x){
+ const el=$('#ntoast');if(!el)return;
+ el.innerHTML=(x.image?'<img src="'+esc(x.image)+'" alt="">':'')+'<b>'+esc(x.title)+'</b><p>'+esc((x.body||'').slice(0,180))+'</p>';
+ el.classList.add('on');clearTimeout(ntoT);ntoT=setTimeout(()=>el.classList.remove('on'),9000);
+}
+function renderNotifBadge(){const b=$('#nbcount');if(!b)return;b.hidden=!UNREAD;b.textContent=UNREAD>99?'99+':String(UNREAD)}
+function renderNotifModal(){
+ const box=$('#notmBody');if(!box)return;
+ if(!ACC){box.innerHTML='<p class="note">Войдите в аккаунт, чтобы получать уведомления.</p>';return}
+ box.innerHTML=NOTIFS.length?NOTIFS.map(n=>`<div class="noti${n.is_read?'':' unread'}">${n.image?'<img src="'+esc(n.image)+'" alt="">':''}<div class="ntx"><b>${esc(n.title)}</b><small>${esc(new Date(n.created_at).toLocaleString('ru-RU'))} · ${esc(n.type)}</small><p>${esc(n.body)}</p><div class="nbts"><button class="buy" data-nopen="${esc(n.id)}">Открыть</button><button class="alt" data-nread="${esc(n.id)}">Прочитано</button><button class="alt" data-ndel="${esc(n.id)}">Закрыть</button></div></div></div>`).join(''):'<p class="note">Уведомлений пока нет.</p>';
+}
+async function refreshNotifs(showToast){
+ if(!ACC||!apiBase())return;
+ const r=await accReq('notifications');if(!r.ok)return;
+ const list=r.list||[];
+ if(showToast&&notifsInit&&list.length&&(!NOTIFS.length||list[0].id!==NOTIFS[0].id))showNToast(list[0]);
+ NOTIFS=list;UNREAD=r.unread||0;notifsInit=1;renderNotifBadge();renderNotifModal();
+}
+function rewardText(r){
+ if(!r)return 'Награда';
+ const map={fish:'🐟 Рыбок',mycr:'💎 $MYCR',shard:'🪙 Осколков',soul:'🐟 Душ',item:'🎨 Образ',case:'🎁 Кейс'};
+ return `${map[r.kind]||r.kind} ${r.kind==='item'?SK[+r.item]?.n||r.item:(r.kind==='case'?(r.caseKind==='crypto'?CCASES:CASES)[+r.caseIndex]?.n||'Кейс':fmt(r.amount))}`;
+}
+function renderAcc(){
+ const box=$('#tab-ac');if(!box)return;
+ if(!ACC){
+  box.innerHTML=`<div class="pblock"><h4>👤 Войти или зарегистрироваться</h4><p class="sub">Гость может играть без аккаунта. При входе текущий прогресс привяжется к аккаунту, а гостевой сохранится отдельно.</p><div class="accform"><label>Логин</label><input id="acLogin" maxlength="24" autocomplete="username"><label>Пароль (от 6 символов)</label><input id="acPass" type="password" autocomplete="current-password"><label>Ник (необязательно)</label><input id="acNick" maxlength="24"><div class="accline"><button class="buy" id="acLoginBtn">Войти</button><button class="alt" id="acRegBtn">Регистрация</button></div></div></div><div class="pblock"><h4>🔐 Безопасность</h4><p class="sub">Пароль хранится только хэшем на сервере. Сессия запоминается в cookie на 30 дней.</p></div>`;
+  $('#acLoginBtn').onclick=()=>accAuth('login');$('#acRegBtn').onclick=()=>accAuth('register');
+  return;
+ }
+ const have=allSkins();
+ box.innerHTML=`<div class="pblock"><h4>👤 ${esc(ACC.login)}</h4><p class="sub">Ник: ${esc(ACC.nick)} · ID: ${esc(ACC.playerId||ACC.id)} · прогресс синхронизируется между устройствами</p><div class="accline"><button class="buy" id="acSync">🔄 Синхронизировать</button><button class="alt" id="acLogout">Выйти из аккаунта</button></div></div>
+ <div class="pblock"><h4>🎟 Промокод</h4><p class="sub">Введи код от администратора — награда придёт сразу.</p><div class="accform"><input id="promoIn" placeholder="ПРОМОКОД" maxlength="40"><button class="buy" id="promoBtn">Активировать</button></div></div>
+ <div class="pblock"><h4>🐟 Рыбные души</h4><p class="sub">Души: <b id="soulBal">${fmt(S.souls||0)}</b>. Обмен: 1 душа = 10 000 рыбок, 10 душ = 1 $MYCR.</p><div class="accline"><button class="buy" id="soulFish">1 душа → 10 000 🐟</button><button class="buy" id="soulMycr">10 душ → 1 💎</button></div></div>
+ <div class="pblock"><h4>🎁 Отправить подарок</h4><p class="sub">${have?'Подарки доступны — коллекция собрана полностью.':'Подарки откроются после сбора всех '+SK.length+' образов ('+S.s.filter(i=>SK[i]).length+'/'+SK.length+'). Получатель должен иметь 10 уровень Муси.'}</p><div class="accform"><input id="giftTo" placeholder="Логин или ник получателя" maxlength="24" ${have?'':'disabled'}><select id="giftKind" ${have?'':'disabled'}><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">🎨 Образ</option></select><input id="giftAmount" type="number" min="1" value="1" inputmode="numeric" ${have?'':'disabled'}><select id="giftCase" ${have?'':'disabled'}>${CASES.map((c,i)=>`<option value="f${i}">🐟 ${c.n}</option>`).join('')}${CCASES.map((c,i)=>`<option value="c${i}">💎 ${c.n}</option>`).join('')}</select><select id="giftItem" ${have?'':'disabled'}>${SK.map((s,i)=>`<option value="${i}">${s.n}</option>`).join('')}</select><input id="giftMsg" placeholder="Сообщение (необязательно)" maxlength="160" ${have?'':'disabled'}><button class="buy" id="giftSend" ${have?'':'disabled'}>Отправить подарок</button></div></div>
+ <div class="pblock"><h4>📬 Мои подарки</h4><div id="giftList"><p class="note">Загрузка…</p></div></div>`;
+ const syncBtn=$('#acSync');if(syncBtn)syncBtn.onclick=async()=>{await accSave();const r=await accReq('load');if(r.ok){applyRemoteState(r.state);toast('Прогресс синхронизирован')}};
+ const out=$('#acLogout');if(out)out.onclick=accLogout;
+ const pb=$('#promoBtn');if(pb)pb.onclick=async()=>{const code=$('#promoIn').value.trim();if(!code)return;const r=await accReq('promo_activate',{code});toast(r.ok?'Промокод активирован: '+rewardText(r.reward):(r.error||'Ошибка'));if(r.ok){applyRemoteState(r.state);save();location.reload()}};
+ const sf=$('#soulFish');if(sf)sf.onclick=()=>exchangeSoul('fish');
+ const sm=$('#soulMycr');if(sm)sm.onclick=()=>exchangeSoul('mycr');
+ const gs=$('#giftSend');if(gs)gs.onclick=sendGift;
+ renderGifts();
+}
+function exchangeSoul(kind){
+ const need=kind==='fish'?1:10;
+ if((S.souls||0)<need){toast('Не хватает рыбных душ');return}
+ S.souls-=need;
+ if(kind==='fish')S.c+=10000;else S.mysr=Math.round((S.mysr+1)*100)/100;
+ save();upd();renderAcc();accSave();toast('Обмен выполнен');snd.buy();
+}
+async function sendGift(){
+ const to=$('#giftTo').value.trim(),kind=$('#giftKind').value,amount=Math.max(1,Math.floor(Number($('#giftAmount').value)||1));
+ if(!to){toast('Введи получателя');return}
+ const reward={kind,amount};
+ if(kind==='case'){const v=$('#giftCase').value;reward.caseKind=v[0]==='c'?'crypto':'fish';reward.caseIndex=+v.slice(1)}
+ if(kind==='item')reward.item=+$('#giftItem').value;
+ const r=await accReq('gift_send',{to,reward,message:$('#giftMsg').value.trim()});
+ toast(r.ok?'Подарок отправлен':(r.error||'Ошибка'));
+ if(r.ok){$('#giftTo').value='';renderGifts();refreshNotifs()}
+}
+async function renderGifts(){
+ const box=$('#giftList');if(!box||!ACC)return;
+ const r=await accReq('gifts');if(!r.ok){box.innerHTML='<p class="note">Не удалось загрузить подарки</p>';return}
+ const label=x=>rewardText(x.reward);
+ const inc=(r.incoming||[]).map(g=>`<div class="giftline"><span>🎁 ${label(g)} от <b>${esc(g.sender?.nick||g.sender?.login||'?')}</b> · ${esc(g.status)}</span>${g.status==='pending'?'<button class="buy" data-gacc="'+esc(g.id)+'">Принять</button><button class="alt" data-gdec="'+esc(g.id)+'">Отклонить</button>':''}</div>`).join('');
+ const out=(r.outgoing||[]).map(g=>`<div class="giftline"><span>➡ ${label(g)} → <b>${esc(g.receiver?.nick||g.receiver?.login||'?')}</b> · ${esc(g.status)}</span></div>`).join('');
+ box.innerHTML=(inc||'<p class="note">Входящих подарков нет</p>')+(out?'<h4 style="margin-top:8px">Отправленные</h4>'+out:'');
+ box.querySelectorAll('[data-gacc]').forEach(b=>b.onclick=async()=>{const r=await accReq('gift_accept',{id:b.dataset.gacc});toast(r.ok?'Подарок принят':(r.error||'Ошибка'));if(r.ok){applyRemoteState(r.state);location.reload()}});
+ box.querySelectorAll('[data-gdec]').forEach(b=>b.onclick=async()=>{await accReq('gift_decline',{id:b.dataset.gdec});renderGifts();toast('Подарок отклонён')});
+}
+async function accAuth(action){
+ const login=$('#acLogin').value.trim(),password=$('#acPass').value,nick=$('#acNick').value.trim();
+ if(!login||!password){toast('Введи логин и пароль');return}
+ const guest=snapState();
+ const r=await accReq(action,{login,password,nick,state:guest});
+ if(!r.ok){toast(r.error||'Ошибка входа');return}
+ if(!ACC)try{localStorage.setItem(GUESTK,JSON.stringify(guest))}catch(e){}
+ applyRemoteState(r.state||{});
+ try{localStorage.setItem(ACCK,JSON.stringify(r.account));localStorage.setItem(SYNCATK,String(Date.now()))}catch(e){}
+ location.reload();
+}
+async function accLogout(){
+ if(apiBase())await accReq('save',{state:snapState()});
+ await accReq('logout');
+ let guest={};try{guest=JSON.parse(localStorage.getItem(GUESTK)||'{}')}catch(e){}
+ SAVE_KEYS.forEach(k=>{try{if(guest[k]!==undefined)localStorage.setItem(k,JSON.stringify(guest[k]));else localStorage.removeItem(k)}catch(e){}});
+ try{localStorage.removeItem(ACCK);localStorage.removeItem(SYNCATK)}catch(e){}
+ location.reload();
+}
+function consumeGift(num){
+ if(!freeGift)return;
+ const all=Array.isArray(CS.gifts)?CS.gifts:[];
+ const target=all.find(g=>g===freeGift||(g&&g.c===freeGift.c&&g.k===freeGift.k&&g.n===freeGift.n));
+ if(target){target.n-=num;if(target.n<=0)CS.gifts=all.filter(g=>g!==target);freeGift=target.n>0?target:null}
+ saveCS();renderFishCases();
+}
+function caseGiftHtml(){
+ const list=(CS.gifts||[]).filter(g=>g&&g.n>0);
+ if(!list.length)return '';
+ return '<div class="pblock"><h4>🎁 Подарки с кейсами</h4><p class="sub">Открываются бесплатно. Нажми на подарок.</p><div class="accline">'+list.map((g,i)=>{const c=(g.k==='crypto'?CCASES:CASES)[g.c]||{n:'Кейс'};return `<button class="buy" data-gift="${i}">${g.k==='crypto'?'💎':'🐟'} ${esc(c.n)} ×${g.n}<br><small>от ${esc(g.from||'админ')}</small></button>`}).join('')+'</div></div>';
+}
+$('#tab-k').addEventListener('click',e=>{
+ const b=e.target.closest('[data-gift]');if(!b)return;
+ const g=(CS.gifts||[]).filter(x=>x&&x.n>0)[+b.dataset.gift];if(!g)return;
+ openModal(g.c,g.k==='crypto',g);
+});
+$('#nbbtn').onclick=()=>{refreshNotifs(false);$('#notm').classList.add('on');$('#notmBody').scrollTop=0;snd.ui()};
+$('#notmClose').onclick=()=>{$('#notm').classList.remove('on');snd.ui()};
+$('#ntoast').onclick=()=>{$('#ntoast').classList.remove('on');$('#nbbtn').click()};
+$('#acbtn').onclick=()=>{renderAcc();$('.tabs button[data-t="ac"]').click();$('#tab-ac').scrollIntoView({behavior:'smooth',block:'start'});snd.ui()};
+$('#accmClose').onclick=()=>{$('#accm').classList.remove('on')};
+$('#notReadAll').onclick=async()=>{await accReq('notif_read',{all:true});refreshNotifs(false);toast('Все уведомления прочитаны')};
+$('#notClear').onclick=async()=>{if(!confirm('Удалить всю историю уведомлений?'))return;await accReq('notif_delete',{all:true});refreshNotifs(false)};
+$('#notmBody').onclick=async e=>{
+ const op=e.target.closest('[data-nopen]'),rd=e.target.closest('[data-nread]'),dl=e.target.closest('[data-ndel]');
+ if(op){const x=NOTIFS.find(y=>y.id===op.dataset.nopen);if(x){await accReq('notif_read',{id:x.id});if(x.data&&x.data.announcementId){alert(x.title+'\n\n'+x.body)}else if(x.data&&x.data.giftId){$('.tabs button[data-t="ac"]').click();renderAcc();$('#tab-ac').scrollIntoView({behavior:'smooth'})}else toast(x.body)}refreshNotifs(false)}
+ if(rd){await accReq('notif_read',{id:rd.dataset.nread});refreshNotifs(false)}
+ if(dl){await accReq('notif_delete',{id:dl.dataset.ndel});refreshNotifs(false)}
+};
 applyTheme();skin();upd();
 /* Рынок: восстанавливаем/догоняем историю и запускаем живой тик */
 ensureMarket();updTrade();drawChart();
-mineTick();showMiningOffline();checkAch();checkDaily();updDaily();renderSkills();renderMining();ctCheck();renderCT();updCtTimers();syncInit();setInterval(()=>syncSave(),30000);
+mineTick();showMiningOffline();checkAch();checkDaily();updDaily();renderSkills();renderMining();ctCheck();renderCT();updCtTimers();syncInit();setInterval(()=>syncSave(),30000);renderAcc();refreshNotifs(true);accBootSync();setInterval(()=>refreshNotifs(true),20000);
 const syncWtop=()=>$('#wtop').classList.toggle('compact',scrollY>80);
 addEventListener('scroll',syncWtop,{passive:true});syncWtop();
 setInterval(()=>{const a=ps()/10;if(a){S.c+=a;S.t+=a;upd()}},100);

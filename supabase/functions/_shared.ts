@@ -106,3 +106,81 @@ export function json(data: unknown, status = 200, extraHeaders: Record<string, s
     headers: { ...extraHeaders, 'Content-Type': 'application/json' }
   });
 }
+
+/* ===== Общие helpers для аккаунтов и админки ===== */
+export const ACC_COOKIE = 'musya_account';
+
+export function accountCookie(req: Request, value: string): string {
+  return `${ACC_COOKIE}=${value}; HttpOnly; SameSite=${sameSite(req)}; Path=/; Max-Age=${value ? 60 * 60 * 24 * 30 : 0};${secureCookie(req)}`;
+}
+
+export async function accountSession(req: Request): Promise<any> {
+  const s = await verify(cookie(req, ACC_COOKIE));
+  return s && s.sub ? s : null;
+}
+
+export function dbFetch(path: string, opts: RequestInit = {}): Promise<Response> {
+  const url = dbUrl();
+  if (!url) throw new Error('db not configured');
+  const headers: Record<string, string> = { ...dbHeaders(), ...(opts.headers as Record<string, string> || {}) };
+  return fetch(url + path, { ...opts, headers });
+}
+
+export async function dbJson(path: string, opts: RequestInit = {}): Promise<any> {
+  const r = await dbFetch(path, opts);
+  const t = await r.text();
+  if (!r.ok) throw new Error(t || ('db error ' + r.status));
+  return t ? JSON.parse(t) : null;
+}
+
+export async function dbOne(path: string): Promise<any> {
+  const a = await dbJson(path);
+  return Array.isArray(a) ? (a[0] || null) : a;
+}
+
+export function encVal(v: string | number | boolean | null): string {
+  if (v === null || v === undefined) return 'null';
+  return encodeURIComponent(typeof v === 'string' ? v : String(v));
+}
+
+/* Начисление наград прямо в сохранении игрока (используется админкой и подарками). */
+export function applyGameReward(st: any, r: any): any {
+  if (!st || typeof st !== 'object') st = {};
+  const K_MAIN = 'musya-clicker', K_CASES = 'musya-cases-v1';
+  st[K_MAIN] = st[K_MAIN] && typeof st[K_MAIN] === 'object' ? st[K_MAIN] : {};
+  st[K_CASES] = st[K_CASES] && typeof st[K_CASES] === 'object' ? st[K_CASES] : {};
+  const main = st[K_MAIN], cases = st[K_CASES];
+  const n = Number(r?.amount); const amount = Math.max(1, Math.floor(isFinite(n) ? n : 0));
+  switch (r?.kind) {
+    case 'fish': main.c = (Number(main.c) || 0) + amount; main.t = (Number(main.t) || 0) + amount; break;
+    case 'mycr': main.mysr = Math.round(((Number(main.mysr) || 0) + amount) * 100) / 100; break;
+    case 'shard': cases.shards = (Number(cases.shards) || 0) + amount; break;
+    case 'soul': main.souls = (Number(main.souls) || 0) + amount; break;
+    case 'item': {
+      const i = Math.max(0, Math.min(26, Math.floor(Number(r.item) || 0)));
+      const list = Array.isArray(main.s) ? main.s : [];
+      if (!list.includes(i)) list.push(i);
+      main.s = list;
+      if (!cases.lv || typeof cases.lv !== 'object') cases.lv = {};
+      if (!cases.lv[i]) cases.lv[i] = 1;
+      break;
+    }
+    case 'case': {
+      const gifts = Array.isArray(cases.gifts) ? cases.gifts : [];
+      gifts.push({ c: Math.max(0, Math.min(9, Math.floor(Number(r.caseIndex) || 0))), k: r.caseKind === 'crypto' ? 'crypto' : 'fish', n: amount, from: String(r.from || 'Администратор').slice(0, 40) });
+      cases.gifts = gifts;
+      break;
+    }
+  }
+  return st;
+}
+
+export async function logAdmin(action: string, target = '', details: unknown = {}): Promise<void> {
+  try {
+    await dbFetch('/rest/v1/admin_logs', {
+      method: 'POST',
+      headers: { 'Prefer': 'return=minimal', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ admin: 'admin', action, target, details })
+    });
+  } catch (_) {}
+}

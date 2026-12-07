@@ -10,15 +10,17 @@
 body{margin:0;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0e1626;color:#eaf0ff}
 .wrap{max-width:1100px;margin:0 auto;padding:20px}
 h1{font-size:22px;margin:0 0 14px}
+h2{font-size:17px;margin:0 0 10px}
 .card{background:#18233a;border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);margin-bottom:14px}
 label{display:block;font-size:12px;color:#9fb0d0;margin-bottom:4px}
-input,select{width:100%;border:2px solid #ff9f1c;background:#0f1829;color:#fff;border-radius:10px;padding:10px;font:inherit;margin-bottom:10px}
+input,select,textarea{width:100%;border:2px solid #ff9f1c;background:#0f1829;color:#fff;border-radius:10px;padding:10px;font:inherit;margin-bottom:10px}
+textarea{min-height:90px;resize:vertical}
 button{border:0;border-radius:10px;padding:9px 14px;background:#ff9f1c;color:#241200;font-weight:800;cursor:pointer;font:inherit}
 button.alt{background:transparent;color:#ffb36b;border:2px solid #ff9f1c}
 button.danger{background:#ff5d6c;color:#2b0006}
 button:disabled{opacity:.5;cursor:default}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
-.row>*{flex:1;min-width:160px}
+.row>*{flex:1;min-width:150px}
 .row button{flex:0 0 auto}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 .stat{background:#0f1829;border-radius:12px;padding:12px}
@@ -31,6 +33,17 @@ tr.banned{opacity:.45}
 .ach{color:#9fb0d0;font-size:10.5px;max-width:220px;word-break:break-word}
 .msg{color:#ffb36b;font-size:13px;min-height:1.2em}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:transparent;color:#ffb36b;border:2px solid #ff9f1c;padding:8px 12px}
+.tabs button.on{background:#ff9f1c;color:#241200}
+.view[hidden]{display:none}
+.tag{display:inline-block;padding:2px 7px;border-radius:99px;background:rgba(255,159,28,.18);color:#ffd166;font-size:11px}
+.tag.guest{background:rgba(159,176,208,.18);color:#9fb0d0}
+.tag.ban{background:rgba(255,93,108,.2);color:#ff9eaa}
+.acts{display:flex;gap:5px;flex-wrap:wrap}
+.acts button{font-size:11px;padding:6px 8px}
+.sub{color:#9fb0d0;font-size:12px;margin:0 0 10px}
+img.thumb{width:44px;height:44px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:8px}
 </style>
 </head>
 <body>
@@ -38,9 +51,7 @@ tr.banned{opacity:.45}
  <div id="login" class="card">
   <h1>🐱 Вход в админку Муси</h1>
   <form id="loginForm">
-   <label>Логин</label>
-   <!-- ИЗМЕНЕНО: id="loginInput" вместо id="login" -->
-   <input id="loginInput" value="admin" autocomplete="username">
+   <label>Логин</label><input id="loginInput" value="admin" autocomplete="username">
    <label>Пароль</label><input id="pass" type="password" autocomplete="current-password">
    <button type="submit">Войти</button>
   </form>
@@ -48,28 +59,100 @@ tr.banned{opacity:.45}
  </div>
  <div id="panel" hidden>
   <div class="top"><h1>📊 Игроки Муси-кликер</h1><button class="alt" id="logout">Выйти</button></div>
-  <div class="stats" id="stats"></div>
-  <div class="card" style="margin-top:14px">
-   <div class="row">
-    <div><label>Поиск</label><input id="search" placeholder="ник или ID"></div>
-    <div><label>Сортировка</label><select id="sort">
-      <option value="last_visit">По визиту</option><option value="fish">По рыбкам</option>
-      <option value="mycr">По $MYCR</option><option value="level">По уровню</option>
-      <option value="nick">По нику</option>
-    </select></div>
-    <button id="refresh">Обновить</button>
-   </div>
+  <div class="tabs" id="tabs">
+   <button class="on" data-v="users">Пользователи</button>
+   <button data-v="gifts">Подарки</button>
+   <button data-v="promos">Промокоды</button>
+   <button data-v="announce">Объявления</button>
+   <button data-v="logs">Лог действий</button>
   </div>
-  <div class="card"><table><thead><tr>
-   <th data-sort="nick">ID / Ник</th><th data-sort="fish">🐟 Рыбки</th><th data-sort="mycr">💎 $MYCR</th>
-   <th data-sort="level">Уровень</th><th>Достижения</th><th data-sort="last_visit">Визит</th><th>Действия</th>
-  </tr></thead><tbody id="rows"></tbody></table><p class="msg" id="msg"></p></div>
+
+  <section class="view" id="v-users">
+   <div class="stats" id="stats"></div>
+   <div class="card" style="margin-top:14px">
+    <div class="row">
+     <div><label>Поиск</label><input id="search" placeholder="ник, логин или ID"></div>
+     <div><label>Сортировка</label><select id="sort">
+      <option value="last_visit">По визиту</option><option value="fish">По рыбкам</option>
+      <option value="mycr">По $MYCR</option><option value="level">По уровню</option><option value="nick">По нику</option>
+     </select></div>
+     <div><label>Фильтр</label><select id="filter"><option value="all">Все</option><option value="acc">Аккаунты</option><option value="guest">Гости</option><option value="banned">Заблокированные</option></select></div>
+     <button id="refresh">Обновить</button>
+    </div>
+   </div>
+   <div class="card" id="editBox" hidden>
+    <h2 id="editTitle">Управление аккаунтом</h2>
+    <div class="row">
+     <div><label>Тип награды</label><select id="gKind"><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">🎨 Образ</option></select></div>
+     <div><label>Количество</label><input id="gAmount" type="number" min="1" value="1000"></div>
+     <div><label>Кейс</label><select id="gCase"></select></div>
+     <div><label>Образ</label><select id="gItem"></select></div>
+     <button id="gGrant">Выдать</button>
+    </div>
+    <div class="row">
+     <div><label>Установить баланс 🐟</label><input id="setFish" type="number" min="0" placeholder="новое значение"></div>
+     <button id="doSetFish">Обнулить/установить</button>
+     <div><label>Установить баланс 💎</label><input id="setMycr" type="number" min="0" step="0.01" placeholder="новое значение"></div>
+     <button id="doSetMycr">Обнулить/установить</button>
+     <div><label>Уровень Муси</label><input id="setLevel" type="number" min="1" max="26" value="1"></div>
+     <button id="doLevel">Установить</button>
+    </div>
+    <div class="row">
+     <button class="alt" id="doBan">Заблокировать</button>
+     <button class="alt" id="doUnban">Разблокировать</button>
+     <button class="alt" id="doReset">Сбросить прогресс</button>
+     <button class="danger" id="doDelete">Удалить аккаунт</button>
+     <button class="alt" id="editClose">Закрыть</button>
+    </div>
+    <p class="msg" id="editMsg"></p>
+   </div>
+   <div class="card"><table><thead><tr>
+    <th data-sort="nick">ID / Ник</th><th>Аккаунт</th><th data-sort="fish">🐟 Рыбки</th><th data-sort="mycr">💎 $MYCR</th>
+    <th data-sort="level">Уровень</th><th>Достижения</th><th data-sort="last_visit">Визит</th><th>Действия</th>
+   </tr></thead><tbody id="rows"></tbody></table><p class="msg" id="msg"></p></div>
+  </section>
+
+  <section class="view" id="v-gifts" hidden>
+   <div class="card"><h2>🎁 Лог подарков</h2><p class="sub">Отправленные и полученные подарки между игроками.</p><table><thead><tr><th>Дата</th><th>Отправитель</th><th>Получатель</th><th>Подарок</th><th>Сообщение</th><th>Статус</th></tr></thead><tbody id="giftRows"></tbody></table><p class="msg" id="giftMsg"></p></div>
+  </section>
+
+  <section class="view" id="v-promos" hidden>
+   <div class="card"><h2>🎟 Создать промокод</h2><div class="row">
+    <div><label>Код</label><input id="pCode" placeholder="MUSYA2026" maxlength="24"></div>
+    <div><label>Награда</label><select id="pKind"><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">🎨 Образ</option></select></div>
+    <div><label>Количество</label><input id="pAmount" type="number" min="1" value="1000"></div>
+    <div><label>Лимит使用</label><input id="pUses" type="number" min="1" value="10"></div>
+   </div><div class="row">
+    <div><label>Срок действия</label><input id="pExp" type="datetime-local"></div>
+    <div><label>Кейс</label><select id="pCase"></select></div>
+    <div><label>Образ</label><select id="pItem"></select></div>
+    <div><label>Только аккаунт (ID)</label><input id="pTarget" placeholder="необязательно"></div>
+    <button id="pCreate">Создать</button>
+   </div><p class="msg" id="pMsg"></p></div>
+   <div class="card"><h2>Все промокоды</h2><table><thead><tr><th>Код</th><th>Награда</th><th>Использований</th><th>До</th><th>Доступ</th><th>Статус</th><th></th></tr></thead><tbody id="promoRows"></tbody></table></div>
+  </section>
+
+  <section class="view" id="v-announce" hidden>
+   <div class="card"><h2>📢 Новое объявление</h2>
+    <label>Заголовок</label><input id="aTitle" maxlength="120">
+    <label>Текст</label><textarea id="aBody" maxlength="2000"></textarea>
+    <label>Фото (необязательно, до 1 МБ)</label><input id="aImage" type="file" accept="image/*">
+    <div class="row"><button id="aSend">Отправить всем</button><button class="alt" id="aSave">Сохранить без отправки</button></div>
+    <p class="msg" id="aMsg"></p>
+   </div>
+   <div class="card"><h2>Отправленные объявления</h2><table><thead><tr><th>Дата</th><th>Заголовок</th><th>Текст</th><th>Фото</th><th>Действия</th></tr></thead><tbody id="annRows"></tbody></table></div>
+  </section>
+
+  <section class="view" id="v-logs" hidden>
+   <div class="card"><h2>📜 Лог действий админа</h2><table><thead><tr><th>Дата</th><th>Действие</th><th>Кому</th><th>Детали</th></tr></thead><tbody id="logRows"></tbody></table></div>
+  </section>
  </div>
 </div>
 <script>
 const api=(window.MUSYA_API||'')+'/admin';
 const $=(s)=>document.querySelector(s);
-let players=[];
+let users=[],players=[],editId=null,promos=[],anns=[],gifts=[],accs=[];
+const SKN=['Классическая','Необычная','Редкая','Легендарная','Аркана','Секретная'];
 const fmt=n=>{n=Number(n)||0;const s=['','тыс','млн','млрд','трлн','квадр'];let i=0;while(n>=1000&&i<s.length-1){n/=1000;i++}return (i?n.toFixed(1)+' '+s[i]:String(Math.floor(n)))};
 const dt=t=>{if(!t)return '—';const d=new Date(t);return isNaN(d)?'—':d.toLocaleString('ru-RU')};
 async function req(action,body){
@@ -79,45 +162,133 @@ async function req(action,body){
 }
 async function boot(){
  const me=await req('me');
- if(me.ok){showPanel();await load()}else{$('#login').hidden=false;$('#panel').hidden=true;if(me.offline)$('#loginMsg').textContent='Админка работает после деплоя на Netlify'}
+ if(me.ok){showPanel();await loadAll()}else{$('#login').hidden=false;$('#panel').hidden=true}
 }
 function showPanel(){$('#login').hidden=true;$('#panel').hidden=false}
 $('#loginForm').onsubmit=async e=>{
  e.preventDefault();$('#loginMsg').textContent='...';
- // ИЗМЕНЕНО: Теперь читаем значение из #loginInput
  const r=await req('login',{login:$('#loginInput').value,password:$('#pass').value});
- if(r.ok){$('#pass').value='';showPanel();await load()}else{$('#loginMsg').textContent=r.offline?'Админка работает после деплоя на Netlify':'Неверный логин или пароль'}
+ if(r.ok){$('#pass').value='';showPanel();await loadAll()}else{$('#loginMsg').textContent=r.offline?'Админка работает после деплоя':'Неверный логин или пароль'}
 };
-$('#logout').onclick=async()=>{await req('logout');players=[];$('#panel').hidden=true;$('#login').hidden=false;$('#loginMsg').textContent=''};
-async function load(){
- const r=await req('list');
- if(Array.isArray(r)){players=r;render()}else{$('#msg').textContent=r.error||'Ошибка загрузки'}
+$('#logout').onclick=async()=>{await req('logout');users=[];players=[];$('#panel').hidden=true;$('#login').hidden=false};
+async function loadAll(){
+ await Promise.all([loadUsers(),loadPromos(),loadAnns(),loadLogs(),loadGifts()]);
+}
+$('#refresh').onclick=loadAll;
+$('#tabs').onclick=e=>{
+ const b=e.target.closest('[data-v]');if(!b)return;
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+b.dataset.v);
+};
+/* ===== Пользователи ===== */
+async function loadUsers(){
+ const r=await req('users');
+ if(Array.isArray(r.accounts)){users=r.accounts;players=r.players||[];render()}else $('#msg').textContent=r.error||'Ошибка загрузки';
+}
+function allRows(){
+ const byAcc=new Map();
+ users.forEach(a=>{const p=players.find(x=>x.account_id===a.id)||{};
+  byAcc.set(a.id,{id:a.id,pid:p.id||'',nick:p.nick||a.nick||a.login,login:a.login,acc:true,banned:!!a.banned,
+   fish:p.fish||0,mycr:p.mycr||0,level:p.level||1,ach:p.achievements||[],last_visit:p.last_visit||a.last_login});});
+ players.filter(p=>!p.account_id).forEach(p=>byAcc.set(p.id,{id:p.id,pid:p.id,nick:p.nick||'Гость',login:'',acc:false,banned:!!p.banned,fish:p.fish||0,mycr:p.mycr||0,level:p.level||1,ach:p.achievements||[],last_visit:p.last_visit}));
+ return [...byAcc.values()];
 }
 function render(){
- const q=($('#search').value||'').toLowerCase().trim(),key=$('#sort').value;
- const now=Date.now();
- const today=players.filter(p=>now-new Date(p.last_visit).getTime()<86400000).length;
- const fish=players.reduce((a,p)=>a+(Number(p.fish)||0),0),mycr=players.reduce((a,p)=>a+(Number(p.mycr)||0),0);
- $('#stats').innerHTML=[
-  ['Всего игроков',players.length],['Активных сегодня',today],['Суммарно рыбок',fmt(fish)],['Суммарно $MYCR',fmt(mycr)]
- ].map(x=>`<div class="stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
- let rows=players.filter(p=>((p.nick||'')+' '+p.id).toLowerCase().includes(q));
+ const rowsAll=allRows(),q=($('#search').value||'').toLowerCase().trim(),key=$('#sort').value,f=$('#filter').value;
+ const now=Date.now(),today=rowsAll.filter(p=>now-new Date(p.last_visit).getTime()<86400000).length;
+ const fish=rowsAll.reduce((a,p)=>a+(Number(p.fish)||0),0),mycr=rowsAll.reduce((a,p)=>a+(Number(p.mycr)||0),0);
+ $('#stats').innerHTML=[['Всего игроков',rowsAll.length],['Аккаунтов',users.length],['Активных сегодня',today],['Суммарно рыбок',fmt(fish)],['Суммарно $MYCR',fmt(mycr)]].map(x=>`<div class="stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
+ let rows=rowsAll.filter(p=>((p.nick||'')+' '+(p.login||'')+' '+p.id+' '+p.pid).toLowerCase().includes(q));
+ if(f==='acc')rows=rows.filter(p=>p.acc);
+ if(f==='guest')rows=rows.filter(p=>!p.acc);
+ if(f==='banned')rows=rows.filter(p=>p.banned);
  rows.sort((a,b)=>key==='nick'?String(a.nick||'').localeCompare(String(b.nick||'')):(Number(b[key])||0)-(Number(a[key])||0));
  $('#rows').innerHTML=rows.map(p=>`<tr class="${p.banned?'banned':''}">
-  <td><b>${(p.nick||'Гость').replace(/</g,'&lt;')}</b><br><small>${p.id}</small></td>
+  <td><b>${esc(p.nick)}</b><br><small>${esc(p.pid||p.id)}</small></td>
+  <td>${p.acc?'<span class="tag">Аккаунт: '+esc(p.login)+'</span>':'<span class="tag guest">Гость</span>'}${p.banned?' <span class="tag ban">бан</span>':''}</td>
   <td>${fmt(p.fish)}</td><td>${fmt(p.mycr)}</td><td>${Number(p.level)||1}</td>
-  <td class="ach">${(p.achievements||[]).length} Achievements: ${(p.achievements||[]).join(', ')}</td>
+  <td class="ach">${(p.ach||[]).length} achiev: ${esc((p.ach||[]).slice(0,4).join(', '))}</td>
   <td>${dt(p.last_visit)}</td>
-  <td><button data-ban="${p.id}">${p.banned?'Разбанить':'Забанить'}</button> <button class="danger" data-del="${p.id}">Удалить</button></td>
- </tr>`).join('')||'<tr><td colspan="7">Игроков пока нет</td></tr>';
+  <td><div class="acts"><button data-manage="${esc(p.id)}" ${p.acc?'':'disabled title=" Только аккаунт"'}>Управлять</button><button data-ban="${esc(p.id)}">${p.banned?'Разбан':'Бан'}</button><button class="danger" data-del="${esc(p.id)}">Удалить</button></div></td>
+ </tr>`).join('')||'<tr><td colspan="8">Игроков пока нет</td></tr>';
 }
-$('#search').oninput=render;$('#sort').onchange=render;$('#refresh').onclick=load;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('#search').oninput=render;$('#sort').onchange=render;$('#filter').onchange=render;
 document.querySelectorAll('th[data-sort]').forEach(th=>th.onclick=()=>{$('#sort').value=th.dataset.sort;render()});
 $('#rows').onclick=async e=>{
- const ban=e.target.closest('[data-ban]'),del=e.target.closest('[data-del]');
- if(ban){const p=players.find(x=>x.id===ban.dataset.ban);await req('ban',{id:p.id,banned:!p.banned});await load()}
- if(del&&confirm('Удалить игрока?')){await req('delete',{id:del.dataset.del});await load()}
+ const man=e.target.closest('[data-manage]'),ban=e.target.closest('[data-ban]'),del=e.target.closest('[data-del]');
+ if(man){editId=man.dataset.manage;const p=allRows().find(x=>x.id===editId);$('#editTitle').textContent='Управление: '+p.nick+' ('+p.login+')';$('#editBox').hidden=false;$('#editMsg').textContent='';$('#setLevel').value=p.level||1;$('#setFish').value=p.fish;$('#setMycr').value=p.mycr}
+ if(ban){const id=ban.dataset.ban;const p=allRows().find(x=>x.id===id);
+  if(p.acc)await req(p.banned?'unban_account':'ban_account',{id});else await req('ban',{id,banned:!p.banned});await loadUsers()}
+ if(del&&confirm('Удалить аккаунт/игрока и весь его прогресс?')){
+  const id=del.dataset.del,p=allRows().find(x=>x.id===id);
+  if(p&&p.acc)await req('delete_account',{id});else await req('delete',{id});await loadUsers()}
 };
+$('#editClose').onclick=()=>{$('#editBox').hidden=true;editId=null};
+function rewardFrom(sel,amt){
+ const kind=sel.value,amount=Math.max(1,Math.floor(Number(amt)||1)),r={kind,amount};
+ if(kind==='case'){const v=$('#gCase').value;r.caseKind=v[0]==='c'?'crypto':'fish';r.caseIndex=+v.slice(1)}
+ if(kind==='item')r.item=+$('#gItem').value;
+ return r;
+}
+$('#gGrant').onclick=async()=>{const r=await req('grant',{id:editId,reward:rewardFrom($('#gKind'),$('#gAmount')),message:'Награда от администратора'});$('#editMsg').textContent=r.ok?'Награда выдана':(r.error||'Ошибка');if(r.ok)await loadUsers()};
+$('#doSetFish').onclick=async()=>{const r=await req('balance_set',{id:editId,field:'fish',value:Number($('#setFish').value)||0});$('#editMsg').textContent=r.ok?'Баланс установлен':(r.error||'Ошибка');if(r.ok)await loadUsers()};
+$('#doSetMycr').onclick=async()=>{const r=await req('balance_set',{id:editId,field:'mycr',value:Number($('#setMycr').value)||0});$('#editMsg').textContent=r.ok?'Баланс установлен':(r.error||'Ошибка');if(r.ok)await loadUsers()};
+$('#doLevel').onclick=async()=>{const r=await req('level_set',{id:editId,level:Number($('#setLevel').value)||1});$('#editMsg').textContent=r.ok?'Уровень изменён':(r.error||'Ошибка');if(r.ok)await loadUsers()};
+$('#doBan').onclick=async()=>{await req('ban_account',{id:editId});$('#editMsg').textContent='Аккаунт заблокирован';await loadUsers()};
+$('#doUnban').onclick=async()=>{await req('unban_account',{id:editId});$('#editMsg').textContent='Аккаунт разблокирован';await loadUsers()};
+$('#doReset').onclick=async()=>{if(!confirm('Сбросить весь прогресс аккаунта?'))return;await req('reset_progress',{id:editId});$('#editMsg').textContent='Прогресс сброшен';await loadUsers()};
+$('#doDelete').onclick=async()=>{if(!confirm('Удалить аккаунт без возможности восстановления?'))return;await req('delete_account',{id:editId});$('#editBox').hidden=true;editId=null;await loadUsers()};
+/* ===== Подарки ===== */
+async function loadGifts(){const r=await req('gifts_log');if(r.ok){gifts=r.gifts||[];accs=r.accounts||[];renderGifts()}}
+function rewardText(x){const m={fish:'🐟',mycr:'💎',shard:'🪙',soul:'🐟 душ',item:'🎨 образ',case:'🎁 кейс'};return (m[x.kind]||x.kind)+' '+(x.kind==='item'?'#'+x.item:(x.kind==='case'?(x.caseKind==='crypto'?'💎':'🐟')+' #'+x.caseIndex:x.amount))}
+function renderGifts(){
+ const name=id=>{const a=accs.find(x=>x.id===id);return a?(a.nick||a.login):id};
+ $('#giftRows').innerHTML=gifts.map(g=>`<tr><td>${dt(g.created_at)}</td><td>${esc(name(g.sender_id))}</td><td>${esc(name(g.receiver_id))}</td><td>${esc(rewardText(g.reward))}</td><td>${esc(g.message)}</td><td>${esc(g.status)}</td></tr>`).join('')||'<tr><td colspan="6">Подарков пока нет</td></tr>';
+}
+/* ===== Промокоды ===== */
+async function loadPromos(){const r=await req('promo_list');if(r.ok){promos=r.list||[];renderPromos()}}
+function renderPromos(){
+ const name=id=>{const a=users.find(x=>x.id===id);return a?(a.nick||a.login):'все'};
+ $('#promoRows').innerHTML=promos.map(p=>`<tr><td><b>${esc(p.code)}</b></td><td>${esc(rewardText(p.reward))}</td><td>${p.uses} / ${p.max_uses}</td><td>${p.expires_at?dt(p.expires_at):'∞'}</td><td>${p.target_account?esc(name(p.target_account)):'все'}</td><td>${p.enabled?'<span class="tag">активен</span>':'<span class="tag ban">отключён</span>'}</td><td><button class="alt" data-poff="${esc(p.id)}" ${p.enabled?'':'disabled'}>Отключить</button></td></tr>`).join('')||'<tr><td colspan="7">Промокодов пока нет</td></tr>';
+}
+$('#promoRows').onclick=async e=>{const b=e.target.closest('[data-poff]');if(!b)return;await req('promo_disable',{id:b.dataset.poff});$('#pMsg').textContent='Промокод отключён';await loadPromos()};
+$('#pCreate').onclick=async()=>{
+ const reward=rewardFrom($('#pKind'), $('#pAmount').value);
+ const body={code:$('#pCode').value,reward,maxUses:Number($('#pUses').value)||1,expiresAt:$('#pExp').value?new Date($('#pExp').value).toISOString():null,targetAccount:$('#pTarget').value.trim()||null};
+ const r=await req('promo_create',body);$('#pMsg').textContent=r.ok?'Промокод создан':(r.error||'Ошибка');if(r.ok){$('#pCode').value='';await loadPromos()}
+};
+/* ===== Объявления ===== */
+async function loadAnns(){const r=await req('announce_list');if(r.ok){anns=r.list||[];renderAnns()}}
+function renderAnns(){
+ $('#annRows').innerHTML=anns.map(a=>`<tr><td>${dt(a.created_at)}</td><td><b>${esc(a.title)}</b></td><td>${esc((a.body||'').slice(0,120))}</td><td>${a.image?'<img class="thumb" src="'+esc(a.image)+'" alt="">':''}</td><td><div class="acts"><button data-asend="${esc(a.id)}">Повторить</button><button class="danger" data-adel="${esc(a.id)}">Удалить</button></div></td></tr>`).join('')||'<tr><td colspan="5">Объявлений пока нет</td></tr>';
+}
+async function announce(sendAll){
+ const title=$('#aTitle').value.trim(),body=$('#aBody').value.trim();
+ if(!title){$('#aMsg').textContent='Введите заголовок';return}
+ let image=null;const f=$('#aImage').files[0];
+ if(f){if(f.size>1000000){$('#aMsg').textContent='Фото больше 1 МБ';return}image=await new Promise(res=>{const rd=new FileReader();rd.onload=()=>res(rd.result);rd.readAsDataURL(f)})}
+ const r=await req('announce_create',{title,body,image,sendAll});
+ $('#aMsg').textContent=r.ok?(sendAll?'Отправлено аккаунтам: '+r.sent:'Сохранено'):(r.error||'Ошибка');
+ if(r.ok){$('#aTitle').value='';$('#aBody').value='';$('#aImage').value='';await loadAnns()}
+}
+$('#aSend').onclick=()=>announce(true);$('#aSave').onclick=()=>announce(false);
+$('#annRows').onclick=async e=>{
+ const s=e.target.closest('[data-asend]'),d=e.target.closest('[data-adel]');
+ if(s){const r=await req('announce_send',{id:s.dataset.asend});$('#aMsg').textContent='Повторно отправлено: '+(r.sent||0)}
+ if(d&&confirm('Удалить объявление из списка? История уведомлений у игроков останется.')){await req('announce_delete',{id:d.dataset.adel});await loadAnns()}
+};
+/* ===== Лог ===== */
+async function loadLogs(){const r=await req('logs');if(!r.ok)return;
+ $('#logRows').innerHTML=(r.list||[]).map(x=>`<tr><td>${dt(x.created_at)}</td><td><b>${esc(x.action)}</b></td><td>${esc(x.target)}</td><td>${esc(JSON.stringify(x.details||{}))}</td></tr>`).join('')||'<tr><td colspan="4">Действий пока нет</td></tr>';
+}
+/* Списки для выдач */
+const fishCases=['Кейс новичка','Домашний кейс','Лунный кейс','Королевский кейс','Кейс Аркана','Кейс галактики','Кейс вселенной','Кейс легенд','Кейс вечности','Кейс Муси-бога'];
+const cryptoCases=['Рыбный кейс','Кейс Муси','Золотой кейс','Блокчейн-кейс'];
+const caseOpts=fishCases.map((n,i)=>`<option value="f${i}">🐟 ${n}</option>`).join('')+cryptoCases.map((n,i)=>`<option value="c${i}">💎 ${n}</option>`).join('');
+$('#gCase').innerHTML=caseOpts;$('#pCase').innerHTML=caseOpts;
+$('#gItem').innerHTML=Array.from({length:27},(_,i)=>`<option value="${i}">${i}: ${SKN[Math.min(5,Math.floor(i/4.5))]} ${i+1}</option>`).join('');
+$('#pItem').innerHTML=$('#gItem').innerHTML;
 boot();
 </script>
 </body>
