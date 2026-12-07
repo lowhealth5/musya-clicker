@@ -94,7 +94,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--adm-acc2);outlin
 #v-users .uc-tag{font-size:10px;padding:2px 6px;border-radius:99px;background:rgba(255,159,28,.16);color:var(--adm-acc2)}
 #v-users .uc-tag.guest{background:rgba(159,176,208,.16);color:var(--adm-mute)}
 #v-users .uc-tag.ban{background:rgba(255,93,108,.22);color:var(--adm-danger)}
-#v-users .uc-tag.on{background:rgba(46,204,113,.18);color:var(--adm-danger)}
+#v-users .uc-status{display:inline-flex;align-items:center;gap:5px;font-size:10px;padding:2px 7px;border-radius:99px;background:rgba(159,176,208,.14);color:var(--adm-mute);white-space:nowrap}
+#v-users .uc-status i{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor;flex:none}
+#v-users .uc-status.on{background:rgba(46,204,113,.18);color:#4ade80}
+#v-users .uc-status.recent{background:rgba(255,209,102,.18);color:#ffd166}
+#v-users .uc-status.off{background:rgba(255,93,108,.18);color:#ff6b7a}
+#v-users .uc-status.inactive{background:rgba(159,176,208,.16);color:#9fb0d0}
 #v-users .uc-auto{font-size:11px;color:var(--adm-mute);margin:9px 0 0;display:flex;align-items:center;gap:6px}
 #v-users .uc-auto input{width:auto;margin:0}
 #v-users .uc-main{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -314,7 +319,7 @@ function adminCursorImage(kind,file,size){
 }
 async function applyAdminCursor(cfg){
  ACUR_CFG=cfg||{};
- const kind=ACUR_CFG.cursor||'system',size=Math.max(16,Math.min(64,Number(ACUR_CFG.cursorSize)||32)),r=document.documentElement;
+ const kind=ACUR_CFG.cursor||'system',size=Math.max(16,Math.min(128,Number(ACUR_CFG.cursorSize)||64)),r=document.documentElement;
  if(kind==='system'){r.removeAttribute('data-adm-cursor');acurKey='';applyAdminTrail();return}
  r.dataset.admCursor=kind;
  const key=kind+'@'+size;
@@ -347,7 +352,7 @@ function adminTrailLoop(){
  if(atrailPts.length>1){
   g.lineWidth=Math.max(1,Number(c.trailWidth)||3);
   g.strokeStyle=c.trailColor||'#ff9a2e';g.lineCap='round';g.lineJoin='round';
-  g.setLineDash(c.trailStyle==='dashed'?[g.lineWidth*3,g.lineWidth*3]:[]);
+  g.setLineDash(c.trailStyle==='dashed'?[Math.max(4,g.lineWidth*3),Math.max(12,g.lineWidth*7)]:[]);
   for(let i=1;i<atrailPts.length;i++){
    g.globalAlpha=Math.max(0,1-(now-atrailPts[i].t)/life)*.9;
    g.beginPath();g.moveTo(atrailPts[i-1].x,atrailPts[i-1].y);g.lineTo(atrailPts[i].x,atrailPts[i].y);g.stroke();
@@ -415,6 +420,15 @@ function panelToast(text,bad){
  clearTimeout(uToastT);uToastT=setTimeout(()=>el.classList.remove('on'),2800);
 }
 function isOnline(p){return Date.now()-new Date(p.last_seen||p.last_visit||0).getTime()<120000}
+function statusInfo(p){
+ const ms=Date.now()-new Date(p.last_seen||p.last_visit||0).getTime();
+ if(!isFinite(ms)||ms<0)return {cls:'inactive',label:'неактивен'};
+ if(ms<120000)return {cls:'on',label:'онлайн'};
+ if(ms<3600000)return {cls:'recent',label:'недавно'};
+ if(ms<604800000)return {cls:'off',label:'оффлайн'};
+ return {cls:'inactive',label:'неактивен'};
+}
+const statusTag=p=>{const s=statusInfo(p);return `<span class="uc-status ${s.cls}" title="${s.label}"><i></i>${s.label}</span>`};
 function allRows(){
  const byAcc=new Map();
  users.forEach(a=>{const p=players.find(x=>x.account_id===a.id)||{},st=a.state||{},main=st['musya-clicker']||{},cases=st['musya-cases-v1']||{};
@@ -441,12 +455,11 @@ function filteredRows(){
  return rows;
 }
 function cardHtml(p){
- const on=isOnline(p);
  return `<div class="uc-card${uSelected===p.id?' on':''}" data-pick="${esc(p.id)}">
   <div class="uc-avatar${p.acc?'':' guest'}">${esc((p.nick||'?').slice(0,1).toUpperCase())}</div>
   <div><div class="uc-name">${esc(p.nick||'Гость')}</div>
   <div class="uc-meta">🐟 ${fmt(p.fish)} · 💎 ${fmt(p.mycr)} · ур. ${p.level||1}</div>
-  <div class="uc-tags"><span class="uc-tag${on?' on':''}">${on?'онлайн':'офлайн'}</span>${p.acc?'<span class="uc-tag">'+esc(p.login)+'</span>':'<span class="uc-tag guest">гость</span>'}${p.banned?'<span class="uc-tag ban">бан</span>':''}</div></div>
+  <div class="uc-tags">${statusTag(p)}${p.acc?'<span class="uc-tag">'+esc(p.login)+'</span>':'<span class="uc-tag guest">гость</span>'}${p.banned?'<span class="uc-tag ban">бан</span>':''}</div></div>
  </div>`;
 }
 function render(keepEditor){
@@ -501,7 +514,7 @@ const statCell=(label,value)=>`<div><small>${label}</small><b>${value}</b></div>
 function renderEditor(){
  const p=allRows().find(x=>x.id===uSelected);if(!p)return;
  const st=p.state||{},main=st['musya-clicker']||{},cases=st['musya-cases-v1']||{},skills=st['musya-skills-v1']||{},ach=st['musya-ach-v1']||{},mine=st['musya-mining-v1']||{},stk=st['musya-staking-v1']||{},bn=st['musya-burn-v1']||{},mk=st['musya-market-v1']||{},dq=st['musya-daily-v1']||{},ct=st['musya-contracts-v1']||{};
- const on=isOnline(p),tags=`<span class="uc-tag${on?' on':''}">${on?'онлайн':'офлайн'}</span>${p.acc?'<span class="uc-tag">'+esc(p.login)+'</span>':'<span class="uc-tag guest">гость</span>'}${p.banned?'<span class="uc-tag ban">бан</span>':''}`;
+ const tags=`${statusTag(p)}${p.acc?'<span class="uc-tag">'+esc(p.login)+'</span>':'<span class="uc-tag guest">гость</span>'}${p.banned?'<span class="uc-tag ban">бан</span>':''}`;
  const stats=[
   statCell('Образов',(main.s||[]).length+'/27'),statCell('Навыков',Object.keys(skills.nodes||{}).length),
   statCell('Достижений',Object.keys(ach.got||{}).length),statCell('Осколков',fmt(cases.shards||0)),
