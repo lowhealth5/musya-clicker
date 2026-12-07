@@ -83,7 +83,9 @@ Deno.serve(async (req: Request) => {
   const h = cors(req);
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
   const action = new URL(req.url).searchParams.get('action') || 'me';
-  const admin = await verify(await cookie(req, NAME));
+  /* На телефонах сторонние cookie часто блокируются — дополнительно принимаем
+     токен из заголовка, как это уже делает игровая часть. */
+  const admin = await verify(await cookie(req, NAME) || req.headers.get('x-musya-session'));
 
   if (action === 'me') return json({ ok: !!admin, login: admin ? 'admin' : null }, 200, h);
 
@@ -94,7 +96,7 @@ Deno.serve(async (req: Request) => {
     const got = await sha256(SALT + ':' + String(body.password || ''));
     if (body.login !== 'admin' || !expected || got !== expected) return json({ error: 'bad credentials' }, 401, h);
     const token = await sign({ sub: 'admin', exp: Date.now() + AGE * 1000 });
-    return json({ ok: true }, 200, { ...h, 'Set-Cookie': sessionCookie(req, token) });
+    return json({ ok: true, token }, 200, { ...h, 'Set-Cookie': sessionCookie(req, token) });
   }
   if (action === 'logout') return json({ ok: true }, 200, { ...h, 'Set-Cookie': sessionCookie(req, '') });
   if (!admin || admin.sub !== 'admin') return json({ error: 'unauthorized' }, 401, h);
