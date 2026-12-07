@@ -247,7 +247,7 @@ musya-banner.png        баннер на странице репозитори�
 config.js               адрес API
 admin/index.html        админка
 supabase/functions/     player, save, admin, _shared.ts
-supabase/schema.sql     таблица players
+supabase/migrations/     схема players и права service_role
 github-pages/           запасная папка для деплоя
 README.md               это описание
 ```
