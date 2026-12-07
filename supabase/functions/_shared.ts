@@ -1,4 +1,4 @@
-// Общие помощники для Supabase Edge Functions (Deno, без внешних библиотек)
+// Общие помощники для Supabase Edge Functions (Deno)
 const enc = new TextEncoder();
 
 function toHex(buf: ArrayBuffer): string {
@@ -42,7 +42,7 @@ export async function sign(payload: unknown): Promise<string> {
   return p + '.' + await hmac(p, secret());
 }
 
-export async function verify(token: string | null): Promise<any | null> {
+export async function verify(token: string | null): Promise<any> {
   if (!token) return null;
   const [p, sig] = token.split('.');
   if (!p || !sig) return null;
@@ -50,7 +50,9 @@ export async function verify(token: string | null): Promise<any | null> {
   try {
     const data = unb64url(p);
     return data.exp && data.exp >= Date.now() ? data : null;
-  } catch (_) { return null; }
+  } catch (_) {
+    return null;
+  }
 }
 
 export function cookie(req: Request, name: string): string | null {
@@ -74,7 +76,11 @@ export function sameSite(req: Request): string {
   const origin = req.headers.get('origin') || '';
   const host = (req.headers.get('host') || '').split(':')[0];
   if (!origin || !host) return 'Lax';
-  try { return new URL(origin).hostname === host ? 'Lax' : 'None'; } catch (_) { return 'Lax'; }
+  try {
+    return new URL(origin).hostname === host ? 'Lax' : 'None';
+  } catch (_) {
+    return 'Lax';
+  }
 }
 
 export function secureCookie(req: Request): string {
@@ -86,14 +92,17 @@ export function dbHeaders(): Record<string, string> {
   return {
     'Content-Type': 'application/json',
     'apikey': Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '',
-    'Authorization': 'Bearer ' + (Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '')
+    'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || ''}`
   };
 }
 
-export function dbUrl(): string {
-  return (Deno.env.get('SUPABASE_URL') || '').replace(/\/$/, '');
+export function dbUrl(): string | null {
+  return Deno.env.get('SUPABASE_URL') || null;
 }
 
-export function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
-  return new Response(JSON.stringify(body), { status, headers: { ...headers, 'Content-Type': 'application/json' } });
+export function json(data: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...extraHeaders, 'Content-Type': 'application/json' }
+  });
 }
