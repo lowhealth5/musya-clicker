@@ -1,4 +1,4 @@
-import { accountCookie, accountSession, applyGameReward, cors, cookie, dbFetch, dbJson, dbOne, encVal, json, sha256, sign, verify } from '../_shared.ts';
+import { accountCookie, accountSession, applyGameReward, cors, cookie, dbFetch, dbJson, dbOne, encVal, json, sameSite, secureCookie, sha256, sign, verify } from '../_shared.ts';
 
 /* Аккаунты игроков: регистрация, вход, облачный прогресс, уведомления,
    подарки и промокоды. Все награды начисляются здесь, на сервере. */
@@ -220,7 +220,8 @@ Deno.serve(async (req: Request) => {
         });
         const a = Array.isArray(rows) ? rows[0] : rows;
         const st = cleanState(body.state);
-        const merged = mergeGuestState(st, [await guestState(req)]);
+        /* После выхода аккаунт создаётся заново из чистого гостя — не тащим старый снимок. */
+        const merged = body.merge === false ? null : mergeGuestState(st, [await guestState(req)]);
         const finalState = merged || st;
         await saveState(a.id, finalState);
         await syncPlayer(a, finalState);
@@ -232,9 +233,14 @@ Deno.serve(async (req: Request) => {
       const a = await dbOne(`/rest/v1/accounts?id=eq.${encVal(existing.id)}&select=*`);
       const hash = await sha256(`${login}:${a.salt}:${pass}`);
       if (hash !== a.pass_hash || a.banned) return json({ error: 'Неверный логин или пароль' }, 401, h);
-      const incoming = [cleanState(body.state), await guestState(req)];
+      /* Обычный гость при входе объединяет прогресс с аккаунтом. Чистый гость
+         после выхода — нет: серверный снимок возвращается без изменений. */
+      const cleanLogin = body.merge === false;
+      const incoming = cleanLogin ? [] : [cleanState(body.state), await guestState(req)];
       let { data, updated_at } = await loadState(a.id);
-      if (!data || !Object.keys(data).length) {
+      if (cleanLogin) {
+        if (!data || !Object.keys(data).length) { data = {}; updated_at = await saveState(a.id, data) }
+      } else if (!data || !Object.keys(data).length) {
         data = cleanState(body.state);
         const merged = mergeGuestState(data, afterReset(data, incoming));
         if (merged) data = merged;
@@ -253,11 +259,15 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === 'logout' || action === 'guest_clear') {
-      /* Гостевой снимок удаляем при выходе, чтобы старый прогресс не смешивался
-         с чистым гостевым состоянием и не переносился в другой аккаунт. */
+      /* Удаляем гостевой снимок по cookie игрока — после выхода он больше не должен
+         прилипать к аккаунту. Account_state не трогаем: прогресс аккаунта живёт в базе. */
       const pid = await playerId(req);
-      if (action === 'guest_clear' && pid) await deleteRows(`/rest/v1/guest_state?player_id=eq.${encVal(pid)}`);
-      return json({ ok: true }, 200, { ...h, 'Set-Cookie': accountCookie(req, '') });
+      if (pid) await deleteRows(`/rest/v1/guest_state?player_id=eq.${encVal(pid)}`);
+      const hd = new Headers(h);
+      hd.set('Content-Type', 'application/json');
+      hd.append('Set-Cookie', accountCookie(req, ''));
+      hd.append('Set-Cookie', `musya_pid=; HttpOnly; SameSite=${sameSite(req)}; Path=/; Max-Age=0;${secureCookie(req)}`);
+      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: hd });
     }
 
     const a = await getAccount(req);

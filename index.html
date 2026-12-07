@@ -2023,10 +2023,10 @@ document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventD
 document.addEventListener('contextmenu',e=>{if(e.target.tagName==='IMG')e.preventDefault()});
 document.querySelectorAll('img').forEach(i=>{i.draggable=false});
 /* ===== Аккаунты, синхронизация, уведомления, подарки, промокоды ===== */
-const ACCK='musya-account-v1',GUESTK='musya-guest-save-v1',SYNCATK='musya-acc-syncat-v1',SESSIONK='musya-session-v1';
+const ACCK='musya-account-v1',GUESTK='musya-guest-save-v1',SYNCATK='musya-acc-syncat-v1',SESSIONK='musya-session-v1',NOMERGEK='musya-no-guest-merge-v1';
 const SAVE_KEYS=[KEY,CKEY,MKEY,AKEY,DKEY,BKEY,CTKEY,MGKEY,STKEY,BNKEY,SKKEY,PKEY];
 let ACC=null;try{ACC=JSON.parse(localStorage.getItem(ACCK)||'null')}catch(e){}
-let NOTIFS=[],UNREAD=0,notifsInit=0,accReady=0,accManualUpload=0,showRead=0,notifBusy=0,giftLevel=0,GIFTS_CACHE=[];
+let NOTIFS=[],UNREAD=0,notifsInit=0,accReady=0,accManualUpload=0,showRead=0,notifBusy=0,giftLevel=0,GIFTS_CACHE=[],loggingOut=0;
 /* Уникальные ID уже показанных уведомлений: всплывашки не повторяются после перезагрузки и синхронизации */
 const NSEENK='musya-notif-seen-v1';
 let NSEEN={};try{NSEEN=JSON.parse(localStorage.getItem(NSEENK)||'{}')||{}}catch(e){}
@@ -2289,22 +2289,60 @@ async function renderGifts(){
 async function accAuth(action){
  const login=$('#acLogin').value.trim(),password=$('#acPass').value,nick=$('#acNick').value.trim();
  if(!login||!password){toast('Введи логин и пароль');return}
+ const btn=$(action==='login'?'#acLoginBtn':'#acRegBtn');if(btn&&btn.disabled)return;
+ if(btn){btn.disabled=true;btn.textContent='⏳ …'}
  const guest=snapState();
- const r=await accReq(action,{login,password,nick,state:guest});
+ /* После выхода игрок — чистый гость: его прогресс не должен прилипать к аккаунту. */
+ const noMerge=localStorage.getItem(NOMERGEK)==='1';
+ const r=await accReq(action,{login,password,nick,state:guest,merge:!noMerge});
+ if(btn){btn.disabled=false;btn.textContent=action==='login'?'Войти':'Регистрация'}
  if(!r.ok){toast(r.error||'Ошибка входа');return}
- if(!ACC)try{localStorage.setItem(GUESTK,JSON.stringify(guest))}catch(e){}
+ if(!ACC&&!noMerge)try{localStorage.setItem(GUESTK,JSON.stringify(guest))}catch(e){}
  applyRemoteState(r.state||{});
- try{localStorage.setItem(ACCK,JSON.stringify(r.account));if(r.token)localStorage.setItem(SESSIONK,r.token);localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
+ try{
+  localStorage.setItem(ACCK,JSON.stringify(r.account));
+  if(r.token)localStorage.setItem(SESSIONK,r.token);
+  localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()));
+  localStorage.removeItem(NOMERGEK);
+  if(action==='login')sessionStorage.setItem('musya-restore-toast','1');
+ }catch(e){}
  location.reload();
 }
+/* Перед выходом гарантированно дожидаемся успешной записи в базу.
+   При конфликте берём более свежий серверный снимок и повторяем запись. */
+async function saveBeforeLogout(){
+ for(let i=0;i<2;i++){
+  save();
+  const body={state:snapState(),base:localStorage.getItem(SYNCATK)||''};
+  const r=await accReq('save',body);
+  if(r&&r.conflict){applyServerStateLive(r);continue}
+  if(!r||!r.ok){toast('Не удалось сохранить прогресс: '+(r&&r.error||'нет связи')+' — выход отменён');return false}
+  if(r.updated_at)try{localStorage.setItem(SYNCATK,String(Date.parse(r.updated_at)||Date.now()))}catch(e){}
+  return true;
+ }
+ toast('Не удалось синхронизировать прогресс — попробуй ещё раз');return false;
+}
 async function accLogout(){
- if(apiBase())await accReq('save',{state:snapState()});
- await accReq('logout');
- if(apiBase())await accReq('guest_clear');
- /* Чистый гость: удаляем кэш аккаунта и старый гостевой снимок, чтобы
-    данные предыдущего аккаунта не смешались с новым состоянием. */
- SAVE_KEYS.concat([GUESTK,SYNCATK,ACCK,SESSIONK,NSEENK,PKEY,'musya-reward-seen','accAppliedSig']).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
- NOTIFS=[];UNREAD=0;notifsInit=0;ACC=null;
+ if(!ACC||loggingOut)return;
+ const ok=confirm('Выйти из аккаунта?\n\nПрогресс на этом устройстве будет полностью очищен: рыбки, $MYCR, уровень, навыки, достижения, коллекция, кейсы, майнер, стейки, уведомления и статистика.\n\nДанные на сервере не удалятся — при повторном входе в этот аккаунт прогресс восстановится целиком.');
+ if(!ok)return;
+ if(!apiBase()){toast('Нет связи с сервером — выход отменён');return}
+ loggingOut=1;
+ const btn=$('#acLogout'),st=$('#syncStatus');
+ if(btn){btn.disabled=true;btn.textContent='⏳ Сохраняем…'}
+ if(st)st.textContent='Сохраняем прогресс на сервере…';
+ if(!await saveBeforeLogout()){loggingOut=0;if(btn){btn.disabled=false;btn.textContent='Выйти из аккаунта'}if(st)st.textContent='Синхронизация не удалась — попробуй снова';return}
+ if(st)st.textContent='Выходим…';
+ /* Гостевой снимок удаляем, пока cookie игрока ещё действителен. */
+ await accReq('guest_clear');
+ const out=await accReq('logout');
+ if(!out||!out.ok){loggingOut=0;toast('Не удалось выйти — попробуй ещё раз');if(btn){btn.disabled=false;btn.textContent='Выйти из аккаунта'}if(st)st.textContent='Ошибка выхода';return}
+ /* Чистый гость: удаляем весь кэш аккаунта, оставляя только настройки устройства. */
+ SAVE_KEYS.concat([GUESTK,SYNCATK,ACCK,SESSIONK,NSEENK,GPOPK,PKEY,'musya-reward-seen','accAppliedSig']).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+ const fresh=freshState(0,0);fresh[PKEY]={id:'',nick:'Гость'};
+ applyRemoteState(fresh);
+ try{localStorage.setItem(NOMERGEK,'1');sessionStorage.setItem('musya-logout-toast','1')}catch(e){}
+ NOTIFS=[];UNREAD=0;notifsInit=0;GIFTS_CACHE=[];ACC=null;
  location.reload();
 }
 async function saveAccountNick(){
@@ -2402,6 +2440,10 @@ $('#notmBody').onclick=async e=>{
 };
 function startGame(){
  applyTheme();skin();upd();
+ try{
+  if(sessionStorage.getItem('musya-logout-toast')){toast('Вы вышли из аккаунта. Прогресс сохранён на сервере');sessionStorage.removeItem('musya-logout-toast')}
+  if(sessionStorage.getItem('musya-restore-toast')){toast('Прогресс восстановлен');sessionStorage.removeItem('musya-restore-toast')}
+ }catch(e){}
  /* Рынок: восстанавливаем/догоняем историю и запускаем живой тик */
  ensureMarket();updTrade();drawChart();
  mineTick();showMiningOffline();checkAch();checkDaily();updDaily();renderSkills();renderMining();syncInit();
