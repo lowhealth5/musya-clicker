@@ -46,6 +46,12 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .buy{border:0;border-radius:14px;padding:10px 12px;background:var(--acc);color:var(--oa);font-weight:800;min-width:92px;transition:transform .12s}
 .buy:active{transform:scale(.93)}
 .buy:disabled{opacity:.45;cursor:default;transform:none}
+/* Массовая покупка улучшений — отдельная акцентная кнопка под вкладками */
+.buyall{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin:0 0 12px;padding:10px 14px;border:2px dashed var(--acc);border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,0)),var(--card);color:var(--ink);font-weight:900;font-size:13.5px;box-shadow:0 4px 14px rgba(0,0,0,.16);transition:transform .15s,filter .15s,box-shadow .15s}
+.buyall small{color:var(--mute);font-weight:700;font-size:11px}
+.buyall:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.buyall:active{transform:translateY(1px)}
+#buyAll[hidden]{display:none!important}
 .sk{grid-template-columns:1fr 1fr}
 .sc{background:var(--card);border-radius:20px;padding:10px;box-shadow:var(--sh);text-align:center}
 .sc img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 30%;border-radius:14px;display:block}
@@ -294,7 +300,7 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 .at small{display:block;color:var(--mute);font-size:11px;margin-top:2px}
 .abar{height:5px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden;margin:6px 0 3px}
 .abar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#ffd166)}
-@media(max-width:420px){.tabs{flex-wrap:wrap}.tabs button{flex:1 1 calc(25% - 4px);min-width:0;font-size:10.5px;padding:8px 1px;line-height:1.05;min-height:40px}.tabs button[data-t="a"],.tabs button[data-t="pf"]{font-size:10px}.combo{padding:5px 10px;gap:6px}.combo #comboN{font-size:17px}}
+@media(max-width:420px){.tabs{flex-wrap:wrap}.tabs button{flex:1 1 calc(25% - 4px);min-width:0;font-size:10.5px;padding:8px 1px;line-height:1.05;min-height:40px}.tabs button[data-t="a"],.tabs button[data-t="pf"]{font-size:10px}.buyall{font-size:12px;min-height:46px;gap:5px;padding:8px}.combo{padding:5px 10px;gap:6px}.combo #comboN{font-size:17px}}
 /* ===== Статистика: задания, показатели, рекорды ===== */
 .pblock{grid-column:1/-1;background:var(--card);border-radius:18px;padding:12px;box-shadow:var(--sh)}
 .pblock h4{margin:0 0 4px;font-size:15px}
@@ -564,6 +570,7 @@ button,input,select,textarea{border-radius:12px}
 <p class="sbd" id="sbd"></p>
 <p class="hint">Тапай по Мусе — она платит рыбками</p>
 <div class="tabs"><button class="on" data-t="c">Клик</button><button data-t="p">Доход</button><button data-t="m">Бусты</button><button data-t="k">Кейсы</button><button data-t="s">Образы</button><button data-t="a">Достижения</button><button data-t="sk">Навыки</button><button data-t="pf">📊 Статистика</button><button data-t="x" id="tabx" style="display:none" aria-hidden="true"></button></div>
+<button class="buyall" id="buyAll" hidden>🛒 Скупить улучшения <small id="buyAllInfo">весь баланс</small></button>
 <div class="list" id="tab-c"></div>
 <div class="list" id="tab-p" hidden></div>
 <div class="list" id="tab-m" hidden></div>
@@ -1584,7 +1591,7 @@ $('#wprog').style.width=Math.min(100,ownSk/SK.length*100)+'%';
 $('#wtop').classList.toggle('locked',!open);
 put($('#wbal'),fm(S.mysr));
 CB.forEach(c=>{const b=document.querySelector('[data-cb="'+c.id+'"]');if(!b)return;const own=S.cb.includes(c.id);put(b,own?'Куплено ✓':'💎 '+fm(c.p));b.disabled=own||S.mysr<c.p});
-wpreview();refreshCaseBtn();syncFishCases();syncCaseList();updMine()}
+wpreview();refreshCaseBtn();syncFishCases();syncCaseList();updMine();syncBuyAll()}
 
 function tap(b){const r=b.getBoundingClientRect();fx(r.left+r.width/2,r.top,'⬆️')}
 const buy=e=>{const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id,u=UPS.find(x=>x.id===id),o=BO.find(x=>x.id===id);
@@ -1592,6 +1599,44 @@ if(u){if(mlvl()<u.req){toast('Нужен уровень Муси '+u.req);return
 else if(o){if(mlvl()<o.req){toast('Нужен уровень Муси '+o.req);return}if(S.c<o.c||S.m.includes(id))return;S.c-=o.c;bump('fishSpent',o.c);S.m.push(id);toast(o.n+': '+o.d)}
 else return;snd.buy();tap(b);save();upd();syncSave()};
 ['c','p','m'].forEach(t=>$('#tab-'+t).onclick=buy);
+/* ===== Массовая покупка: только улучшения текущей вкладки, от дорогих к дешёвым ===== */
+function buyAllItems(){
+ const t=document.querySelector('.tabs button.on')?.dataset.t||'c';
+ if(t==='c'||t==='p')return UPS.filter(u=>u.k===t);
+ if(t==='m')return [...UPS.filter(u=>u.k==='x'),...BO];
+ return [];
+}
+function buyAllState(it){
+ const up=!!it.k,price=up?cost(it):it.c;
+ return {up,price,done:up?!!(it.max&&lv(it)>=it.max):S.m.includes(it.id),locked:mlvl()<(it.req||1)};
+}
+function syncBuyAll(){
+ const b=$('#buyAll');if(!b)return;
+ const items=buyAllItems();b.hidden=!items.length;
+ if(!items.length)return;
+ const n=items.filter(it=>{const s=buyAllState(it);return !s.done&&!s.locked&&Number.isFinite(s.price)&&s.price>0&&s.price<=S.c}).length;
+ put($('#buyAllInfo'),n?'доступно '+n:'недостаточно 🐟');
+}
+$('#buyAll').onclick=()=>{
+ const items=buyAllItems();if(!items.length)return;
+ let count=0,spent=0;
+ while(count<5000){
+  let best=null;
+  for(const it of items){
+   const s=buyAllState(it);
+   if(s.done||s.locked||!Number.isFinite(s.price)||s.price<=0||s.price>S.c)continue;
+   if(!best||s.price>best.s.price)best={it,s};
+  }
+  if(!best)break;
+  const c=best.s.price;
+  S.c-=c;spent+=c;count++;
+  if(best.s.up)S.u[best.it.id]=lv(best.it)+1;else S.m.push(best.it.id);
+  bump('fishSpent',c);
+ }
+ if(!count){toast('Недостаточно Рыбок');snd.tick();return}
+ snd.buy();save();upd();syncSave();
+ toast(`Скуплено улучшений: ${count} · потрачено 🐟 ${fmt(spent)}`);
+};
 /* Крафт предмета и покупка копии для повышения ★ за Рыбные осколки */
 function craftItem(j){
  if(S.s.includes(j))return;
@@ -1923,7 +1968,8 @@ $('#cagain').onclick=()=>{
 };
 
 const tabs=document.querySelectorAll('.tabs button');
-tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>{const on=x===b;x.classList.toggle('on',on);$('#tab-'+x.dataset.t).hidden=!on});if(b.dataset.t==='a'){renderAch();checkAch()}if(b.dataset.t==='pf'){renderProfile();updDaily()}if(b.dataset.t==='sk')renderSkills();});
+tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>{const on=x===b;x.classList.toggle('on',on);$('#tab-'+x.dataset.t).hidden=!on});syncBuyAll();if(b.dataset.t==='a'){renderAch();checkAch()}if(b.dataset.t==='pf'){renderProfile();updDaily()}if(b.dataset.t==='sk')renderSkills();});
+syncBuyAll();
 $('#wtop').onclick=()=>{const b=$('#tabx');b.click();$('#tab-x').scrollIntoView({behavior:'smooth',block:'start'});if(!allSkins())toast('Собери все образы Муси, чтобы открыть $MYCR');snd.ui()};
 const setm=$('#setm'),ss=$('#ssound'),sth=$('#stheme'),ssk=$('#sskip'),spart=$('#spart'),scalm=$('#scalm'),rs=$('#rs'),cursorm=$('#cursorm');
 const syncSet=()=>{ss.checked=!S.mute;sth.checked=isDark();ssk.checked=!!S.skip;spart.checked=S.part!==0;scalm.checked=!!S.calm;document.body.classList.toggle('calm',!!S.calm)};
