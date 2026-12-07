@@ -540,7 +540,7 @@ button,input,select,textarea{border-radius:12px}
 <div class="setm" id="setm"><div class="setbox"><h3>⚙️ Настройки</h3><label class="srow"><span>🔊 Звук</span><input type="checkbox" id="ssound"></label><label class="srow"><span>🌙 Тёмная тема</span><input type="checkbox" id="stheme"></label><label class="srow"><span>⚡ Скипать анимацию кейсов</span><input type="checkbox" id="sskip"></label><label class="srow"><span>✨ Частицы при клике</span><input type="checkbox" id="spart"></label><label class="srow"><span>🕊️ Меньше анимации</span><input type="checkbox" id="scalm"></label><p class="note">Прогресс сохраняется автоматически.</p><button class="copen" id="copen">🎨 Кастомизация темы</button><button class="reset" id="rs">Сбросить прогресс</button><button class="sclose" id="sclose">Закрыть</button></div></div>
 <div class="setm" id="customm"><div class="setbox cbox"><h3>🎨 Кастомизация темы</h3><label>Цвет фона <input type="color" id="cbg"></label><label>Цвет фона 2 <input type="color" id="cbg2"></label><label>Цвет карточек <input type="color" id="ccard"></label><label>Цвет текста <input type="color" id="cink"></label><label>Цвет доп. текста <input type="color" id="cmute"></label><label>Фон <select id="cpart"><option value="cats">Кошки Муси</option><option value="stars">Звёзды ⭐</option><option value="hearts">Сердечки ❤️</option><option value="fish">Рыбки 🐟</option><option value="snow">Снежинки ❄️</option><option value="none">Без частиц</option></select></label><label>Количество <input type="range" id="ccount" min="0" max="20" value="10"></label><label>Скорость <input type="range" id="cspeed" min="5" max="20" value="10"></label><label>Прозрачность <input type="range" id="cop" min="5" max="60" value="22"></label><button class="copen" id="cdone">Готово</button><button class="sclose" id="creset">Сбросить оформление</button><button class="sclose" id="cback">Назад</button></div></div>
 <div class="setm" id="accm"><div class="setbox"><h3>👤 Аккаунт Муси</h3><div id="accmBody"></div><button class="sclose" id="accmClose">Закрыть</button></div></div>
-<div class="setm" id="notm"><div class="setbox"><h3>🔔 Уведомления</h3><div id="notmBody" style="display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto"></div><div class="accline"><button class="copen" id="notReadAll">Прочитать все</button><button class="copen" id="notClear">Очистить</button></div><button class="sclose" id="notmClose">Закрыть</button></div></div>
+<div class="setm" id="notm"><div class="setbox"><h3>🔔 Уведомления</h3><div id="notmBody" style="display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto"></div><div class="accline"><button class="copen" id="notReadAll">Прочитать все</button><button class="alt" id="notHistory">История</button><button class="alt" id="notClear">Очистить</button></div><button class="sclose" id="notmClose">Закрыть</button></div></div>
 <div class="ntoast" id="ntoast"></div>
 <div class="toast" id="toast"></div>
 <script src="config.js"></script>
@@ -1957,7 +1957,7 @@ document.querySelectorAll('img').forEach(i=>{i.draggable=false});
 const ACCK='musya-account-v1',GUESTK='musya-guest-save-v1',SYNCATK='musya-acc-syncat-v1',SESSIONK='musya-session-v1';
 const SAVE_KEYS=[KEY,CKEY,MKEY,AKEY,DKEY,BKEY,CTKEY,MGKEY,STKEY,BNKEY,SKKEY,PKEY];
 let ACC=null;try{ACC=JSON.parse(localStorage.getItem(ACCK)||'null')}catch(e){}
-let NOTIFS=[],UNREAD=0,notifsInit=0,ntoT=0,accReady=0;
+let NOTIFS=[],UNREAD=0,notifsInit=0,ntoT=0,accReady=0,showRead=0,nToastId=null;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const snapState=()=>{const o={};SAVE_KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)o[k]=JSON.parse(v)}catch(e){}});return o};
 const applyRemoteState=o=>{if(!o||typeof o!=='object')return;SAVE_KEYS.forEach(k=>{if(o[k]===undefined)return;try{localStorage.setItem(k,JSON.stringify(o[k]))}catch(e){}})};
@@ -2002,11 +2002,11 @@ async function accBootSync(){
   accReady=1;return;
  }
  const sig=o=>JSON.stringify(SAVE_KEYS.map(k=>o&&o[k]!==undefined?JSON.stringify(o[k]):null));
- const localSig=sig(snapState()),remoteSig=sig(r.state);
- const lastBoot=Number(sessionStorage.getItem('accBootAt')||0);
- if(localSig!==remoteSig&&Date.now()-lastBoot>15000){
+ /* Всегда применяем серверный снимок, если он отличается: задержки/часы устройств
+    не должны мешать подгрузке прогресса с другого устройства. */
+ if(sig(snapState())!==sig(r.state)){
   applyRemoteState(r.state);
-  try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()));sessionStorage.setItem('accBootAt',String(Date.now()))}catch(e){}
+  try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
   accReady=1;location.reload();return;
  }
  try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
@@ -2014,6 +2014,7 @@ async function accBootSync(){
 }
 function showNToast(x){
  const el=$('#ntoast');if(!el)return;
+ nToastId=x.id||null;
  el.innerHTML=(x.image?'<img src="'+esc(x.image)+'" alt="">':'')+'<b>'+esc(x.title)+'</b><p>'+esc((x.body||'').slice(0,180))+'</p>';
  el.classList.add('on');clearTimeout(ntoT);ntoT=setTimeout(()=>el.classList.remove('on'),9000);
 }
@@ -2027,8 +2028,18 @@ async function refreshNotifs(showToast){
  if(!ACC||!apiBase())return;
  const r=await accReq('notifications');if(!r.ok)return;
  const list=r.list||[];
- if(showToast&&notifsInit&&list.length&&(!NOTIFS.length||list[0].id!==NOTIFS[0].id))showNToast(list[0]);
- NOTIFS=list;UNREAD=r.unread||0;notifsInit=1;renderNotifBadge();renderNotifModal();
+ if(showToast&&notifsInit&&list.length&&(!NOTIFS.length||list[0].id!==NOTIFS[0].id)){
+  const nw=list[0];showNToast(nw);
+  /* награда пришла с сервера — сразу подтягиваем новый баланс */
+  if(nw.data&&(nw.data.reward||nw.data.giftId||nw.data.announcementId)){
+   try{
+    if(localStorage.getItem('musya-reward-seen')!==nw.id){
+     localStorage.setItem('musya-reward-seen',nw.id);setTimeout(accSyncNow,300)
+    }
+   }catch(e){}
+  }
+ }
+ NOTIFS=list.filter(x=>showRead||!x.is_read);UNREAD=r.unread||0;notifsInit=1;renderNotifBadge();renderNotifModal();
 }
 function rewardText(r){
  if(!r)return 'Награда';
@@ -2059,12 +2070,12 @@ function renderAcc(){
 }
 async function accSyncNow(){
  const btn=$('#acSync'),st=$('#syncStatus');
- if(!btn||btn.disabled)return;
- btn.disabled=true;btn.innerHTML='<span class="spin"></span> Загрузка…';
+ if(btn&&btn.disabled)return;
+ if(btn){btn.disabled=true;btn.innerHTML='<span class="spin"></span> Загрузка…'}
  if(st)st.textContent='Получаем прогресс с сервера…';
  const r=await accReq('load');
  if(!r.ok){
-  btn.disabled=false;btn.textContent='🔄 Загрузить с сервера';
+  if(btn){btn.disabled=false;btn.textContent='🔄 Загрузить с сервера'}
   if(String(r.error).includes('войти')){showRelogin('Сессия истекла — войдите ещё раз');return}
   if(st)st.textContent='Ошибка: '+(r.error||'нет связи');toast('Не удалось загрузить');return
  }
@@ -2150,17 +2161,23 @@ $('#tab-k').addEventListener('click',e=>{
 });
 $('#nbbtn').onclick=()=>{refreshNotifs(false);$('#notm').classList.add('on');$('#notmBody').scrollTop=0;snd.ui()};
 $('#notmClose').onclick=()=>{$('#notm').classList.remove('on');snd.ui()};
-$('#ntoast').onclick=()=>{$('#ntoast').classList.remove('on');$('#nbbtn').click()};
+$('#ntoast').onclick=async()=>{
+ $('#ntoast').classList.remove('on');
+ if(nToastId&&ACC){await accReq('notif_read',{id:nToastId});NOTIFS=NOTIFS.filter(y=>y.id!==nToastId);UNREAD=Math.max(0,UNREAD-1);renderNotifBadge();renderNotifModal();nToastId=null}
+ $('#nbbtn').click();
+};
 $('#acbtn').onclick=()=>{renderAcc();$('#accm').classList.add('on');snd.ui()};
 $('#accmClose').onclick=()=>{$('#accm').classList.remove('on')};
 $('#accm').onclick=e=>{if(e.target===$('#accm'))$('#accm').classList.remove('on')};
-$('#notReadAll').onclick=async()=>{await accReq('notif_read',{all:true});refreshNotifs(false);toast('Все уведомления прочитаны')};
-$('#notClear').onclick=async()=>{if(!confirm('Удалить всю историю уведомлений?'))return;await accReq('notif_delete',{all:true});refreshNotifs(false)};
+$('#notReadAll').onclick=async()=>{await accReq('notif_read',{all:true});NOTIFS=[];UNREAD=0;renderNotifBadge();renderNotifModal();toast('Все уведомления прочитаны')};
+$('#notHistory').onclick=async()=>{showRead=showRead?0:1;$('#notHistory').textContent=showRead?'Скрыть историю':'История';await refreshNotifs(false)};
+$('#notClear').onclick=async()=>{if(!confirm('Удалить всю историю уведомлений?'))return;await accReq('notif_delete',{all:true});NOTIFS=[];UNREAD=0;renderNotifBadge();renderNotifModal()};
 $('#notmBody').onclick=async e=>{
  const op=e.target.closest('[data-nopen]'),rd=e.target.closest('[data-nread]'),dl=e.target.closest('[data-ndel]');
- if(op){const x=NOTIFS.find(y=>y.id===op.dataset.nopen);if(x){await accReq('notif_read',{id:x.id});if(x.data&&x.data.announcementId){alert(x.title+'\n\n'+x.body)}else if(x.data&&x.data.giftId){renderAcc();$('#accm').classList.add('on')}else toast(x.body)}refreshNotifs(false)}
- if(rd){await accReq('notif_read',{id:rd.dataset.nread});refreshNotifs(false)}
- if(dl){await accReq('notif_delete',{id:dl.dataset.ndel});refreshNotifs(false)}
+ const drop=id=>{NOTIFS=NOTIFS.filter(y=>y.id!==id);UNREAD=Math.max(0,UNREAD-1);renderNotifBadge();renderNotifModal()};
+ if(op){const x=NOTIFS.find(y=>y.id===op.dataset.nopen);if(x){await accReq('notif_read',{id:x.id});drop(x.id);if(x.data&&x.data.announcementId){alert(x.title+'\n\n'+x.body)}else if(x.data&&x.data.giftId){renderAcc();$('#accm').classList.add('on')}else toast(x.body)}}
+ if(rd){const id=rd.dataset.nread;await accReq('notif_read',{id});drop(id)}
+ if(dl){const id=dl.dataset.ndel;await accReq('notif_delete',{id});drop(id)}
 };
 applyTheme();skin();upd();
 /* Рынок: восстанавливаем/догоняем историю и запускаем живой тик */
