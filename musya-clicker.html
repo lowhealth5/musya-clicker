@@ -416,7 +416,12 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 .trow time{color:var(--mute);font-size:10px}
 .wbtns .buy{font-size:14px;padding:12px 8px}
 /* ===== Аккаунты, уведомления, подарки ===== */
-.nbbtn i{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 4px;border-radius:99px;background:#e5343f;color:#fff;font:800 11px/19px system-ui;font-style:normal;text-align:center;border:2px solid var(--card)}
+#nbbtn{position:relative;isolation:isolate}
+#nbbtn.nb-alert{background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,0)),var(--card);border-color:#ff5d6c;box-shadow:0 0 0 3px rgba(255,61,90,.2),0 8px 22px rgba(255,61,90,.35);animation:nbglow 2s ease-in-out infinite}
+#nbbtn i{position:absolute;top:-8px;right:-8px;z-index:2;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:linear-gradient(135deg,#ff6a7d,#e1002f);color:#fff;font:900 11px/17px system-ui;font-style:normal;text-align:center;border:2px solid #fff;box-shadow:0 0 0 2px rgba(225,0,47,.35),0 0 14px rgba(255,61,90,.9);animation:nbpulse 1.8s ease-in-out infinite}
+#nbbtn i[hidden]{display:none}
+@keyframes nbpulse{0%,100%{transform:scale(1);box-shadow:0 0 0 2px rgba(225,0,47,.35),0 0 10px rgba(255,61,90,.7)}50%{transform:scale(1.18);box-shadow:0 0 0 4px rgba(225,0,47,.22),0 0 18px rgba(255,61,90,1)}}
+@keyframes nbglow{0%,100%{box-shadow:0 0 0 3px rgba(255,61,90,.16),0 8px 20px rgba(255,61,90,.28)}50%{box-shadow:0 0 0 5px rgba(255,61,90,.1),0 8px 26px rgba(255,61,90,.5)}}
 .accform{display:flex;flex-direction:column;gap:8px;width:100%;max-width:420px;margin:0 auto}
 .accform label{font-size:12px;color:var(--mute);font-weight:800;margin-bottom:0}
 .accform input,.accform select{width:100%;border:2px solid var(--acc);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px;font:inherit;touch-action:manipulation}
@@ -430,14 +435,39 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 .noti b{display:block;font-size:14px}
 .noti small{display:block;color:var(--mute);font-size:11px}
 .noti p{margin:4px 0 6px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
-.noti .nbts{display:flex;gap:6px;flex-wrap:wrap}
+.noti .nbts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .noti .nbts button{font-size:11px;padding:6px 9px;min-width:0}
+.noti .nicon{width:32px;flex:none;text-align:center;font-size:21px;line-height:1.2}
+.noti.gift{border-left:4px solid #ff5d9e;background:linear-gradient(90deg,rgba(255,93,158,.15),transparent 65%),var(--bg)}
+.noti.announce{border-left:4px solid #6ea8ff;background:linear-gradient(90deg,rgba(110,168,255,.13),transparent 65%),var(--bg)}
+.noti.warning{border-left:4px solid #ff5d6c;background:linear-gradient(90deg,rgba(255,93,108,.13),transparent 65%),var(--bg)}
+.noti.info{border-left:4px solid var(--mute)}
+.noti.read{opacity:.66}
+.noti .nstate{font-size:11px;font-weight:900;color:#2ecc71}
+.noti .ntype{font-size:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.6px}
 .loadveil{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(6,10,20,.92);color:#fff;font-weight:900;font-size:17px;letter-spacing:.3px;backdrop-filter:blur(6px)}
 .loadveil[hidden]{display:none}
-.ntoast{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(66px + env(safe-area-inset-top,0px));z-index:120;width:min(330px,90vw);background:var(--card);color:var(--ink);border:2px solid var(--acc);border-radius:16px;padding:10px 12px;box-shadow:0 12px 30px rgba(0,0,0,.35);opacity:0;transform:translateX(20px);pointer-events:none;transition:.25s;cursor:pointer}
-.ntoast.on{opacity:1;transform:none;pointer-events:auto}
+.ntoasts{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(70px + env(safe-area-inset-top,0px));z-index:130;width:min(310px,82vw);display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.ntoast{position:relative;width:100%;display:flex;gap:9px;align-items:center;background:var(--card);color:var(--ink);border:2px solid var(--acc);border-radius:15px;padding:9px 11px;box-shadow:0 12px 28px rgba(0,0,0,.4);opacity:0;transform:translateX(26px) scale(.96);transition:opacity .28s var(--ease),transform .28s var(--ease);cursor:pointer;pointer-events:auto;backdrop-filter:blur(6px)}
+.ntoast.on{opacity:1;transform:none}
+.ntoast:hover{filter:brightness(1.07);transform:translateX(-3px)}
+.ntoast.kind-gift{border-color:#ff5d9e;box-shadow:0 12px 28px rgba(0,0,0,.4),0 0 18px rgba(255,93,158,.3)}
+.ntoast.kind-warning{border-color:#ff5d6c}
+.ntoast.kind-announce{border-color:#6ea8ff}
+.ntoast .ntico{font-size:22px;flex:none;width:28px;text-align:center}
+.ntoast b{display:block;font-size:13px}
+.ntoast p{margin:2px 0 0;font-size:11px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ntoast img{width:100%;max-height:130px;object-fit:cover;border-radius:10px;margin-bottom:6px}
-.ntoast b{display:block;font-size:14px}.ntoast p{margin:3px 0 0;font-size:12px;color:var(--mute)}
+/* Подарок, полученный поверх окна уведомлений */
+.giftpop{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:16px;background:rgba(6,10,20,.58);backdrop-filter:blur(4px);cursor:pointer}
+.giftpop[hidden]{display:none}
+.gpcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;width:min(330px,92vw);padding:22px 18px;border-radius:22px;border:3px solid #ffd166;background:linear-gradient(160deg,#243456,#18233a);color:#fff;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 36px rgba(255,209,102,.3);animation:gpopin .5s cubic-bezier(.22,1,.36,1)}
+.gpcard .gpic{font-size:54px;line-height:1;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45));animation:gbounce .9s ease-in-out infinite alternate}
+.gpcard b{font-size:19px;color:#ffd166}
+.gpcard p{margin:0;font-size:14px;color:#eaf0ff}
+.gpcard .buy{margin-top:6px;min-width:140px}
+@keyframes gpopin{0%{opacity:0;transform:scale(.65) translateY(24px)}60%{opacity:1;transform:scale(1.07) translateY(0)}100%{transform:scale(1)}}
+@keyframes gbounce{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-7px) rotate(5deg)}}
 .giftline{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:12px;flex-wrap:wrap}
 .giftline b{color:var(--acc)}
 .giftline button{font-size:11px;padding:6px 9px;min-width:0}
@@ -544,7 +574,8 @@ button,input,select,textarea{border-radius:12px}
 <div class="setm" id="accm"><div class="setbox"><h3>👤 Аккаунт Муси</h3><div id="accmBody"></div><button class="sclose" id="accmClose">Закрыть</button></div></div>
 <div class="setm" id="notm"><div class="setbox"><h3>🔔 Уведомления</h3><div id="notmBody" style="display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto"></div><div class="accline"><button class="copen" id="notReadAll">Прочитать все</button><button class="alt" id="notHistory">История</button><button class="alt" id="notClear">Очистить</button></div><button class="sclose" id="notmClose">Закрыть</button></div></div>
 <div class="loadveil" id="loadveil" hidden>🐱 Загружаем прогресс из базы…</div>
-<div class="ntoast" id="ntoast"></div>
+<div class="ntoasts" id="ntoasts"></div>
+<div class="giftpop" id="giftpop" hidden><div class="gpcard"><div class="gpic">🎁</div><b>Подарок получен!</b><p id="giftpopText"></p><button class="buy" id="giftpopClose">Отлично</button></div></div>
 <div class="toast" id="toast"></div>
 <script src="config.js"></script>
 <script>
@@ -1970,7 +2001,7 @@ document.querySelectorAll('img').forEach(i=>{i.draggable=false});
 const ACCK='musya-account-v1',GUESTK='musya-guest-save-v1',SYNCATK='musya-acc-syncat-v1',SESSIONK='musya-session-v1';
 const SAVE_KEYS=[KEY,CKEY,MKEY,AKEY,DKEY,BKEY,CTKEY,MGKEY,STKEY,BNKEY,SKKEY,PKEY];
 let ACC=null;try{ACC=JSON.parse(localStorage.getItem(ACCK)||'null')}catch(e){}
-let NOTIFS=[],UNREAD=0,notifsInit=0,ntoT=0,accReady=0,accManualUpload=0,showRead=0,nToastId=null,notifBusy=0,giftLevel=0;
+let NOTIFS=[],UNREAD=0,notifsInit=0,accReady=0,accManualUpload=0,showRead=0,notifBusy=0,giftLevel=0,GIFTS_CACHE=[];
 /* Уникальные ID уже показанных уведомлений: всплывашки не повторяются после перезагрузки и синхронизации */
 const NSEENK='musya-notif-seen-v1';
 let NSEEN={};try{NSEEN=JSON.parse(localStorage.getItem(NSEENK)||'{}')||{}}catch(e){}
@@ -2044,17 +2075,42 @@ async function accBootSync(){
  try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
  accReady=1;
 }
-function showNToast(x){
- const el=$('#ntoast');if(!el)return;
- nToastId=x.id||null;
- el.innerHTML=(x.image?'<img src="'+esc(x.image)+'" alt="">':'')+'<b>'+esc(x.title)+'</b><p>'+esc((x.body||'').slice(0,180))+'</p>';
- el.classList.add('on');clearTimeout(ntoT);ntoT=setTimeout(()=>el.classList.remove('on'),9000);
+function notifKind(n){
+ if(n.type==='gift'||n.data&&n.data.giftId)return 'gift';
+ if(n.type==='warning')return 'warning';
+ if(n.type==='announce')return 'announce';
+ return 'info';
 }
-function renderNotifBadge(){const b=$('#nbcount');if(!b)return;b.hidden=!UNREAD;b.textContent=UNREAD>99?'99+':String(UNREAD)}
+function notifIcon(kind){return kind==='gift'?'🎁':kind==='warning'?'⚠️':kind==='announce'?'📢':'🔔'}
+function showNToast(x){
+ const box=$('#ntoasts');if(!box||!x)return;
+ const kind=notifKind(x);
+ const label=kind==='gift'?'Вам подарок':kind==='warning'?'Важное уведомление':kind==='announce'?'Новое объявление':'Новое уведомление';
+ const el=document.createElement('div');
+ el.className='ntoast kind-'+kind;el.dataset.notifId=x.id||'';
+ el.innerHTML='<div class="ntico">'+notifIcon(kind)+'</div><div class="ntx"><b>'+esc(label)+'</b><p>'+esc(String(x.title||x.body||'').slice(0,90))+'</p></div>';
+ box.appendChild(el);
+ requestAnimationFrame(()=>el.classList.add('on'));
+ while(box.children.length>3)box.firstElementChild.remove();
+ setTimeout(()=>{el.classList.remove('on');setTimeout(()=>el.remove(),340)},5200);
+}
+function renderNotifBadge(){
+ const b=$('#nbcount'),btn=$('#nbbtn');
+ if(b){b.hidden=!UNREAD;b.textContent=UNREAD>99?'99+':String(UNREAD)}
+ if(btn)btn.classList.toggle('nb-alert',UNREAD>0);
+}
+const NOTIF_DATA={};
 function renderNotifModal(){
  const box=$('#notmBody');if(!box)return;
  if(!ACC){box.innerHTML='<p class="note">Войдите в аккаунт, чтобы получать уведомления.</p>';return}
- box.innerHTML=NOTIFS.length?NOTIFS.map(n=>`<div class="noti${n.is_read?'':' unread'}">${n.image?'<img src="'+esc(n.image)+'" alt="">':''}<div class="ntx"><b>${esc(n.title)}</b><small>${esc(new Date(n.created_at).toLocaleString('ru-RU'))} · ${esc(n.type)}</small><p>${esc(n.body)}</p><div class="nbts"><button class="buy" data-nopen="${esc(n.id)}">Открыть</button><button class="alt" data-nread="${esc(n.id)}">Прочитано</button><button class="alt" data-ndel="${esc(n.id)}">Закрыть</button></div></div></div>`).join(''):'<p class="note">Уведомлений пока нет.</p>';
+ if(!NOTIFS.length){box.innerHTML='<p class="note">Уведомлений пока нет.</p>';return}
+ box.innerHTML=NOTIFS.map(n=>{
+  const kind=notifKind(n),id=n.id||'',giftId=n.data&&n.data.giftId;
+  NOTIF_DATA[id]=n;
+  const label=kind==='gift'?'подарок':kind==='announce'?'объявление':kind==='warning'?'предупреждение':'сообщение';
+  const act=kind==='gift'?(n.is_read||!giftId?'<button class="buy" disabled>✅ Получено</button>':`<button class="buy" data-giftaccept="${esc(id)}">🎁 Принять</button><button class="alt" data-giftopen="${esc(id)}">Открыть</button>`):(n.is_read?'<span class="nstate">✓ Прочитано</span>':`<button class="alt" data-nread="${esc(id)}">Прочитать</button>`);
+  return `<div class="noti ${kind}${n.is_read?' read':''}">${n.image?'<img src="'+esc(n.image)+'" alt="">':''}<div class="nicon">${notifIcon(kind)}</div><div class="ntx"><b>${esc(n.title)}</b><small><span class="ntype">${label}</span> · ${esc(new Date(n.created_at).toLocaleString('ru-RU'))}</small><p>${esc(n.body)}</p><div class="nbts">${act}</div></div></div>`;
+ }).join('');
 }
 async function refreshNotifs(showToast){
  if(!ACC||!apiBase()||notifBusy)return;
@@ -2062,17 +2118,44 @@ async function refreshNotifs(showToast){
  try{
   const r=await accReq('notifications');if(!r.ok)return;
   const list=r.list||[];
+  const fresh=list.filter(n=>!n.is_read&&!NSEEN[n.id]);
   /* Награду тянем один раз для всех новых уведомлений, даже если их несколько.
      ID запоминаем сразу — повторный опрос или перезагрузка ничего не начислит. */
-  const rewards=list.filter(n=>!n.is_read&&!NSEEN[n.id]&&n.data&&(n.data.reward||n.data.giftId||n.data.announcementId));
+  const rewards=fresh.filter(n=>n.data&&(n.data.reward||n.data.giftId||n.data.announcementId));
   if(rewards.length){rewards.forEach(n=>markNSeen(n.id));await applyRewardFromServer()}
-  if(showToast&&notifsInit){
-   const fresh=list.find(n=>!n.is_read&&!NSEEN[n.id]);
-   if(fresh){showNToast(fresh);markNSeen(fresh.id)}
+  if(showToast&&notifsInit&&fresh.length){
+   fresh.slice(0,3).forEach(n=>{showNToast(n);markNSeen(n.id)});
+   if(fresh.length>3)fresh.slice(3).forEach(n=>markNSeen(n.id));
   }
-  NOTIFS=list.filter(x=>showRead||!x.is_read);UNREAD=r.unread||0;notifsInit=1;renderNotifBadge();renderNotifModal();
+  /* Принятые подарки остаются видимыми со статусом «Получено», но в счётчике не участвуют. */
+  NOTIFS=list.filter(x=>showRead||!x.is_read||(x.data&&x.data.giftId&&GPSEEN[x.data.giftId]));
+  UNREAD=r.unread||0;notifsInit=1;renderNotifBadge();renderNotifModal();
  }finally{notifBusy=0}
 }
+/* Заметное подтверждение полученного подарка поверх окна уведомлений */
+const GPOPK='musya-gift-pop-seen-v1';
+let GPSEEN={},giftPopT=0;
+try{GPSEEN=JSON.parse(localStorage.getItem(GPOPK)||'{}')||{}}catch(e){}
+if(!GPSEEN||typeof GPSEEN!=='object'||Array.isArray(GPSEEN))GPSEEN={};
+function giftPopText(r){
+ if(!r)return 'Награда добавлена на баланс';
+ const map={fish:'🐟 Рыбок',mycr:'💎 $MYCR',shard:'🪙 Осколков',soul:'🐟 Душ'};
+ if(map[r.kind])return `+${r.kind==='mycr'?fm(r.amount||1):fmt(r.amount||1)} ${map[r.kind]}`;
+ if(r.kind==='item'||r.kind==='skin')return `Образ «${SK[+r.item]?.n||r.item}» добавлен`;
+ if(r.kind==='case')return `Кейс «${(r.caseKind==='crypto'?CCASES:CASES)[+r.caseIndex]?.n||'Кейс'}» добавлен`;
+ if(r.kind==='achievement')return 'Достижение получено';
+ if(r.kind==='boost')return 'Буст активирован';
+ return rewardText(r);
+}
+function showGiftPop(id,r){
+ if(!id||GPSEEN[id])return;
+ GPSEEN[id]=1;const ks=Object.keys(GPSEEN);if(ks.length>200)ks.slice(0,ks.length-200).forEach(k=>delete GPSEEN[k]);
+ try{localStorage.setItem(GPOPK,JSON.stringify(GPSEEN))}catch(e){}
+ const pop=$('#giftpop');if(!pop)return;
+ const t=$('#giftpopText');if(t)t.textContent=giftPopText(r);
+ pop.hidden=false;clearTimeout(giftPopT);giftPopT=setTimeout(closeGiftPop,6000);
+}
+function closeGiftPop(){const p=$('#giftpop');if(p)p.hidden=true;clearTimeout(giftPopT)}
 function rewardText(r){
  if(!r)return 'Награда';
  const map={fish:'🐟 Рыбок',mycr:'💎 $MYCR',shard:'🪙 Осколков',soul:'🐟 Душ',item:'🎨 Образ',case:'🎁 Кейс'};
@@ -2155,6 +2238,7 @@ async function sendGift(){
 async function renderGifts(){
  const box=$('#giftList');if(!box||!ACC)return;
  const r=await accReq('gifts');if(!r.ok){box.innerHTML='<p class="note">Не удалось загрузить подарки</p>';return}
+ GIFTS_CACHE=r.incoming||[];
  const label=x=>rewardText(x.reward);
  giftLevel=Number(r.level)||0;
  const from=g=>esc(g.sender?.nick||g.sender?.login||g.sender_name||'Администратор');
@@ -2166,7 +2250,11 @@ async function renderGifts(){
   b.disabled=true;
   const r=await accReq('gift_accept',{id:b.dataset.gacc});
   toast(r.ok?'Подарок принят':(r.error||'Ошибка'));
-  if(r.ok){applyServerStateLive(r);await renderGifts();await refreshNotifs(false)}
+  if(r.ok){
+    const g=GIFTS_CACHE.find(x=>x.id===b.dataset.gacc);
+    applyServerStateLive(r);showGiftPop(b.dataset.gacc,g&&g.reward);
+    await renderGifts();await refreshNotifs(false);
+   }
   else b.disabled=false;
  });
  box.querySelectorAll('[data-gdec]').forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await accReq('gift_decline',{id:b.dataset.gdec});toast(r.ok?'Подарок отклонён':(r.error||'Ошибка'));await renderGifts()});
@@ -2243,11 +2331,13 @@ $('#tab-k').addEventListener('click',e=>{
 });
 $('#nbbtn').onclick=()=>{refreshNotifs(false);$('#notm').classList.add('on');$('#notmBody').scrollTop=0;snd.ui()};
 $('#notmClose').onclick=()=>{$('#notm').classList.remove('on');snd.ui()};
-$('#ntoast').onclick=async()=>{
- $('#ntoast').classList.remove('on');
- if(nToastId&&ACC){await accReq('notif_read',{id:nToastId});NOTIFS=NOTIFS.filter(y=>y.id!==nToastId);UNREAD=Math.max(0,UNREAD-1);renderNotifBadge();renderNotifModal();nToastId=null}
- $('#nbbtn').click();
+$('#ntoasts').onclick=e=>{
+ const t=e.target.closest('[data-notif-id]');
+ if(t){markNSeen(t.dataset.notifId);t.remove()}
+ $('#notm').classList.add('on');refreshNotifs(false);snd.ui();
 };
+$('#giftpopClose').onclick=closeGiftPop;
+$('#giftpop').onclick=e=>{if(e.target.id==='giftpop')closeGiftPop()};
 $('#acbtn').onclick=()=>{renderAcc();$('#accm').classList.add('on');snd.ui()};
 $('#accmClose').onclick=()=>{$('#accm').classList.remove('on')};
 $('#accm').onclick=e=>{if(e.target===$('#accm'))$('#accm').classList.remove('on')};
@@ -2255,11 +2345,23 @@ $('#notReadAll').onclick=async()=>{await accReq('notif_read',{all:true});NOTIFS=
 $('#notHistory').onclick=async()=>{showRead=showRead?0:1;$('#notHistory').textContent=showRead?'Скрыть историю':'История';await refreshNotifs(false)};
 $('#notClear').onclick=async()=>{if(!confirm('Удалить всю историю уведомлений?'))return;await accReq('notif_delete',{all:true});NOTIFS=[];UNREAD=0;renderNotifBadge();renderNotifModal()};
 $('#notmBody').onclick=async e=>{
- const op=e.target.closest('[data-nopen]'),rd=e.target.closest('[data-nread]'),dl=e.target.closest('[data-ndel]');
+ const ga=e.target.closest('[data-giftaccept]'),go=e.target.closest('[data-giftopen]'),rd=e.target.closest('[data-nread]');
  const drop=id=>{NOTIFS=NOTIFS.filter(y=>y.id!==id);UNREAD=Math.max(0,UNREAD-1);renderNotifBadge();renderNotifModal()};
- if(op){const x=NOTIFS.find(y=>y.id===op.dataset.nopen);if(x){await accReq('notif_read',{id:x.id});drop(x.id);if(x.data&&x.data.announcementId){alert(x.title+'\n\n'+x.body)}else if(x.data&&x.data.giftId){renderAcc();$('#accm').classList.add('on')}else toast(x.body)}}
+ if(ga){
+  if(ga.disabled)return;
+  ga.disabled=true;
+  const id=ga.dataset.giftaccept,r=await accReq('gift_accept',{id});
+  if(!r.ok){toast(r.error||'Не удалось принять подарок');ga.disabled=false;return}
+  const n=NOTIF_DATA[id];
+  applyServerStateLive(r);showGiftPop(id,n&&n.data&&n.data.reward);
+  await refreshNotifs(false);await renderGifts();return;
+ }
+ if(go){
+  const id=go.dataset.giftopen,x=NOTIFS.find(y=>y.id===id);
+  if(x){await accReq('notif_read',{id});drop(id)}
+  renderAcc();$('#accm').classList.add('on');snd.ui();return;
+ }
  if(rd){const id=rd.dataset.nread;await accReq('notif_read',{id});drop(id)}
- if(dl){const id=dl.dataset.ndel;await accReq('notif_delete',{id});drop(id)}
 };
 function startGame(){
  applyTheme();skin();upd();

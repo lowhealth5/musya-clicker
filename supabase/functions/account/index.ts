@@ -372,6 +372,9 @@ Deno.serve(async (req: Request) => {
         /* Статус меняется только у строки со статусом pending — второй запрос не пройдёт. */
         const claim = await claimRow(`/rest/v1/gifts?id=eq.${encVal(id)}&status=eq.pending`, { status: 'declined' });
         if (!claim.length) return json({ error: 'Подарок уже обработан' }, 409, h);
+        await dbFetch(`/rest/v1/notifications?account_id=eq.${encVal(a.id)}&data->>giftId=eq.${encVal(id)}`, {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ is_read: true })
+        });
         if (gift.sender_id) await notify(gift.sender_id, 'gift', 'Подарок отклонён', `${a.nick || a.login} не принял подарок`);
         return json({ ok: true }, 200, h);
       }
