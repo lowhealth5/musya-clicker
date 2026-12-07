@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Муся-кликер</title>
 <style>
 :root{--bg:#e8eef7;--bg2:#d5e0f0;--card:#fff;--ink:#16233b;--mute:#52627f;--acc:#ff9a2e;--oa:#2b1604;--ok:#1f9d55;--sh:0 10px 28px rgba(22,35,59,.17);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -12,6 +12,8 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(120% 60% at 50% 0,var(--tint,transparent),transparent 70%),linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed;color:var(--ink);font:16px/1.45 ui-rounded,"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;overscroll-behavior-y:contain}
 input,textarea{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+/* Поля мельче 16px заставляют мобильный Safari зумировать страницу при фокусе. */
+@media(max-width:768px){input:not([type=checkbox]):not([type=range]):not([type=color]),textarea,select{font-size:16px!important}}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
@@ -223,7 +225,9 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 .r5 .coins{text-shadow:0 0 22px var(--acc),0 0 42px var(--acc)}
 @keyframes glowBlue{50%{box-shadow:0 0 0 4px var(--acc),0 0 52px 14px var(--acc),var(--sh)}}
 .r3 .coins,.r4 .coins{text-shadow:0 0 18px var(--acc)}
-.cm{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(6,10,20,.94);padding:calc(16px + env(safe-area-inset-top,0px)) 0 calc(16px + env(safe-area-inset-bottom,0px));color:#fff}
+.cm{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(6,10,20,.94);padding:calc(16px + env(safe-area-inset-top,0px)) 0 calc(16px + env(safe-area-inset-bottom,0px));color:#fff;touch-action:pan-y;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+/* manipulation отключает double-tap zoom, но сохраняет прокрутку списка наград */
+.cm button,.cm input,.cm label,.cm .clist div,.cm .it{touch-action:manipulation}
 .cm.on{display:flex}
 .cm h3{margin:0;font-size:1.3rem}
 .vp{position:relative;width:100%;overflow:hidden;height:126px}
@@ -246,7 +250,7 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 .qrow button{flex:1;min-width:48px;border:2px solid var(--acc);background:transparent;color:#fff;border-radius:12px;padding:8px 0;font-weight:800;font-size:13px;touch-action:manipulation}
 .qrow button.on{background:var(--acc);color:var(--oa)}
 .qinp{display:flex;align-items:center;gap:10px;justify-content:space-between}
-.qinp input{width:120px;border:2px solid var(--acc);background:#111;color:#fff;border-radius:12px;padding:8px 10px;font:inherit;font-weight:800;text-align:center}
+.qinp input{width:120px;border:2px solid var(--acc);background:#111;color:#fff;border-radius:12px;padding:8px 10px;font-size:16px;font-weight:800;text-align:center;touch-action:manipulation}
 .cgo{width:100%;font-size:16px;padding:14px}
 .ccancel{width:100%;border:2px solid var(--acc);background:transparent;color:#fff;border-radius:14px;padding:10px;font-weight:800;touch-action:manipulation}
 .ccancel:active{transform:scale(.98)}
@@ -1582,8 +1586,29 @@ function roll(c,batch,crypto){batch=batch||1;const w=c.w.slice();if(w[4])w[4]/=1
  /* «Удача Муси» работает только в кейсах за $MYCR */
  if(crypto)w[3]*=1+Math.min(CS.pity,30)*.06;
  let x=Math.random()*w.reduce((a,b)=>a+b,0),r=0;for(;r<w.length-1;r++){x-=w[r];if(x<0)break}return pick(SK.map((s,i)=>i).filter(i=>SK[i].r===r))}
-let busy=0,curCase=-1,cKind='fish';
+/* --- Защита от мобильного зума в окне кейсов --------------------------------
+   Safari зумирует страницу при фокусе на поле <16px и при двойном тапе;
+   если поле спрятать, не сняв фокус, масштаб остаётся увеличенным после выхода. */
+function blurFocus(){try{const a=document.activeElement;if(a&&a!==document.body&&typeof a.blur==='function')a.blur()}catch(e){}}
+function resetCaseZoom(){
+  blurFocus();
+  try{
+    if(window.visualViewport&&window.visualViewport.scale>1.01){
+      const mv=document.querySelector('meta[name="viewport"]');
+      if(mv){
+        const base=mv.content.replace(/,\s*(maximum-scale|user-scalable)=[^,]+/g,'');
+        mv.content=base+', maximum-scale=1, user-scalable=no';
+        setTimeout(()=>{mv.content=base},100);
+      }
+    }
+  }catch(e){}
+}
+/* Safari: жесты pinch-zoom тоже запрещаем на время игры */
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+
+let busy=0,curCase=-1,cKind='fish',againAt=0;
 const M=$('#cm'),st=$('#cs'),cnum=$('#cnum'),cskip=$('#cskip'),cgo=$('#cgo'),qs=$('#cqr');
+M.addEventListener('dblclick',e=>e.preventDefault());
 qs.innerHTML=[1,5,10,25,50,100].map(n=>`<button type="button" data-q="${n}">${n}</button>`).join('');
 const nCases=()=>Math.max(1,Math.min(1000,parseInt(cnum.value,10)||1));
 function syncModalStats(){
@@ -1628,6 +1653,7 @@ M.onclick=e=>{if(e.target===M&&!busy)end()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&M.classList.contains('on')&&!busy)end()});
 function openModal(j,crypto){
  if(busy)return;
+ resetCaseZoom();
  cKind=crypto?'crypto':'fish';curCase=j;
  const c=(crypto?CCASES:CASES)[j];
  $('#ch').textContent=c.n;$('#cset').hidden=false;$('#cres').hidden=true;$('#cvp').hidden=true;$('#clist').innerHTML='';$('#crow').hidden=false;
@@ -1635,7 +1661,7 @@ function openModal(j,crypto){
  if(crypto&&CS.pay!=='mycr'&&CS.pay!=='shards'){CS.pay='mycr';saveCS()}
  syncModalStats();refreshCaseBtn();M.classList.add('on');snd.ui();
 }
-function end(){M.classList.remove('on');busy=0;renderFishCases();renderCases();renderSk();upd();refreshCaseBtn()}
+function end(){resetCaseZoom();M.classList.remove('on');busy=0;renderFishCases();renderCases();renderSk();upd();refreshCaseBtn()}
 function bindEnd(best){$('#cw').hidden=false;$('#cw').textContent='⭐ Выбрать лучшую';$('#cw').onclick=()=>{if(best!==null&&S.s.includes(best)){S.sel=best;skin();save()}end()};$('#cc').onclick=end}
 const RS=['Класс','Необ','Ред','Лег','Аркана','Секрет'];
 function makeList(res){
@@ -1707,7 +1733,7 @@ cgo.onclick=()=>{
    res.push({w,had,dup});if(dup){bump('dups');S.c+=dup}
   }
   save();saveCS();renderSk();upd();
-  busy=1;$('#cset').hidden=true;$('#cres').hidden=true;$('#cvp').hidden=true;
+  resetCaseZoom();busy=1;$('#cset').hidden=true;$('#cres').hidden=true;$('#cvp').hidden=true;
   playSpin(res,n,c);return;
  }
  const c=CCASES[curCase],pay=CS.pay;
@@ -1738,6 +1764,9 @@ cgo.onclick=()=>{
 };
 $('#cagain').onclick=()=>{
  if(curCase<0)return;
+ /* анти-дубльтап: частая серия тапов по кнопке не должна открывать кейсы пачками */
+ const now=Date.now();if(now-againAt<300)return;againAt=now;
+ resetCaseZoom();
  const n=nCases();
  if(cKind==='fish'){
   const c=CASES[curCase],total=c.c*n;
