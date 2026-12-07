@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="musya-banner.png" alt="Муся-кликер — уютная игра про кошку Мусю" width="100%">
+</p>
+
 # 🐱 Муся-кликер
 
 Уютная игра про кошку Мусю: гладь её, зарабатывай рыбки, открывай кейсы, собирай образы, прокачивай навыки и торгуй игровой валютой **$MYCR**. Вся игра — один HTML-файл, работает прямо в браузере, без сборки и внешних библиотек.
@@ -237,6 +241,7 @@
 ```
 index.html              игра (корень GitHub Pages)
 musya-clicker.html      исходник игры
+musya-banner.png        баннер на странице репозитория
 config.js               адрес API
 admin/index.html        админка
 supabase/functions/     player, save, admin, _shared.ts
