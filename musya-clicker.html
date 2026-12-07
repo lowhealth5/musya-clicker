@@ -256,7 +256,8 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 .r3 .coins,.r4 .coins{text-shadow:0 0 18px var(--acc)}
 .cm{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(6,10,20,.94);padding:calc(16px + env(safe-area-inset-top,0px)) 0 calc(16px + env(safe-area-inset-bottom,0px));color:#fff;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 /* manipulation отключает double-tap zoom, но сохраняет прокрутку списка наград */
-.cm button,.cm input,.cm label,.cm .clist div,.cm .it{touch-action:manipulation}
+.cm button,.cm input,.cm label,.cm .cset,.cm .qrow,.cm .paytabs,.cm .cgo,.cm .ccancel,.cm .cres,.cm .clist div,.cm .it{touch-action:none}
+.cm .clist{touch-action:pan-y}
 /* Поле количества: 16px — минимум, при котором Safari не зумит фокус; без узкого инпута. */
 #cnum{font-size:16px!important;width:100%;max-width:100%;min-width:0;touch-action:manipulation;-webkit-appearance:none;appearance:none}
 .qinp,.cset,.cbox{min-width:0;max-width:100%}
@@ -1870,17 +1871,30 @@ function roll(c,batch,crypto){batch=batch||1;const w=c.w.slice();if(w[4])w[4]/=1
 function blurFocus(){try{const a=document.activeElement;if(a&&a!==document.body&&typeof a.blur==='function')a.blur()}catch(e){}}
 /* Если браузер всё же увеличил страницу, принудительно возвращаем масштаб 1,
    временно перезаписав viewport. На десктопе масштаб всегда 1 — ничего не меняется. */
-function resetCaseZoom(){
- blurFocus();
+let zoomFixBusy=0;
+/* На iOS Safari пользовательский zoom игнорирует user-scalable=no и "залипает"
+   после закрытия окна. Меняем initial-scale на 1.0001 и сразу возвращаем — это
+   заставляет Safari пересчитать визуальный viewport и сбросить масштаб. */
+function forceUnzoom(){
  try{
   const vv=window.visualViewport;
-  if(!vv||vv.scale<=1.01)return;
-  const mv=document.querySelector('meta[name="viewport"]');if(!mv)return;
-  const base='width=device-width, initial-scale=1, viewport-fit=cover';
-  mv.content=base;
-  setTimeout(()=>{mv.content=base+', maximum-scale=1, user-scalable=no'},60);
- }catch(e){}
+  if(!vv||vv.scale<=1.01||zoomFixBusy)return;
+  zoomFixBusy=1;
+  const mv=document.querySelector('meta[name="viewport"]');
+  const base='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+  if(mv)mv.content='width=device-width, initial-scale=1.0001, viewport-fit=cover';
+  setTimeout(()=>{
+   if(mv)mv.content=base;
+   blurFocus();zoomFixBusy=0;
+  },140);
+ }catch(e){zoomFixBusy=0}
 }
+function resetCaseZoom(){
+ blurFocus();
+ forceUnzoom();
+}
+setInterval(forceUnzoom,300);
+try{window.visualViewport?.addEventListener('resize',forceUnzoom)}catch(e){}
 
 /* Второй быстрый тап в том же месте — это жест double-tap zoom.
    Гасим его по всему сайту; щипок и двойной клик тоже запрещены ниже. */
@@ -1907,6 +1921,14 @@ M.addEventListener('touchstart',e=>{if(e.touches.length>1)e.preventDefault()},{p
 M.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 ['gesturestart','gesturechange','gestureend'].forEach(t=>M.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 M.addEventListener('dblclick',e=>e.preventDefault(),true);
+/* iOS sometimes zoomes from a fast tap burst even when touchstart is prevented:
+   гасим второй быстрый клик в той же точке ещё и на уровне click. */
+let mTapAt=0,mTapX=0,mTapY=0;
+M.addEventListener('click',e=>{
+ const p=e.touches&&e.touches[0];const x=p?p.clientX:(e.clientX||0),y=p?p.clientY:(e.clientY||0),now=Date.now();
+ if(now-mTapAt<400&&Math.abs(x-mTapX)<45&&Math.abs(y-mTapY)<45){e.preventDefault();e.stopPropagation();mTapAt=0;return}
+ mTapAt=now;mTapX=x;mTapY=y;
+},true);
 qs.innerHTML=[1,5,10,25,50,100].map(n=>`<button type="button" data-q="${n}">${n}</button>`).join('');
 const nCases=()=>Math.max(1,Math.min(1000,parseInt(cnum.value,10)||1));
 function syncModalStats(){
