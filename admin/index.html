@@ -308,6 +308,7 @@ button{border-color:var(--adm-acc)}
 </div>
 <canvas id="adminCursorTrail"></canvas>
 <script>
+const RU_SWEARS=["беспиздая","бля","бляд","блядва","блядемудиный","блядиада","блядина","блядистость","блядки","блядовать","блядогон","блядословник","блядский","блядство","блядун","блядь","бляхомудия","взбляд","взъебка","взъебнуть","взъебщик","взъебывать","впиздить","впиздиться","впиздохать","впиздохивать","впиздохиваться","впиздронивать","впиздрониваться","впиздюлить","впиздячил","впиздячить","вхуйнуть","вхуйнуться","вхуяривание","вхуярить","въебать","въебывать","выблядовал","выблядок","выебаный","выебать","выебок","выебон","выебывается","выпиздеться","выпиздить","выхуякивание","выхуяривание","выхуячивание","глупизди","гнида","говноеб","голоебица","греблядь","дерьмохеропиздократ","доебался","доебаться","доебывать","долбоеб","допиздеться","допизды","дохуйнуть","дохуякать","дохуякивать","дохуяриваться","дуроеб","дядееб","еб","еба","ебака","ебал","ебалка","ебало","ебалово","ебальник","ебальный","ебанатик","ебандей","ебанешься","ебанной","ебаной","ебанул","ебанулся","ебанутый","ебануть","ебануться","ебаный","ебанько","ебаришка","ебарь","ебаторий","ебать","ебаться","ебашит","ебеня","ебет","еби","ебистика","ебись","ебическая","ебкость","ебла","еблан","ебланить","еблась","ебливая","еблом","ебля","ебнул","ебнутый","ебнуться","ебс","ебукентий","жидоеб","жидоебка","жидоебский","заеб","заеба","заебал","заебанный","заебать","заебаться","заебенить","заебешь","заебись","заебцовый","запизденевать","запиздеть","запиздить","захуем","захуй","захуяривать","захуярить","злоебучая","изъебнулся","испизделся","испиздить","исхуячить","козлоеб","козлоебина","козлоебиться","козлоебище","коноебиться","косоебится","малоебущий","многопиздная","мозгоеб","мудак","мудоеб","наблядовал","наебалово","наебать","наебаться","наебашился","наебениться","наебка","наебнулся","наебнуть","напиздеть","напиздить","настоебать","нахуевертеть","нахуй","нахуяривать","нахуяриться","невъебенный","нехуевый","нехуй","оберблядь","объебал","объебалово","объебательство","объебать","объебаться","объебос","однохуйственно","опизденевать","опиздинеть","опиздихуительный","опиздоумел","оскотоебился","остоебал","остопиздело","остопиздеть","остохуеть","отпиздить","отхуяривать","отъебаться","охуевать","охуенно","охуенный","охуячивать","охуячить","оххуетительно","переебать","перехуяривать","перехуярить","пизд","пизда","пиздабол","пиздаеб","пиздакрыл","пиздануть","пиздануться","пиздатый","пизде","пиздеж","пизделиться","пизделякает","пизденыш","пиздеть","пиздец","пиздецкий","пиздить","пиздишь","пиздо","пиздоблошка","пиздобол","пиздобрат","пиздобратия","пиздовать","пиздовладелец","пиздодушие","пиздоебищность","пиздой","пиздолет","пиздолиз","пиздомания","пиздопляска","пиздопроеб","пиздорванец","пиздострадалец","пиздострадания","пиздохуй","пиздошить","пиздрик","пизду","пиздуй","пиздун","пизды","пиздюк","пиздюлей","пиздюли","пиздюлина","пиздюлька","пиздюля","пиздюлятору","пиздюрить","пиздюхать","пиздюшник","подзаебать","подзаебенить","поднаебнуть","поднаебнуться","поднаебывать","подпиздывает","подъебка","подъебки","подъебнуть","подъебывать","поебать","поебень","попиздеть","попиздили","похую","похуярили","приебаться","припиздеть","припиздить","припиздью","прихуевать","прихуяривать","прихуярить","проблядь","проеб","проебать","проебаться","пропиздить","разебанный","разъебай","разъебаться","распиздон","распиздошил","распиздяй","распиздяйство","расхуюжить","расхуяривать","скотоеб","скотоебина","сосихуйский","спиздил","страхоебище","сука","сухопиздая","схуярить","съебаться","тебе","туебень","тупиздень","уебался","уебать","уебище","уебищенски","уебок","уебывать","упиздить","хитровыебанный","худоебина","хуе","хуебратия","хуев","хуеватенький","хуевато","хуевина","хуевничать","хуево","хуеву","хуевый","хуеглот","хуегрыз","хуедин","хуелес","хуем","хуеман","хуемырло","хуеплет","хуепутало","хуесос","хуета","хуетень","хуеть","хуй","хуйло","хуйнуть","хуйню","хуйня","хую","хуюм","хуюшки","хуя","хуяк","хуями","хуярить","хуяция","хуячить","хуё","шароебится","широкопиздая"],EN_SWEARS=["apeshit","asshole","bastard","bitch","bitches","bullshit","camwhore","clusterfuck","cock","cunt","date rape","daterape","dick","faggot","fuck","fuck buttons","fuckin","fucking","fucktards","kike","motherfucker","nigga","nigger","pedobear","pedophile","piece of shit","pussy","rape","rapist","shit","shitblimp","shitty","slut","spic","whore"],RU_SET=new Set(RU_SWEARS),EN_SET=new Set(EN_SWEARS);function censorNick(value){const src=String(value==null?'':value),low=src.toLowerCase().replace(/ё/g,'е');let s='',map=[];for(let i=0;i<low.length;i++)if(/[a-z0-9а-я]/.test(low[i])){s+=low[i];map.push(i)}if(!s)return src;const hits=[],add=(i,l)=>{if(i>=0&&l>0)hits.push([i,i+l])};for(const w of RU_SWEARS){let at=s.indexOf(w);while(at>=0){add(map[at],map[at+w.length-1]-map[at]+1);at=s.indexOf(w,at+1)}}let off=0;for(const p of s.split(/[^a-z0-9а-я]+/).filter(Boolean)){const at=s.indexOf(p,off);if(EN_SET.has(p))add(map[at],map[at+p.length-1]-map[at]+1);for(const w of EN_SWEARS){if(w.length<4)continue;let k=p.indexOf(w);while(k>=0){const gi=at+k;add(map[gi],map[gi+w.length-1]-map[gi]+1);k=p.indexOf(w,k+1)}}off=at+p.length}if(!hits.length)return src;hits.sort((a,b)=>a[0]-b[0]);const m=[];for(const h of hits){const l=m[m.length-1];if(l&&h[0]<=l[1])l[1]=Math.max(l[1],h[1]);else m.push(h.slice())}let out='',pos=0,masked=0;for(const [a,b] of m){out+=src.slice(pos,a);const seg=src.slice(a,b);out+=seg.slice(0,1)+'*'.repeat(Math.max(1,seg.length-1));masked+=seg.length;pos=b}out+=src.slice(pos);if(masked>=src.replace(/\s/g,'').length&&src.length>3)out=src.slice(0,1)+'***'+src.slice(-1);return out}
 const $=(s)=>document.querySelector(s);
 function applyGameTheme(){
  let ui={};try{ui=JSON.parse(localStorage.getItem('musya-ui-theme')||'{}')}catch(e){}
@@ -544,6 +545,10 @@ function renderEditor(){
   </div>
   <div class="uc-note" id="uMsg">Изменения применяются сразу и сохраняются в базе — перезагружать страницу не нужно.</div>
   <section class="uc-panel admin-only" style="margin-bottom:12px"><h3>🛡️ Роль игрока</h3><p class="uc-note">Сейчас: ${p.role==='admin'?'админ':p.role==='moderator'?'модератор':'игрок'}. Модератор видит игроков и логи, может предупреждать и блокировать, но не меняет экономику.</p><button class="uc-btn wide" id="uRoleBtn" ${p.acc?'':'disabled'}>${p.role==='moderator'?'Снять роль модератора':'Назначить модератором'}</button></section>
+  <section class="uc-panel admin-only" style="margin-bottom:12px"><h3>🔑 Ник и пароль</h3><p class="uc-note">Логин «${esc(p.login||'')}» не меняется. Ник и пароль может сменить только администратор.</p>
+   <div class="uc-row"><span>Новый ник</span><input id="uNewNick" maxlength="24" value="${esc(p.nick||'')}" ${p.acc?'':'disabled'}><div class="uc-btns" style="grid-template-columns:1fr"><button class="uc-btn" id="uNickSave" ${p.acc?'':'disabled'}>Сохранить ник</button></div></div>
+   <div class="uc-row"><span>Новый пароль</span><input id="uNewPass" type="password" minlength="6" maxlength="128" placeholder="от 6 символов" ${p.acc?'':'disabled'}><div class="uc-btns" style="grid-template-columns:repeat(3,1fr)"><button class="uc-btn alt" id="uPassGen" ${p.acc?'':'disabled'}>Сгенерировать</button><button class="uc-btn alt" id="uPassToggle" ${p.acc?'':'disabled'}>Показать</button><button class="uc-btn" id="uPassSave" ${p.acc?'':'disabled'}>Сохранить пароль</button></div></div>
+   <p class="uc-note" id="uCredMsg" style="min-height:1.2em"></p></section>
   <div class="uc-grid">
    <section class="uc-panel admin-only"><h3>💰 Ресурсы</h3><p class="uc-note">Сумма в поле: + добавить, − списать, = установить, ∅ обнулить.</p>
     ${resRow('fish','🐟','Рыбки',p.fish,'1')}${resRow('mycr','💎','$MYCR',p.mycr,'0.01')}${resRow('shard','🪙','Осколки',p.shards,'1')}${resRow('soul','🐟','Души',p.souls,'1')}</section>
@@ -582,6 +587,33 @@ function renderEditor(){
     panelToast(r.ok?(next==='moderator'?'Модератор назначен':'Роль снята'):(r.error||'Ошибка'),!r.ok);
     if(r.ok){await loadUsers(true);renderEditor()}
    };
+   const msg=$('#uCredMsg'),nn=$('#uNewNick'),ns=$('#uNickSave'),np=$('#uNewPass'),ps=$('#uPassSave');
+   const nickOk=()=>{const v=(nn?.value||'').trim();return v.length>=2&&v.length<=24&&/^[A-Za-zА-Яа-яЁё0-9 _-]+$/.test(v)&&!/^\s|\s$/.test(v)&&censorNick(v)===v};
+   const passOk=()=>{const v=np?.value||'';return v.length>=6&&v.length<=128};
+   const syncCred=()=>{if(ns)ns.disabled=!p.acc||!nickOk();if(ps)ps.disabled=!p.acc||!passOk()};
+   if(nn)nn.oninput=()=>{if(msg)msg.textContent='';syncCred()};
+   if(np)np.oninput=()=>{if(msg)msg.textContent='';syncCred()};
+   if(ns)ns.onclick=async()=>{
+    const nick=(nn.value||'').trim();if(!nickOk()){if(msg)msg.textContent='Ник: 2–24 символа, только буквы, цифры, пробел, _ и -';return}
+    const r=await req('account_set_nick',{id:uSelected,nick});
+    if(msg)msg.textContent=r.ok?'Ник сохранён':(r.error||'Ошибка');
+    if(r.ok){await loadUsers(true);renderEditor();loadHistory()}
+   };
+   const gen=$('#uPassGen'),tog=$('#uPassToggle');
+   if(gen)gen.onclick=()=>{
+    const chars='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*',a=new Uint32Array(12);
+    crypto.getRandomValues(a);np.value=Array.from(a,x=>chars[x%chars.length]).join('');
+    np.type='text';if(tog)tog.textContent='Скрыть';if(msg)msg.textContent='Пароль сгенерирован — сохрани его до закрытия окна';syncCred();
+   };
+   if(tog)tog.onclick=()=>{np.type=np.type==='password'?'text':'password';tog.textContent=np.type==='password'?'Показать':'Скрыть'};
+   if(ps)ps.onclick=async()=>{
+    if(!passOk())return;
+    if(!confirm(`Сменить пароль игрока ${p.login}?\n\nВсе текущие сессии игрока станут недействительными — ему придётся войти заново с новым паролем.`))return;
+    const r=await req('account_set_password',{id:uSelected,password:np.value,confirm:true});
+    if(msg)msg.textContent=r.ok?'Пароль изменён':(r.error||'Ошибка');
+    if(r.ok){np.value='';np.type='password';if(tog)tog.textContent='Показать';syncCred();loadHistory()}
+   };
+   syncCred();
    const kind=$('#gKind'),sync=()=>{
     const k=kind.value||'';
     const no=$('#uNoType'),fields=$('#uFields'),empty=$('#uEmptyList');
@@ -639,6 +671,8 @@ function histText(x){
  if(a==='ban_account'||a==='ban')return 'Админ заблокировал аккаунт';
  if(a==='unban_account'||a==='unban')return 'Админ разблокировал аккаунт';
  if(a==='delete_account'||a==='delete')return 'Админ удалил аккаунт';
+ if(a==='set_nick')return `Админ сменил ник с “${d.from||''}” на “${d.to||''}”`;
+ if(a==='set_password')return 'Админ сменил пароль';
  if(a==='warn')return `Админ предупредил: ${d.message||''}`;
  if(a==='notify_send')return `Админ отправил сообщение: ${d.message||''}`;
  return `Действие: ${a.replace(/_/g,' ')}`;

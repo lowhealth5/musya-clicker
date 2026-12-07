@@ -10,6 +10,7 @@ function sessionCookie(req: Request, value: string): string {
   return `${NAME}=${value}; HttpOnly; SameSite=${sameSite(req)}; Path=/; Max-Age=${value ? AGE : 0};${secureCookie(req)}`;
 }
 const n = (v: any): number => { const x = Number(v); return isFinite(x) ? x : 0; };
+const confirmAdmin = (v: any): boolean => v === true || v === '1' || v === 'true';
 const patch = (path: string, body: any) => dbFetch(path, { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify(body) });
 const post = (path: string, body: any, prefer = 'return=minimal') => dbFetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Prefer': prefer }, body: JSON.stringify(body) });
 const del = (path: string) => dbFetch(path, { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } });
@@ -24,8 +25,9 @@ async function accountById(id: string) {
 async function adminRole(sess: any): Promise<'admin' | 'moderator' | null> {
   if (!sess?.sub) return null;
   if (sess.sub === 'admin') return 'admin';
-  const a = await dbOne(`/rest/v1/accounts?id=eq.${encVal(String(sess.sub))}&select=role,banned,login`);
+  const a = await dbOne(`/rest/v1/accounts?id=eq.${encVal(String(sess.sub))}&select=role,banned,login,pw_ver`);
   if (!a || a.banned) return null;
+  if (n(a.pw_ver) !== n(sess.pv)) return null;
   return a.role === 'admin' || a.role === 'moderator' ? a.role : null;
 }
 async function stateOf(id: string) {
@@ -117,7 +119,7 @@ Deno.serve(async (req: Request) => {
     if (a && !a.banned && (a.role === 'moderator' || a.role === 'admin')) {
       const pass = await sha256(`${a.login}:${a.salt}:${password}`);
       if (pass === a.pass_hash) {
-        const token = await sign({ sub: a.id, role: a.role, login: a.login, exp: Date.now() + AGE * 1000 });
+        const token = await sign({ sub: a.id, role: a.role, login: a.login, pv: n(a.pw_ver), exp: Date.now() + AGE * 1000 });
         return json({ ok: true, role: a.role, token }, 200, { ...h, 'Set-Cookie': sessionCookie(req, token) });
       }
     }
@@ -329,6 +331,40 @@ Deno.serve(async (req: Request) => {
       await patch(`/rest/v1/accounts?id=eq.${encVal(a.id)}`, { role: next });
       await logAdmin('set_role', a.login, { role: next });
       return json({ ok: true, role: next }, 200, h);
+    }
+
+    /* ===== Ник и пароль аккаунта — только полный администратор ===== */
+    if (action === 'account_set_nick') {
+      const a = await accountById(String(b.id || ''));
+      if (!a || !a.login) return json({ error: 'Аккаунт не найден' }, 404, h);
+      const nick = String(b.nick || '').trim();
+      if (nick.length < 2 || nick.length > 24) return json({ error: 'Ник должен быть от 2 до 24 символов' }, 400, h);
+      if (!/^[A-Za-zА-Яа-яЁё0-9 _-]+$/.test(nick) || /^\s|\s$/.test(nick)) return json({ error: 'В нике можно использовать только буквы, цифры, пробел, _ и -' }, 400, h);
+      if (censorNick(nick) !== nick) return json({ error: 'Ник содержит запрещённые слова' }, 400, h);
+      const all = await dbJson('/rest/v1/accounts?select=id,nick&limit=1000');
+      const taken = (all || []).some((x: any) => x.id !== a.id && String(x.nick || '').trim().toLowerCase() === nick.toLowerCase());
+      if (taken) return json({ error: 'Этот ник уже занят другим игроком' }, 409, h);
+      const old = a.nick || '';
+      await patch(`/rest/v1/accounts?id=eq.${encVal(a.id)}`, { nick });
+      if (a.player_id) await patch(`/rest/v1/players?id=eq.${encVal(a.player_id)}`, { nick });
+      await logAdmin('set_nick', a.login, { accountId: a.id, from: old, to: nick });
+      await notify(a.id, 'system', 'Ник изменён', `Администратор изменил ваш ник на «${nick}».`);
+      return json({ ok: true, nick, login: a.login }, 200, h);
+    }
+
+    if (action === 'account_set_password') {
+      const a = await accountById(String(b.id || ''));
+      if (!a || !a.login) return json({ error: 'Аккаунт не найден' }, 404, h);
+      const pass = String(b.password || '');
+      if (pass.length < 6 || pass.length > 128) return json({ error: 'Пароль должен быть от 6 до 128 символов' }, 400, h);
+      if (!confirmAdmin(b.confirm)) return json({ error: 'Подтвердите смену пароля' }, 400, h);
+      const hash = await sha256(`${a.login}:${a.salt}:${pass}`);
+      await patch(`/rest/v1/accounts?id=eq.${encVal(a.id)}`, {
+        pass_hash: hash, pw_ver: n(a.pw_ver) + 1, password_changed_at: new Date().toISOString()
+      });
+      await logAdmin('set_password', a.login, { accountId: a.id });
+      await notify(a.id, 'warning', 'Пароль изменён', 'Пароль был изменён. Войдите заново с новым паролем.');
+      return json({ ok: true, changed: true }, 200, h);
     }
 
     if (action === 'delete_account') {

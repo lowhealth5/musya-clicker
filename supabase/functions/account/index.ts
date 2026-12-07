@@ -195,12 +195,22 @@ Deno.serve(async (req: Request) => {
   const action = new URL(req.url).searchParams.get('action') || 'me';
   let body: any = {};
   if (req.method === 'POST') { try { body = await req.json(); } catch (_) {} }
+  /* Смена пароля админом увеличивает pw_ver — все ранее выданные токены перестают подходить. */
+  if (!['login', 'register', 'logout', 'guest_clear', 'leaderboard'].includes(action)) {
+    const sess = await accountSession(req);
+    if (sess?.sub && sess.sub !== 'admin') {
+      const a = await dbOne(`/rest/v1/accounts?id=eq.${encVal(String(sess.sub))}&select=pw_ver`);
+      if (a && num(a.pw_ver) !== num(sess.pv)) {
+        return json({ error: 'Пароль был изменён. Войдите заново с новым паролем', password_changed: true }, 401, h);
+      }
+    }
+  }
 
   try {
     if (action === 'me') {
       const a = await getAccount(req);
       if (!a) return json({ ok: false, account: null }, 200, h);
-      const token = await sign({ sub: a.id, exp: Date.now() + 30 * 86400000 });
+      const token = await sign({ sub: a.id, pv: num(a.pw_ver), exp: Date.now() + 30 * 86400000 });
       return json({ ok: true, account: publicAccount(a), token }, 200, h);
     }
 
@@ -227,7 +237,7 @@ Deno.serve(async (req: Request) => {
         await saveState(a.id, finalState);
         await syncPlayer(a, finalState);
         await notify(a.id, 'system', 'Добро пожаловать в Муся-кликер!', 'Аккаунт создан. Гостевой прогресс перенесён, данные синхронизируются между устройствами.');
-        const token = await sign({ sub: a.id, exp: Date.now() + 30 * 86400000 });
+        const token = await sign({ sub: a.id, pv: num(a.pw_ver), exp: Date.now() + 30 * 86400000 });
         return json({ ok: true, account: publicAccount(a), state: finalState, token }, 200, { ...h, 'Set-Cookie': accountCookie(req, token) });
       }
       if (!existing) return json({ error: 'Неверный логин или пароль' }, 401, h);
@@ -255,7 +265,7 @@ Deno.serve(async (req: Request) => {
         body: JSON.stringify({ last_login: new Date().toISOString() })
       });
       await syncPlayer(a, data);
-      const token = await sign({ sub: a.id, exp: Date.now() + 30 * 86400000 });
+      const token = await sign({ sub: a.id, pv: num(a.pw_ver), exp: Date.now() + 30 * 86400000 });
       return json({ ok: true, account: publicAccount(a), state: data, updated_at, token }, 200, { ...h, 'Set-Cookie': accountCookie(req, token) });
     }
 
@@ -347,17 +357,6 @@ Deno.serve(async (req: Request) => {
       await syncPlayer(a, st);
       await notify(a.id, 'system', 'Прогресс обнулен', `Обнулений: ${main.rc} · постоянный бонус к покупке $MYCR: +${main.rc * 5}%`);
       return json({ ok: true, state: st, updated_at }, 200, h);
-    }
-
-    if (action === 'nick_set') {
-      const nick = String(body.nick || '').trim().slice(0, 24) || String(a.login);
-      await dbFetch(`/rest/v1/accounts?id=eq.${encVal(a.id)}`, {
-        method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ nick })
-      });
-      if (a.player_id) await dbFetch(`/rest/v1/players?id=eq.${encVal(a.player_id)}`, {
-        method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ nick })
-      });
-      return json({ ok: true, nick }, 200, h);
     }
 
     if (action === 'load') {

@@ -2117,7 +2117,9 @@ async function accReq(action,body){
  try{
   const tok=localStorage.getItem(SESSIONK)||'';
   const r=await fetch(apiBase()+'/account?action='+action,{method:body?'POST':'GET',credentials:'include',headers:{'X-Musya-Session':tok,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
-  return await r.json();
+  const j=await r.json();
+  if(j.password_changed&&action!=='login'&&action!=='register')showRelogin('Пароль был изменён. Войдите заново с новым паролем');
+  return j;
  }catch(e){return{error:'Сервер недоступен'}}
 }
 async function accSave(){if(loggingOut)return;
@@ -2146,11 +2148,12 @@ async function accBootSync(){
  if(!ACC||!apiBase())return;
  /* Токен мог появиться позже — пробуем восстановить его даже по cookie */
  const me=await accReq('me');
- if(!me.ok||!me.account){showRelogin('Сессия на этом устройстве не найдена — войдите ещё раз');return}
+ if(!me.ok||!me.account){if(!me.password_changed)showRelogin('Сессия на этом устройстве не найдена — войдите ещё раз');return}
  if(me.token)try{localStorage.setItem(SESSIONK,me.token)}catch(e){}
  const r=await accReq('load');
  if(!r.ok){
-  if(String(r.error).includes('войти'))showRelogin('Сессия истекла — войдите ещё раз');
+  if(r.password_changed)showRelogin('Пароль был изменён. Войдите заново с новым паролем');
+   else if(String(r.error).includes('войти'))showRelogin('Сессия истекла — войдите ещё раз');
   accReady=1;return;
  }
  const sig=o=>JSON.stringify(SAVE_KEYS.map(k=>o&&o[k]!==undefined?JSON.stringify(o[k]):null));
@@ -2261,7 +2264,7 @@ function renderAcc(){
  }
  const have=allSkins(),last=Number(localStorage.getItem(SYNCATK)||0);
  box.innerHTML=`<div class="pblock"><div class="acchead"><div class="accav">🐱</div><div class="accmeta"><b>${esc(ACC.login)}</b><small>${esc(censorNick(ACC.nick||''))} · ID ${esc(ACC.playerId||ACC.id)}</small></div><span class="accpill">● в аккаунте</span></div><p class="sub">Прогресс хранится на сервере и подтягивается на любом устройстве.</p><button id="acSync" type="button">🔄 Загрузить с сервера</button><div class="accline"><button class="alt" id="acUpload" type="button">⬆ Отправить на сервер</button></div><p id="syncStatus">${last?'Последняя синхронизация: '+new Date(last).toLocaleString('ru-RU'):'Ещё не синхронизировалось'}</p><div class="accline"><button class="alt" id="acLogout">Выйти из аккаунта</button></div></div>
- <div class="pblock"><h4>✏️ Ник игрока</h4><p class="sub">Ник виден другим игрокам. Меняется только здесь — в настройках аккаунта.</p><div class="accform"><input id="acNickSet" maxlength="24" value="${esc(ACC.nick||'')}" placeholder="Ник" aria-label="Ник игрока"><button class="buy" id="acNickBtn">Сохранить ник</button></div></div>
+ 
   <div class="pblock"><h4>🎟 Промокод</h4><p class="sub">Введи код от администратора — награда придёт сразу.</p><div class="accform"><input id="promoIn" placeholder="ПРОМОКОД" maxlength="40"><button class="buy" id="promoBtn">Активировать</button></div></div>
  <div class="pblock"><h4>🐟 Рыбные души</h4><p class="sub">Души: <b id="soulBal">${fmt(S.souls||0)}</b>. Обмен: 1 душа = 10 000 рыбок, 10 душ = 1 $MYCR.</p><div class="accline"><button class="buy" id="soulFish">1 душа → 10 000 🐟</button><button class="buy" id="soulMycr">10 душ → 1 💎</button></div></div>
  <div class="pblock"><h4>♻️ Обнулить прогресс</h4><p class="sub">Сброс игры: $MYCR (${fm(S.mysr)}) сохранится. Обнулений: ${resetCount()} / ${RESET_CAP} · бонус к покупке крипты +${Math.round(resetBonus()*100)}%. Каждое обнуление добавляет +5%.</p><button class="alt" id="acReset">Обнулить прогресс</button></div>
@@ -2270,7 +2273,6 @@ function renderAcc(){
  const syncBtn=$('#acSync');if(syncBtn)syncBtn.onclick=accSyncNow;
  const upBtn=$('#acUpload');if(upBtn)upBtn.onclick=accUploadNow;
  const out=$('#acLogout');if(out)out.onclick=accLogout;
-  const nb=$('#acNickBtn');if(nb)nb.onclick=saveAccountNick;
   const rs=$('#acReset');if(rs)rs.onclick=resetProgress;
  const pb=$('#promoBtn');if(pb)pb.onclick=async()=>{const code=$('#promoIn').value.trim();if(!code)return;const r=await accReq('promo_activate',{code});toast(r.ok?'Промокод активирован: '+rewardText(r.reward):(r.error||'Ошибка'));if(r.ok){applyServerStateLive(r)}};
  const sf=$('#soulFish');if(sf)sf.onclick=()=>exchangeSoul('fish');
@@ -2411,16 +2413,6 @@ async function accLogout(){
  applyServerStateLive({state:fresh});
  try{localStorage.setItem(NOMERGEK,'1');sessionStorage.setItem('musya-logout-toast','1')}catch(e){}
  location.reload();
-}
-async function saveAccountNick(){
- const el=$('#acNickSet');if(!el)return;
- const nick=el.value.trim().slice(0,24);
- if(!nick){toast('Введи ник');return}
- const r=await accReq('nick_set',{nick});
- if(!r.ok){toast(r.error||'Не удалось сохранить ник');return}
- ACC.nick=r.nick;PL.nick=r.nick;
- try{localStorage.setItem(ACCK,JSON.stringify(ACC))}catch(e){}
- savePL();toast('Ник обновлён');renderAcc();snd.ui();
 }
 /* ===== Обнуление прогресса с постоянным бонусом к покупке $MYCR ===== */
 function freshState(mycr,count){
