@@ -521,6 +521,18 @@ button,input,select,textarea{border-radius:12px}
  .tabs button[data-t="x"]{display:none!important}
  .up{gap:8px;padding:10px;overflow:hidden}.up .buy{min-width:0;flex:none;max-width:46%;white-space:nowrap;font-size:12px;padding:9px 6px}
 }
+/* Кастомный курсор только для ПК с мышью; на телефонах остаётся стандартный */
+@media (hover:hover) and (pointer:fine){
+ html,body{cursor:url('cursor.png') 1 1,auto}
+ button,a,select,label,[role="button"]{cursor:url('cursor.png') 1 1,pointer}
+ input,textarea{cursor:url('cursor.png') 1 1,text}
+ .mb{cursor:url('cursor.png') 1 1,pointer}
+}
+@media (hover:hover) and (pointer:fine) and (min-resolution:2dppx){
+ html,body{cursor:url('cursor@2x.png') 2 2,auto}
+ button,a,select,label,[role="button"],.mb{cursor:url('cursor@2x.png') 2 2,pointer}
+ input,textarea{cursor:url('cursor@2x.png') 2 2,text}
+}
 </style>
 </head>
 <body>
