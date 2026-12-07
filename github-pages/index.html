@@ -75,10 +75,22 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .wpre button{flex:1;min-width:44px;padding:8px 6px;border-radius:10px;border:2px solid var(--acc);background:var(--bg);color:var(--ink);font-weight:800;touch-action:manipulation}
 .wpre button:active{transform:scale(.96)}
 /* ===== Трейдинг ===== */
-#wmain{display:flex;flex-direction:column;gap:10px}
+#wmain{display:flex;flex-direction:column;gap:10px;min-width:0;max-width:100%}
+#wmain>*,#wmining>*{min-width:0;max-width:100%}
 .wsubtabs{display:flex;gap:6px}
 .wsubtabs button{flex:1;border:2px solid var(--acc);background:transparent;color:var(--ink);border-radius:12px;padding:9px 6px;font-weight:800;font-size:13px;touch-action:manipulation}
 .wsubtabs button.on{background:var(--acc);color:var(--oa)}
+/* На телефоне вкладки $MYCR не должны вылезать за экран */
+@media(max-width:520px){
+ .wsubtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .wsubtabs button{width:100%;min-width:0;font-size:11.5px;padding:8px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .wpre button,.side button,.seg button,.stake-plans button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ .wb{gap:8px;padding:8px;min-width:0;max-width:100%;overflow:hidden}.wb .e{width:28px;font-size:20px;flex:none}
+ .wb .t{min-width:0;overflow:hidden}.wb .t small{overflow-wrap:anywhere}
+ .wb .buy{flex:0 1 84px;width:84px;min-width:0;max-width:84px;font-size:11px;padding:8px 4px;white-space:nowrap}
+ .wtop .wbal{min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:1.15rem}
+ #wboosts{min-width:0;max-width:100%}
+}
 .trade{display:flex;flex-direction:column;gap:10px;text-align:left}
 .tcard{background:var(--card);border-radius:20px;padding:12px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:9px}
 .thead{display:flex;align-items:center;justify-content:space-between;gap:8px}
