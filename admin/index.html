@@ -251,6 +251,7 @@ button{border-color:var(--adm-acc)}
 
   <section class="view" id="v-users">
    <div class="uc-stats" id="stats"></div>
+   <div class="card" id="mktCard" style="margin-bottom:12px"><h2>📈 Рынок $MYCR и антикликер</h2><div id="mktBody" class="uc-note">Загрузка…</div></div>
    <div class="uc-shell">
     <aside class="uc-side">
      <label class="uc-search-label">🔎 Поиск игрока</label>
@@ -377,7 +378,7 @@ applyGameTheme();
 addEventListener('storage',e=>{if(e.key==='musya-ui-theme')applyGameTheme()});
 const api=(window.MUSYA_API||'')+'/admin';
 let ADM_ROLE='player';
-const MODERATOR_ACTIONS=new Set(['me','login','logout','list','users','account_history','gifts_log','logs','promo_list','announce_list','warn','notify_send','ban_account','unban_account','ban','unban']);
+const MODERATOR_ACTIONS=new Set(['me','login','logout','list','users','account_history','gifts_log','logs','promo_list','announce_list','market_info','warn','notify_send','ban_account','unban_account','ban','unban']);
 /* Cookie на телефоне могут блокироваться — храним токен и шлём его заголовком */
 const ATOKK='musya_admin_session_v1';
 const getATok=()=>{try{return localStorage.getItem(ATOKK)||''}catch(e){return ''}};
@@ -414,7 +415,15 @@ $('#loginForm').onsubmit=async e=>{
 };
 $('#logout').onclick=async()=>{await req('logout');setATok('');ADM_ROLE='player';document.body.dataset.role='player';users=[];players=[];$('#panel').hidden=true;$('#login').hidden=false};
 async function loadAll(){
- await Promise.all([loadUsers(),loadPromos(),loadAnns(),loadLogs(),loadGifts()]);
+ await Promise.all([loadUsers(),loadPromos(),loadAnns(),loadLogs(),loadGifts(),loadMarket()]);
+}
+async function loadMarket(){
+ const box=$('#mktBody');if(!box)return;
+ const r=await req('market_info');
+ if(!r.ok){box.textContent=r.error||'Не удалось загрузить рынок';return}
+ const m=r.market||{},logs=(r.anticlick||[]).slice(0,8);
+ box.innerHTML=`<div class="uc-statgrid"><div><small>Курс</small><b>${fmt(m.price||0)} $MYCR</b></div><div><small>Покупки</small><b>${fmt(m.buyVolume||0)}</b></div><div><small>Продажи</small><b>${fmt(m.sellVolume||0)}</b></div><div><small>Обновлён</small><b>${dt(m.updatedAt)}</b></div></div>
+  <p style="margin:8px 0 4px"><b>Срабатывания антикликера</b></p>${logs.length?`<table><thead><tr><th>Время</th><th>Игрок</th><th>CPS</th></tr></thead><tbody>${logs.map(x=>`<tr><td>${dt(x.created_at)}</td><td>${esc(x.login||x.player_id||'гость')}</td><td>${Number(x.cps||0).toFixed(1)}</td></tr>`).join('')}</tbody></table>`:'<small>Срабатываний нет</small>'}`;
 }
 $('#refresh').onclick=loadAll;
 $('#tabs').onclick=e=>{

@@ -167,6 +167,7 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 .wtop small{color:var(--mute)}
 .wbal{margin-left:auto;font-size:1.4rem;font-weight:900;color:var(--acc);white-space:nowrap}
 .wrate{background:var(--bg);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--mute)}
+.mhint{font-size:11px;line-height:1.35;color:var(--mute);text-align:center;margin:0;overflow-wrap:anywhere}.mhint b{color:var(--acc)}
 .wrow{display:flex;gap:8px;flex-wrap:wrap}
 .wrow input{flex:1;min-width:90px;border:2px solid var(--acc);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px;font:inherit;font-weight:800;text-align:center}
 .wbtns{display:flex;gap:8px;flex:1;min-width:180px}
@@ -300,6 +301,7 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 .combo .cbar{display:block;width:54px;height:5px;border-radius:9px;background:rgba(255,255,255,.16);overflow:hidden}
 .combo .cbar em{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd166,#ff6b35);transition:width .12s}
 .combo.hot{box-shadow:var(--sh),0 0 28px 6px rgba(255,90,0,.5)}
+.antib{width:max-content;max-width:90vw;margin:0 auto 8px;padding:7px 12px;border-radius:99px;background:rgba(229,52,63,.16);border:2px solid #ff5d6c;color:#ffb3ba;font-size:11.5px;font-weight:800;text-align:center}.antib[hidden]{display:none}.antib b{color:#fff}
 @keyframes cpulse{50%{transform:scale(1.05)}}
 .combo.tier{animation:ctier .55s ease-out}
 @keyframes ctier{0%{transform:scale(1)}35%{transform:scale(1.28) rotate(-3deg)}100%{transform:scale(1)}}
@@ -604,6 +606,7 @@ button,input,select,textarea{border-radius:12px}
 <p class="ttl" id="ttl">Котёнок</p>
 <div class="bar"><i id="pb"></i></div>
 <div class="combo" id="combo" hidden><span class="cico">🔥</span><b id="comboN">0</b><span class="cmul" id="comboMul">×1.0</span><i class="cbar"><em id="comboBar"></em></i></div>
+<div class="antib" id="antib" hidden>⛔ Обнаружен автокликер · клики заблокированы ещё <b id="antibT">60</b> с</div>
 <button class="mb" id="mb" aria-label="Погладить Мусю"><img id="mi" alt="Муся"></button>
 <p class="sbd" id="sbd"></p>
 <p class="hint">Тапай по Мусе — она платит рыбками</p>
@@ -617,7 +620,7 @@ button,input,select,textarea{border-radius:12px}
 <div class="list achlist" id="tab-a" hidden></div>
 <div class="list prof" id="tab-pf" hidden></div>
 <div class="list" id="tab-sk" hidden></div>
-<div class="list" id="tab-x" hidden><div class="wlock" id="wlock"><div class="ic">🔒</div><b>Криптовалюта пока закрыта</b><small>Собери все образы Муси, чтобы открыть кошелёк $MYCR. Собрано: <span id="wleft">0 / 0</span>.</small><div class="bar" style="max-width:240px;margin:0"><i id="wprog" style="width:0"></i></div><button class="buy" id="wgo">Перейти к образам</button></div><div id="wmain" hidden><div class="wsubtabs" id="wsubtabs"><button class="on" data-wt="wallet">Кошелёк</button><button data-wt="trade">Трейдинг</button><button data-wt="cases">Кейсы</button><button data-wt="mining">Майнинг</button></div><div class="wallet" id="wwallet"><div class="wtop"><span class="coin" id="wcoin">💎</span><div><b>$MYCR</b><small>MysyaCoin · игровая валюта</small></div><span class="wbal" id="wbal">0.00</span></div><div class="wrate" id="wrate"></div><div class="wboosts" id="wboosts"></div></div><div class="trade" id="wtrade" hidden><div class="tcard tmain"><div class="thead"><div><b>$MYCR / 🐟</b><small>цена за 1 $MYCR</small></div><div><div class="mprice" id="mprice">—</div><div class="mchg" id="mchg">—</div></div></div><canvas id="tchart" width="600" height="220"></canvas><p class="note">Покупай дешевле — продавай дороже. Комиссия <b id="tfee">5%</b> с каждой сделки.</p></div><div class="tcard"><div class="thead"><b>Торговля</b><button class="buy" id="mboostBtn" style="min-width:0;padding:6px 10px" title="Ускорить рынок">⚡</button></div><div class="wrow"><input id="wamt" type="number" min="0.01" step="0.01" value="10" inputmode="decimal" aria-label="Количество $MYCR"></div><div class="wbtns"><button class="buy" id="wbuy">Купить</button><button class="buy alt" id="wsell">Продать</button></div><div class="wpre" id="wpre"></div><div class="wcalc" id="wcalc"></div></div><div class="tcard"><div class="thead"><b>Балансы</b></div><div class="prow"><span>🐟 Рыбки</span><b id="tbalFish">0</b></div><div class="prow"><span>💎 $MYCR</span><b id="tbalMycr">0.00</b></div><p class="note" id="capit"></p></div><div class="tcard"><div class="thead"><b>Последние сделки</b></div><div class="tradelist" id="tradelist"></div></div></div><div class="list" id="wcrypto" hidden></div><div class="list" id="wmining" hidden><div class="pblock"><h4>⛏ Муся-майнер</h4><p class="sub">Монеты капают автоматически, пока открыт кошелёк</p><div class="mine" id="mine"><div class="mhead"><div><b>Скорость майнинга</b><small id="mineRate">—</small></div><span class="mhash" id="mineHash">—</span></div><div class="mbar"><i id="mineProg"></i></div><div class="mfoot"><span id="mineNext">—</span><b id="mineTotal">0.00 $MYCR</b></div></div><div class="mups" id="mgups"></div></div><div class="pblock"><h4>🔒 Стейкинг</h4><p class="sub" id="stakeInfo">Заморозь $MYCR на срок — получишь монеты с процентом</p><div class="wrow"><input id="stakeAmt" type="number" min="1" step="0.01" value="10" inputmode="decimal" aria-label="Сумма стейка"></div><div class="bctl stake-plans" id="stakePlans"><button class="buy" data-stake="h1">1 час · 5%</button><button class="buy" data-stake="d1">24 часа · 20%</button><button class="buy" data-stake="d7">7 дней · 60%</button><button class="buy" data-stake="d30">30 дней · 150%</button></div><div id="stakeList"></div></div><div class="pblock"><h4>🔥 Сжигание $MYCR</h4><p class="sub" id="burnInfo">Сожги монеты ради постоянного бонуса</p><div id="burnList"></div></div></div></div></div>
+<div class="list" id="tab-x" hidden><div class="wlock" id="wlock"><div class="ic">🔒</div><b>Криптовалюта пока закрыта</b><small>Собери все образы Муси, чтобы открыть кошелёк $MYCR. Собрано: <span id="wleft">0 / 0</span>.</small><div class="bar" style="max-width:240px;margin:0"><i id="wprog" style="width:0"></i></div><button class="buy" id="wgo">Перейти к образам</button></div><div id="wmain" hidden><div class="wsubtabs" id="wsubtabs"><button class="on" data-wt="wallet">Кошелёк</button><button data-wt="trade">Трейдинг</button><button data-wt="cases">Кейсы</button><button data-wt="mining">Майнинг</button></div><div class="wallet" id="wwallet"><div class="wtop"><span class="coin" id="wcoin">💎</span><div><b>$MYCR</b><small>MysyaCoin · игровая валюта</small></div><span class="wbal" id="wbal">0.00</span></div><div class="wrate" id="wrate"></div><p class="mhint" id="mHint"></p><div class="wboosts" id="wboosts"></div></div><div class="trade" id="wtrade" hidden><div class="tcard tmain"><div class="thead"><div><b>$MYCR / 🐟</b><small>цена за 1 $MYCR</small></div><div><div class="mprice" id="mprice">—</div><div class="mchg" id="mchg">—</div></div></div><canvas id="tchart" width="600" height="220"></canvas><p class="note">Покупай дешевле — продавай дороже. Комиссия <b id="tfee">5%</b> с каждой сделки.</p></div><div class="tcard"><div class="thead"><b>Торговля</b><button class="buy" id="mboostBtn" style="min-width:0;padding:6px 10px" title="Ускорить рынок">⚡</button></div><div class="wrow"><input id="wamt" type="number" min="0.01" step="0.01" value="10" inputmode="decimal" aria-label="Количество $MYCR"></div><div class="wbtns"><button class="buy" id="wbuy">Купить</button><button class="buy alt" id="wsell">Продать</button></div><div class="wpre" id="wpre"></div><div class="wcalc" id="wcalc"></div></div><div class="tcard"><div class="thead"><b>Балансы</b></div><div class="prow"><span>🐟 Рыбки</span><b id="tbalFish">0</b></div><div class="prow"><span>💎 $MYCR</span><b id="tbalMycr">0.00</b></div><p class="note" id="capit"></p></div><div class="tcard"><div class="thead"><b>Последние сделки</b></div><div class="tradelist" id="tradelist"></div></div></div><div class="list" id="wcrypto" hidden></div><div class="list" id="wmining" hidden><div class="pblock"><h4>⛏ Муся-майнер</h4><p class="sub">Монеты капают автоматически, пока открыт кошелёк</p><div class="mine" id="mine"><div class="mhead"><div><b>Скорость майнинга</b><small id="mineRate">—</small></div><span class="mhash" id="mineHash">—</span></div><div class="mbar"><i id="mineProg"></i></div><div class="mfoot"><span id="mineNext">—</span><b id="mineTotal">0.00 $MYCR</b></div></div><div class="mups" id="mgups"></div></div><div class="pblock"><h4>🔒 Стейкинг</h4><p class="sub" id="stakeInfo">Заморозь $MYCR на срок — получишь монеты с процентом</p><div class="wrow"><input id="stakeAmt" type="number" min="1" step="0.01" value="10" inputmode="decimal" aria-label="Сумма стейка"></div><div class="bctl stake-plans" id="stakePlans"><button class="buy" data-stake="h1">1 час · 5%</button><button class="buy" data-stake="d1">24 часа · 20%</button><button class="buy" data-stake="d7">7 дней · 60%</button><button class="buy" data-stake="d30">30 дней · 150%</button></div><div id="stakeList"></div></div><div class="pblock"><h4>🔥 Сжигание $MYCR</h4><p class="sub" id="burnInfo">Сожги монеты ради постоянного бонуса</p><div id="burnList"></div></div></div></div></div>
 </div>
 <div class="cm" id="mgm"><div class="cbox"><h3>⛏ Пока тебя не было…</h3><p class="note" id="mgtxt"></p><button class="buy" id="mgok">Забрать</button></div></div>
 <div class="cm" id="tupm"><div class="cbox"><h3>🔁 Трейд-ап коллекции</h3><div class="tupsteps" id="tupsteps"></div><div class="tupgrid" id="tupgrid"></div><div class="tupprev" id="tupprev"></div><div class="paytabs" id="tupactions"><button class="ccancel" id="tupclear">Снять всё</button><button class="buy" id="tupgo" disabled>Трейд-ап</button><button class="ccancel" id="tupcancel">Отмена</button></div><div class="tupresult" id="tupres" hidden><img id="tupimg" alt=""><b id="tupname"></b><p id="tuptext"></p><button class="buy" id="tupok">Забрать</button></div></div></div>
@@ -906,7 +909,9 @@ function comboHit(){
 }
 const fm=n=>(+n).toFixed(2);
 /* ===== Рынок $MYCR: отдельный ключ, старые сохранения не трогаем ===== */
-const MKEY='musya-market-v1',MAXC=2880;
+const MKEY='musya-market-v1',GKEY='musya-market-global-v1',ABKEY='musya-antiblock-v1',MAXC=2880;
+let GMKT={price:1,buyVolume:0,sellVolume:0,history:[],updatedAt:0};
+try{const g=JSON.parse(localStorage.getItem(GKEY)||'null');if(g&&typeof g==='object')GMKT=Object.assign(GMKT,g)}catch(e){}
 let MK={p:[],price:1,orders:[],pos:{amt:0,avg:0},sl:0,tp:0,alert:null,stats:{trades:0,pnl:0,best:0,worst:0},eq:[],log:[],boostUntil:0,boostReady:0,view:'line',tf:1,sma:false,smaP:20,rsi:false,rsiP:14};
 try{const mr=JSON.parse(localStorage.getItem(MKEY));if(mr&&typeof mr==='object')MK=Object.assign(MK,mr)}catch(e){}
 MK.pos=Object.assign({amt:0,avg:0},MK.pos||{});
@@ -915,7 +920,35 @@ if(!Array.isArray(MK.log))MK.log=[];
 if(!Array.isArray(MK.p))MK.p=[];if(!Array.isArray(MK.orders))MK.orders=[];if(!Array.isArray(MK.eq))MK.eq=[];
 if(typeof MK.price!=='number'||!isFinite(MK.price))MK.price=1;
 const saveM=()=>{try{localStorage.setItem(MKEY,JSON.stringify(MK))}catch(e){}};
-function mktFish(){return (MK.price||1)*RATE}
+/* Курс приходит с сервера: он общий для всех игроков и зависит от их сделок. */
+function applyGlobalMarket(j){
+ if(!j||!j.ok)return;
+ GMKT={price:Number(j.price)||1,buyVolume:Number(j.buyVolume)||0,sellVolume:Number(j.sellVolume)||0,history:Array.isArray(j.history)?j.history:[],updatedAt:Date.now()};
+ MK.price=GMKT.price;
+ if(GMKT.history.length)MK.p=GMKT.history.map(x=>{const t=Number(x[0])||Date.now(),p=Number(x[1])||1,m=Math.floor(t/60000);return [m,p,p,p,p]}).slice(-MAXC);
+ try{localStorage.setItem(GKEY,JSON.stringify(GMKT))}catch(e){}
+ saveM();
+}
+let mktFetchBusy=0;
+async function fetchGlobalMarket(){
+ if(!apiBase()||mktFetchBusy)return;mktFetchBusy=1;
+ try{
+  const r=await fetch(apiBase()+'/account?action=market_get',{credentials:'include'});
+  const j=await r.json();
+  if(j.ok){applyGlobalMarket(j);updTrade();drawChart()}
+ }catch(e){}
+ finally{mktFetchBusy=0}
+}
+async function sendMarketTrade(side,amount){
+ if(!apiBase()||!(amount>0))return;
+ const id=(crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));
+ try{
+  const r=await fetch(apiBase()+'/account?action=market_trade',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,side,amount})});
+  const j=await r.json();if(j.ok){applyGlobalMarket(j);updTrade();drawChart()}
+ }catch(e){}
+}
+const curPrice=()=>{const p=Number(GMKT.price)||0;return p>0?p:(Number(MK.price)||1)};
+function mktFish(){return curPrice()*RATE}
 function nextMkt(p,v){const drift=(1-p)*.015,shock=(Math.random()-.5)*v*2;return Math.max(.35,Math.min(2.5,p*(1+drift+shock)))}
 function seedMarket(){
  const nowMin=Math.floor(Date.now()/60000);let p=1;const arr=[];
@@ -944,7 +977,7 @@ function ensureMarket(){
  saveM();
 }
 /* Позиция: себестоимость хранится в рыбках за 1 $MYCR, P/L считается по продаже */
-function posAdd(amt,cost){if(!(amt>0))return;const old=Math.max(0,MK.pos.amt||0),avg=MK.pos.avg>0?MK.pos.avg:MK.price,total=old+amt;MK.pos.avg=(avg*old+cost)/total;MK.pos.amt=total}
+function posAdd(amt,cost){if(!(amt>0))return;const old=Math.max(0,MK.pos.amt||0),avg=MK.pos.avg>0?MK.pos.avg:curPrice(),total=old+amt;MK.pos.avg=(avg*old+cost)/total;MK.pos.amt=total}
 function posSell(amt,price){const q=Math.min(amt,Math.max(0,MK.pos.amt||0));const avg=MK.pos.avg>0?MK.pos.avg:price*RATE;MK.pos.amt=Math.max(0,(MK.pos.amt||0)-q);if(MK.pos.amt<=0)MK.pos.avg=0;return (price*RATE*(1-fee())-avg)*q}
 function posSync(){MK.pos.amt=S.mysr;if(S.mysr<=0)MK.pos.avg=0}
 function recordTrade(pnl,side,txt){MK.stats.trades++;if(pnl){MK.stats.pnl+=pnl;if(pnl>MK.stats.best)MK.stats.best=pnl;if(pnl<MK.stats.worst)MK.stats.worst=pnl}if(!Array.isArray(MK.log))MK.log=[];MK.log.push({t:Date.now(),side:side||'',txt:txt||''});if(MK.log.length>20)MK.log=MK.log.slice(-20);syncSave()}
@@ -1305,8 +1338,8 @@ wpre.innerHTML=[['maxbuy','Макс. покупка'],['maxsell','Макс. пр
 wpre.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;setAmt(b.dataset.a==='maxbuy'?buyMax():sellMax());snd.ui()};
 $('#wgo').onclick=()=>{document.querySelector('[data-t="s"]').click();snd.ui()};
 function coinFx(t){wcoin.classList.remove('spin');void wcoin.offsetWidth;wcoin.classList.add('spin');const r=wcoin.getBoundingClientRect();fx(r.left+r.width/2,r.top,t,false,20)}
-$('#wbuy').onclick=()=>{const a=amount(),price=mktFish(),cost=a*price;if(a<=0){toast('Введите количество');return}if(S.c<cost){toast('Не хватает рыбок');snd.tick();return}S.c-=cost;bump('fishSpent',cost);const got=a*(1-fee())*buyBonus();S.mysr+=got;bump('mycr',got);bump('mycrBought',got);posAdd(got,cost);recordTrade(0,'buy','Куплено '+fm(got)+' $MYCR');save();saveM();snd.buy();coinFx('+'+fm(got)+' $MYCR');toast('Куплено '+fm(got)+' $MYCR');upd();updTrade()};
-$('#wsell').onclick=()=>{const a=amount();if(a<=0){toast('Введите количество');return}if(S.mysr<a){toast('Не хватает $MYCR');snd.tick();return}const price=mktFish(),got=Math.floor(a*price*(1-fee())*sellBonus()),pnl=posSell(a,MK.price);S.mysr-=a;bump('mycrSold',a);S.c+=got;recordTrade(pnl,'sell','Продано '+fmt(got)+' 🐟');save();saveM();snd.buy();coinFx('+'+fmt(got)+' 🐟');toast('Продано: +'+fmt(got)+' 🐟');upd();updTrade()};
+$('#wbuy').onclick=()=>{const a=amount(),price=mktFish(),cost=a*price;if(a<=0){toast('Введите количество');return}if(S.c<cost){toast('Не хватает рыбок');snd.tick();return}S.c-=cost;bump('fishSpent',cost);const got=a*(1-fee())*buyBonus();S.mysr+=got;bump('mycr',got);bump('mycrBought',got);posAdd(got,cost);recordTrade(0,'buy','Куплено '+fm(got)+' $MYCR');sendMarketTrade('buy',a);save();saveM();snd.buy();coinFx('+'+fm(got)+' $MYCR');toast('Куплено '+fm(got)+' $MYCR');upd();updTrade()};
+$('#wsell').onclick=()=>{const a=amount();if(a<=0){toast('Введите количество');return}if(S.mysr<a){toast('Не хватает $MYCR');snd.tick();return}const price=mktFish(),got=Math.floor(a*price*(1-fee())*sellBonus()),pnl=posSell(a,MK.price);S.mysr-=a;bump('mycrSold',a);S.c+=got;recordTrade(pnl,'sell','Продано '+fmt(got)+' 🐟');sendMarketTrade('sell',a);save();saveM();snd.buy();coinFx('+'+fmt(got)+' 🐟');toast('Продано: +'+fmt(got)+' 🐟');upd();updTrade()};
 $('#tab-x').onclick=e=>{const b=e.target.closest('[data-cb]');if(!b)return;const c=CB.find(x=>x.id===b.dataset.cb);if(!c||S.cb.includes(c.id)||S.mysr<c.p)return;S.mysr-=c.p;S.cb.push(c.id);save();snd.buy();coinFx('★ '+c.n);toast(c.n+': '+c.d);upd()};
 wpreview();
 /* ===== Муся-майнер: скорость, улучшения, оффлайн-доход ===== */
@@ -1521,10 +1554,12 @@ function renderTrades(){
 function updTrade(){
  if(!MK.p.length)return;
  posSync();
- const p=MK.price||1,price=p*RATE,ref=MK.p[Math.max(0,MK.p.length-1441)][4],ch=(p/ref-1)*100;
+ const p=curPrice(),price=p*RATE,ref=MK.p[Math.max(0,MK.p.length-1441)][4],ch=(p/ref-1)*100;
  $('#mprice').textContent=p.toFixed(3)+' секст';
  const chEl=$('#mchg');chEl.textContent=(ch>=0?'+':'')+ch.toFixed(2)+'%';chEl.className='mchg '+(ch>=0?'up':'down');
  $('#wrate').textContent=`1 $MYCR = ${fmt(price)} 🐟`;
+ const hint=$('#mHint'),bv=GMKT.buyVolume||0,sv=GMKT.sellVolume||0;
+ if(hint)hint.innerHTML=(bv>sv*1.25?'📈 Цена растёт: игроки покупают больше, чем продают':sv>bv*1.25?'📉 Цена падает из-за продаж':'➖ Рынок стабилен, сделок почти поровну')+`<br>Покупки <b>${fmt(bv)}</b> · продажи <b>${fmt(sv)}</b> $MYCR за последние 10 мин`;
  const feeEl=$('#tfee');if(feeEl)feeEl.textContent=Math.round(fee()*100)+'%';
  const cap=$('#capit');if(cap)cap.textContent=`Всего сожжено ${fm(BN.total)} $MYCR · бонус клика ×${burnMulClick().toFixed(1)}`;
  put($('#tbalFish'),fmt(S.c));put($('#tbalMycr'),fm(S.mysr));
@@ -1538,16 +1573,11 @@ let mktPaused=true,mktTickN=0;
 function marketTick(){
  if(!allSkins()){mktPaused=true;return}
  if(mktPaused){mktPaused=false;ensureMarket()}
- if(!MK.p.length){ensureMarket();return}
- if(Math.floor(Date.now()/60000)-MK.p[MK.p.length-1][0]>1)ensureMarket();
- const now=Date.now(),nowMin=Math.floor(now/60000),p=nextMkt(MK.price||1,now<MK.boostUntil?.012:.0035);
- MK.price=p;const last=MK.p[MK.p.length-1];
- if(!last||last[0]<nowMin)MK.p.push([nowMin,p,p,p,p]);
- else{last[2]=Math.max(last[2],p);last[3]=Math.min(last[3],p);last[4]=p}
- MK.p=MK.p.slice(-MAXC);
- MK.eq.push([now,equityNow()]);if(MK.eq.length>1440)MK.eq=MK.eq.slice(-1440);
+ if(!MK.p.length)ensureMarket();
+ /* Курс и объёмы приходят с сервера, локальное случайное блуждание больше не используется. */
+ MK.eq.push([Date.now(),equityNow()]);if(MK.eq.length>1440)MK.eq=MK.eq.slice(-1440);
  if(++mktTickN>=4){mktTickN=0;saveM()}
- updTrade();drawChart();
+ fetchGlobalMarket();
 }
 function resetMarket(){
  try{localStorage.removeItem(MKEY)}catch(e){}
@@ -1582,8 +1612,39 @@ function renderSk(){
 }
 const skin=()=>{const s=SK[S.sel],r=RAR[s.r],st=root.style;mi.src=PIX(s.i);mi.style.objectPosition=pos(s);st.setProperty('--acc',r.acc);st.setProperty('--oa',r.oa);st.setProperty('--tint',r.tint);document.body.className='r'+s.r;$('#sbd').innerHTML=`<span style="color:${r.col}">●</span> ${s.n} · ${r.n}`;publishTheme()};
 
+/* ===== Защита от автокликеров ===== */
+let ANTI_BAN=0;try{ANTI_BAN=Number(localStorage.getItem(ABKEY))||0}catch(e){}
+let CLICK_T=[];
+function syncAntiBan(){
+ const now=Date.now(),el=$('#antib');
+ if(ANTI_BAN<=now){if(ANTI_BAN){try{localStorage.removeItem(ABKEY)}catch(e){}}ANTI_BAN=0;if(el)el.hidden=true;return}
+ if(el){el.hidden=false;const t=$('#antibT');if(t)t.textContent=String(Math.ceil((ANTI_BAN-now)/1000))}
+}
+function banAutoClicker(cps){
+ ANTI_BAN=Date.now()+60000;CLICK_T=[];
+ try{localStorage.setItem(ABKEY,String(ANTI_BAN))}catch(e){}
+ syncAntiBan();toast('⚠️ Обнаружен автокликер! Клики заблокированы на 1 минуту');snd.tick();
+ accReq('anticlick',{cps:Math.round(cps*10)/10,until:ANTI_BAN});
+}
+function allowClick(){
+ const now=Date.now();
+ if(ANTI_BAN>now){syncAntiBan();return false}
+ CLICK_T.push(now);CLICK_T=CLICK_T.filter(t=>t>=now-2000);
+ if(CLICK_T.length>=40){
+  const iv=[];for(let i=1;i<CLICK_T.length;i++)iv.push(CLICK_T[i]-CLICK_T[i-1]);
+  const mean=iv.reduce((a,b)=>a+b,0)/iv.length;
+  const sd=Math.sqrt(iv.reduce((a,b)=>a+(b-mean)*(b-mean),0)/iv.length);
+  if(mean<=50&&sd<=Math.max(4,mean*.2)){banAutoClicker(Math.round(CLICK_T.length/2));return false}
+ }
+ /* Жёсткий предел 20 cps: сверх него клики просто не засчитываются. */
+ if(CLICK_T.filter(t=>t>=now-1000).length>20)return false;
+ return true;
+}
+syncAntiBan();
+
 let lastTap=0;
 function catTap(x,y){
+ if(!allowClick())return;
  comboHit();bump('clicks');
  const q=SK[S.sel].r,P=RAR[q];let v=cv();const ct=Math.random()<crit();if(ct)v*=5;
  S.c+=v;S.t+=v;
@@ -2188,6 +2249,7 @@ async function accBootSync(){
  const me=await accReq('me');
  if(!me.ok||!me.account){if(!me.password_changed)showRelogin('Сессия на этом устройстве не найдена — войдите ещё раз');return}
  if(me.token)try{localStorage.setItem(SESSIONK,me.token)}catch(e){}
+ const ban=Date.parse(me.account?.anticlickBannedUntil||0);if(ban>ANTI_BAN&&ban>Date.now()){ANTI_BAN=ban;try{localStorage.setItem(ABKEY,String(ban))}catch(e){}syncAntiBan()}
  const r=await accReq('load');
  if(!r.ok){
   if(r.password_changed)showRelogin('Пароль был изменён. Войдите заново с новым паролем');
@@ -2542,7 +2604,7 @@ function startGame(){
   if(sessionStorage.getItem('musya-restore-toast')){toast('Прогресс восстановлен');sessionStorage.removeItem('musya-restore-toast')}
  }catch(e){}
  /* Рынок: восстанавливаем/догоняем историю и запускаем живой тик */
- ensureMarket();updTrade();drawChart();
+ ensureMarket();fetchGlobalMarket();updTrade();drawChart();
  mineTick();showMiningOffline();checkAch();checkDaily();updDaily();renderSkills();renderMining();syncInit();
  setInterval(()=>{if(!loggingOut)syncSave()},30000);renderAcc();refreshNotifs(true);setInterval(()=>{if(!loggingOut)refreshNotifs(true)},20000);
  const syncWtop=()=>$('#wtop').classList.toggle('compact',scrollY>80);
@@ -2550,7 +2612,7 @@ function startGame(){
  setInterval(()=>{if(loggingOut)return;const a=ps()/10;if(a){S.c+=a;S.t+=a;upd()}},100);
  setInterval(marketTick,2500);
  setInterval(mineTick,1000);
- setInterval(()=>{if(!document.hidden){AX.st.play++;if(AX.st.play%5===0)saveAX()}comboCheck();checkAch();checkDaily();updStakeTimers();refreshLiveProgress();if(!$('#tab-pf').hidden)updDaily()},1000);
+ setInterval(()=>{syncAntiBan();if(!document.hidden){AX.st.play++;if(AX.st.play%5===0)saveAX()}comboCheck();checkAch();checkDaily();updStakeTimers();refreshLiveProgress();if(!$('#tab-pf').hidden)updDaily()},1000);
  setInterval(()=>{if(!loggingOut)save()},5000);
  addEventListener('pagehide',()=>{if(loggingOut)return;save();saveM();saveCS();saveMG();saveAX();saveDQ();saveBD();saveSKL();saveMG();saveST();saveBN();saveCT();syncSave()});
  document.addEventListener('visibilitychange',()=>{if(loggingOut||!document.hidden)return;save();saveM();saveCS();saveMG();saveAX();saveDQ();saveBD()});

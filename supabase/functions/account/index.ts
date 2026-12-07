@@ -100,6 +100,51 @@ async function saveState(id: string, data: any): Promise<string> {
   return at;
 }
 
+/* ===== Общий рынок $MYCR: цена, объёмы и история хранятся в одной строке БД ===== */
+const MKT_MIN = 0.5, MKT_MAX = 2.5, MKT_TAU = 600000; // 10 минут затухания объёмов
+const clampPrice = (p: number) => Math.max(MKT_MIN, Math.min(MKT_MAX, p));
+async function marketRow(): Promise<any> {
+  let r = await dbOne('/rest/v1/market_state?id=eq.1&select=*');
+  if (!r) {
+    await dbFetch('/rest/v1/market_state', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ id: 1 })
+    });
+    r = await dbOne('/rest/v1/market_state?id=eq.1&select=*');
+  }
+  return r || { id: 1, price: 1, buy_volume: 0, sell_volume: 0, history: [], last_drift_at: new Date().toISOString() };
+}
+async function saveMarket(m: any): Promise<void> {
+  await dbFetch('/rest/v1/market_state?id=eq.1', {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+    body: JSON.stringify({
+      price: m.price, buy_volume: m.buy_volume, sell_volume: m.sell_volume,
+      history: m.history || [], last_drift_at: m.last_drift_at, updated_at: new Date().toISOString()
+    })
+  });
+}
+async function tickMarket(m: any, drift: boolean): Promise<any> {
+  const now = Date.now(), prev = Date.parse(m.updated_at || new Date().toISOString()) || now;
+  const decay = Math.exp(-Math.max(0, now - prev) / MKT_TAU);
+  m.buy_volume = num(m.buy_volume) * decay;
+  m.sell_volume = num(m.sell_volume) * decay;
+  m.price = clampPrice(num(m.price) || 1);
+  m.history = Array.isArray(m.history) ? m.history.slice(-180) : [];
+  if (drift && now - Date.parse(m.last_drift_at || 0) > 30000) {
+    /* Естественное колебание заметно слабее влияний игроков. */
+    m.price = clampPrice(m.price * (1 + (Math.random() - .5) * .004));
+    m.last_drift_at = new Date(now).toISOString();
+    m.history.push([now, Math.round(m.price * 100000) / 100000]);
+    m.history = m.history.slice(-180);
+  }
+  await saveMarket(m);
+  return m;
+}
+const marketView = (m: any) => ({
+  ok: true, price: m.price, buyVolume: m.buy_volume, sellVolume: m.sell_volume,
+  history: m.history || [], updatedAt: m.updated_at
+});
+
 /* Атомарное изменение: если статус уже изменился — вернётся пустой список. */
 async function claimRow(path: string, body: any): Promise<any[]> {
   const rows = await dbJson(path, {
@@ -186,7 +231,7 @@ async function notify(accountId: string, type: string, title: string, body: stri
 }
 
 function publicAccount(a: any) {
-  return { id: a.id, login: a.login, nick: censorNick(a.nick || a.login), role: a.role || 'player', banned: !!a.banned, playerId: a.player_id || '', createdAt: a.created_at };
+  return { id: a.id, login: a.login, nick: censorNick(a.nick || a.login), role: a.role || 'player', banned: !!a.banned, playerId: a.player_id || '', anticlickBannedUntil: a.anticlick_banned_until || null, createdAt: a.created_at };
 }
 
 Deno.serve(async (req: Request) => {
@@ -196,7 +241,7 @@ Deno.serve(async (req: Request) => {
   let body: any = {};
   if (req.method === 'POST') { try { body = await req.json(); } catch (_) {} }
   /* Смена пароля админом увеличивает pw_ver — все ранее выданные токены перестают подходить. */
-  if (!['login', 'register', 'logout', 'guest_clear', 'leaderboard'].includes(action)) {
+  if (!['login', 'register', 'logout', 'guest_clear', 'leaderboard', 'market_get', 'market_trade', 'anticlick'].includes(action)) {
     const sess = await accountSession(req);
     if (sess?.sub && sess.sub !== 'admin') {
       const a = await dbOne(`/rest/v1/accounts?id=eq.${encVal(String(sess.sub))}&select=pw_ver`);
@@ -279,6 +324,57 @@ Deno.serve(async (req: Request) => {
       hd.append('Set-Cookie', accountCookie(req, ''));
       hd.append('Set-Cookie', `musya_pid=; HttpOnly; SameSite=${sameSite(req)}; Path=/; Max-Age=0;${secureCookie(req)}`);
       return new Response(JSON.stringify({ ok: true }), { status: 200, headers: hd });
+    }
+
+    if (action === 'market_get') {
+      const m = await tickMarket(await marketRow(), true);
+      return json(marketView(m), 200, h);
+    }
+
+    if (action === 'market_trade') {
+      if (req.method !== 'POST') return json({ error: 'method' }, 405, h);
+      const id = String(body.id || '').slice(0, 64), side = String(body.side || '');
+      const amount = num(body.amount);
+      if (!id || (side !== 'buy' && side !== 'sell')) return json({ error: 'bad trade' }, 400, h);
+      if (!(amount > 0) || amount > 1e12) return json({ error: 'bad amount' }, 400, h);
+      const sess = await accountSession(req);
+      const pid = await playerId(req);
+      const rows = await dbJson('/rest/v1/market_trades?on_conflict=id', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Prefer': 'resolution=ignore-duplicates,return=representation' },
+        body: JSON.stringify([{ id, side, amount, price: num((await marketRow()).price) || 1, player_id: pid, account_id: sess?.sub || null }])
+      });
+      let m = await marketRow();
+      m = await tickMarket(m, false);
+      if (Array.isArray(rows) && rows.length) {
+        /* Чем больше объём относительно всей торговли, тем сильнее движение цены. */
+        const liquidity = 5000 + num(m.buy_volume) + num(m.sell_volume);
+        const impact = Math.min(.02, amount / liquidity * .18);
+        m.price = clampPrice(side === 'buy' ? m.price * (1 + impact) : m.price / (1 + impact));
+        if (side === 'buy') m.buy_volume = num(m.buy_volume) + amount;
+        else m.sell_volume = num(m.sell_volume) + amount;
+        m.history.push([Date.now(), Math.round(m.price * 100000) / 100000]);
+        m.history = m.history.slice(-180);
+        await saveMarket(m);
+      }
+      return json(marketView(m), 200, h);
+    }
+
+    if (action === 'anticlick') {
+      if (req.method !== 'POST') return json({ error: 'method' }, 405, h);
+      const cps = Math.max(0, Math.min(1000, num(body.cps)));
+      const until = new Date(Math.max(Date.now(), Math.min(Date.now() + 600000, num(body.until)))).toISOString();
+      const sess = await accountSession(req), pid = await playerId(req);
+      const a = sess?.sub ? await dbOne(`/rest/v1/accounts?id=eq.${encVal(String(sess.sub))}&select=id,login,anticlick_banned_until`) : null;
+      const write = (path: string, body: any) => dbFetch(path, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify(body)
+      });
+      if (a) await write(`/rest/v1/accounts?id=eq.${encVal(a.id)}`, { anticlick_banned_until: until });
+      else if (pid) await write(`/rest/v1/players?id=eq.${encVal(pid)}`, { anticlick_banned_until: until });
+      await dbFetch('/rest/v1/anticlick_logs', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+        body: JSON.stringify({ account_id: a?.id || null, player_id: pid, login: a?.login || '', cps })
+      });
+      return json({ ok: true, until }, 200, h);
     }
 
     /* Публичная таблица лидеров: метрики берём из полных снимков, а не из

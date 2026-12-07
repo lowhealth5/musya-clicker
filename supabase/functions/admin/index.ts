@@ -131,7 +131,7 @@ Deno.serve(async (req: Request) => {
   const isAdmin = role === 'admin';
   /* Модератор видит игроков, историю и логи, предупреждает, блокирует по правилам.
      Все операции с балансом, прогрессом, призами, промокодами и удалением — только админу. */
-  const MOD_ALLOW = new Set(['list', 'users', 'account_history', 'gifts_log', 'logs', 'promo_list', 'announce_list', 'warn', 'notify_send', 'ban_account', 'unban_account', 'ban', 'unban']);
+  const MOD_ALLOW = new Set(['list', 'users', 'account_history', 'gifts_log', 'logs', 'promo_list', 'announce_list', 'market_info', 'warn', 'notify_send', 'ban_account', 'unban_account', 'ban', 'unban']);
   if (!isAdmin && !MOD_ALLOW.has(action)) return json({ error: 'forbidden' }, 403, h);
 
   let b: any = {};
@@ -509,6 +509,16 @@ Deno.serve(async (req: Request) => {
     }
 
     /* ===== Логи ===== */
+    if (action === 'market_info') {
+      const m = await dbOne('/rest/v1/market_state?id=eq.1&select=*');
+      const logs = await dbJson('/rest/v1/anticlick_logs?select=*&order=created_at.desc&limit=100');
+      return json({
+        ok: true,
+        market: { price: n(m?.price) || 1, buyVolume: n(m?.buy_volume), sellVolume: n(m?.sell_volume), history: m?.history || [], updatedAt: m?.updated_at },
+        anticlick: logs || []
+      }, 200, h);
+    }
+
     if (action === 'logs') {
       const list = await dbJson('/rest/v1/admin_logs?select=*&order=created_at.desc&limit=300');
       return json({ ok: true, list }, 200, h);
