@@ -48,11 +48,20 @@ img.thumb{width:44px;height:44px;object-fit:cover;border-radius:8px;vertical-ali
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#9fb0d0;margin-top:8px}
 /* Аккуратное меню управления аккаунтом */
 #editBox{display:flex;flex-direction:column;gap:12px}
-#editBox .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end;margin:0}
-#editBox .row>*{min-width:0;width:100%;margin-bottom:0}
-#editBox .row label{margin-bottom:5px}
-#editBox .row button{white-space:nowrap;font-size:13px}
-#editBox h2{margin:0 0 2px}
+.ehead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ehead h2{margin:0}
+.esec{background:rgba(15,24,41,.72);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px}
+.esec h3{margin:0 0 4px;font-size:14px;color:#ffd166}
+.esec .sub{margin:0 0 10px}
+.egrid{display:grid;gap:10px;align-items:end}
+.egrant{grid-template-columns:1.1fr 1fr 1.2fr 1.2fr auto}
+.ebal{grid-template-columns:1.4fr auto 1.4fr auto 1fr auto}
+.eactions{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.egrid>*{min-width:0;margin:0}
+.egrid label{margin-bottom:5px}
+.egrid button{width:100%;white-space:nowrap;font-size:13px}
+@media(max-width:900px){.egrant,.ebal{grid-template-columns:1fr 1fr}.eactions{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.egrant,.ebal,.eactions{grid-template-columns:1fr}}
 /* Плавный и аккуратный вид панели */
 body{font-family:"Nunito","Segoe UI Variable Display",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .2s,filter .2s,border-color .2s}
@@ -101,28 +110,39 @@ input:focus,select:focus,textarea:focus{outline:2px solid #ffd166;outline-offset
     <div class="legend"><span><i class="odot" style="background:#2ecc71"></i> онлайн (&lt;2 мин)</span><span><i class="odot" style="background:#ffd166"></i> недавно (&lt;1 ч)</span><span><i class="odot" style="background:#ff5d6c"></i> оффлайн (&lt;7 дн)</span><span><i class="odot" style="background:#9fb0d0"></i> неактивен (&gt;7 дн)</span></div>
    </div>
    <div class="card" id="editBox" hidden>
-    <h2 id="editTitle">Управление аккаунтом</h2>
-    <div class="row">
-     <div><label>Тип награды</label><select id="gKind"><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">🎨 Образ</option></select></div>
-     <div><label>Количество</label><input id="gAmount" type="number" min="1" value="1000"></div>
-     <div><label>Кейс</label><select id="gCase"></select></div>
-     <div><label>Образ</label><select id="gItem"></select></div>
-     <button id="gGrant">Выдать</button>
+    <div class="ehead"><h2 id="editTitle">Управление аккаунтом</h2><button class="alt" id="editClose">✕ Закрыть</button></div>
+    <div class="esec">
+     <h3>🎁 Выдача награды</h3>
+     <p class="sub">Выбери тип и количество, затем нажми «Выдать награду».</p>
+     <div class="egrid egrant">
+      <div><label>Тип награды</label><select id="gKind"><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">🎨 Образ</option></select></div>
+      <div><label>Количество</label><input id="gAmount" type="number" min="1" value="1000"></div>
+      <div id="gCaseWrap" hidden><label>Какой кейс</label><select id="gCase"></select></div>
+      <div id="gItemWrap" hidden><label>Какой образ</label><select id="gItem"></select></div>
+      <button id="gGrant">Выдать награду</button>
+     </div>
     </div>
-    <div class="row">
-     <div><label>Установить баланс 🐟</label><input id="setFish" type="number" min="0" placeholder="новое значение"></div>
-     <button id="doSetFish">Обнулить/установить</button>
-     <div><label>Установить баланс 💎</label><input id="setMycr" type="number" min="0" step="0.01" placeholder="новое значение"></div>
-     <button id="doSetMycr">Обнулить/установить</button>
-     <div><label>Уровень Муси</label><input id="setLevel" type="number" min="1" max="26" value="1"></div>
-     <button id="doLevel">Установить</button>
+    <div class="esec">
+     <h3>💰 Балансы и уровень</h3>
+     <p class="sub">Чтобы обнулить — оставь поле пустым и нажми кнопку рядом.</p>
+     <div class="egrid ebal">
+      <div><label>🐟 Рыбок — новое значение</label><input id="setFish" type="number" min="0" placeholder="0 = обнулить"></div>
+      <button id="doSetFish">Установить 🐟</button>
+      <div><label>💎 $MYCR — новое значение</label><input id="setMycr" type="number" min="0" step="0.01" placeholder="0 = обнулить"></div>
+      <button id="doSetMycr">Установить 💎</button>
+      <div><label>Уровень Муси (1–26)</label><input id="setLevel" type="number" min="1" max="26" value="1"></div>
+      <button id="doLevel">Установить ур.</button>
+     </div>
     </div>
-    <div class="row">
-     <button class="alt" id="doBan">Заблокировать</button>
-     <button class="alt" id="doUnban">Разблокировать</button>
-     <button class="alt" id="doReset">Сбросить прогресс</button>
-     <button class="danger" id="doDelete">Удалить аккаунт</button>
-     <button class="alt" id="editClose">Закрыть</button>
+    <div class="esec">
+     <h3>⚙️ Статус аккаунта</h3>
+     <p class="sub">Блокировка, сброс прогресса и удаление.</p>
+     <div class="egrid eactions">
+      <button class="alt" id="doBan">Заблокировать</button>
+      <button class="alt" id="doUnban">Разблокировать</button>
+      <button class="alt" id="doReset">Сбросить прогресс</button>
+      <button class="danger" id="doDelete">Удалить аккаунт</button>
+     </div>
     </div>
     <p class="msg" id="editMsg"></p>
    </div>
@@ -245,7 +265,10 @@ $('#search').oninput=render;$('#sort').onchange=render;$('#filter').onchange=ren
 document.querySelectorAll('th[data-sort]').forEach(th=>th.onclick=()=>{$('#sort').value=th.dataset.sort;render()});
 $('#rows').onclick=async e=>{
  const man=e.target.closest('[data-manage]'),ban=e.target.closest('[data-ban]'),del=e.target.closest('[data-del]');
- if(man){editId=man.dataset.manage;const p=allRows().find(x=>x.id===editId);$('#editTitle').textContent='Управление: '+p.nick+' ('+p.login+')';$('#editBox').hidden=false;$('#editMsg').textContent='';$('#setLevel').value=p.level||1;$('#setFish').value=p.fish;$('#setMycr').value=p.mycr}
+ if(man){editId=man.dataset.manage;const p=allRows().find(x=>x.id===editId);$('#editTitle').textContent='Управление: '+p.nick+' ('+p.login+')';$('#editBox').hidden=false;$('#editMsg').textContent='';$('#setLevel').value=p.level||1;$('#setFish').value=p.fish;$('#setMycr').value=p.mycr;
+   const k=$('#gKind'),sync=()=>{$('#gCaseWrap').hidden=k.value!=='case';$('#gItemWrap').hidden=k.value!=='item'};
+   k.onchange=sync;sync();
+  }
  if(ban){const id=ban.dataset.ban;const p=allRows().find(x=>x.id===id);
   if(p.acc)await req(p.banned?'unban_account':'ban_account',{id});else await req('ban',{id,banned:!p.banned});await loadUsers()}
  if(del&&confirm('Удалить аккаунт/игрока и весь его прогресс?')){
