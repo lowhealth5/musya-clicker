@@ -472,7 +472,13 @@ button,.buy{transition:transform .18s var(--ease),box-shadow .2s,filter .2s,back
 .accform input:focus,.accform select:focus{outline:2px solid var(--acc);outline-offset:2px}
 /* Изображения Муси — защита от выделения, перетаскивания и сохранения долгим нажатием */
 img,.mb img,.sc img,.it img,.clist img,#cri,.ntoast img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}
+/* Закругления для всех элементов управления */
+button,input,select,textarea{border-radius:12px}
+.alt{background:var(--card);color:var(--ink);border:2px solid var(--acc);border-radius:12px;padding:9px 12px;font-weight:800;line-height:1.2;white-space:nowrap}
+.alt:hover{filter:brightness(1.07);transform:translateY(-2px)}
+.alt:active{transform:translateY(1px) scale(.97)}
 /* Окно аккаунта */
+#accmBody{display:flex;flex-direction:column;gap:14px}
 #accm .setbox{gap:14px;padding:18px}
 #accm .setbox .pblock{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),var(--bg);border:1px solid rgba(127,127,127,.2);border-radius:18px;padding:14px;margin:0}
 #accm .setbox h3{margin-bottom:2px}
@@ -1522,7 +1528,7 @@ function catTap(x,y){
 }
 /* touch-action:none на кнопке позволяет тапать даже во время прокрутки страницы */
 mb.addEventListener('pointerdown',e=>{lastTap=Date.now();catTap(e.clientX,e.clientY)});
-mb.addEventListener('click',e=>{if(Date.now()-lastTap<400)return;const b=mb.getBoundingClientRect();catTap(e.detail?e.clientX:b.left+b.width/2,e.detail?e.clientY:b.top+b.height/3)});
+mb.addEventListener('click',e=>{if(e.detail===0)return; /* клавиатурный Enter не должен быть автокликером */if(Date.now()-lastTap<400)return;const b=mb.getBoundingClientRect();catTap(e.detail?e.clientX:b.left+b.width/2,e.detail?e.clientY:b.top+b.height/3)});
 
 /* Обновляем счётчики достижений и контрактов на месте, без перерисовки вкладки */
 function refreshLiveProgress(){
@@ -1941,13 +1947,14 @@ $('#creset').onclick=()=>{S.theme=Object.assign({},TDEF);applyTheme();syncCustom
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cm.classList.remove('on')});
 const el=(Date.now()-S.at)/1000,away=Math.min(el,offCap()/1000)*ps()*offSkill();
 if(el>20&&away>=1){S.c+=away;S.t+=away;toast('Пока тебя не было: +'+fmt(away)+' 🐟')}
+document.addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault()});
 document.addEventListener('selectstart',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
 /* картинки Муси нельзя выделить, перетащить или сохранить долгим нажатием */
 document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventDefault()});
 document.addEventListener('contextmenu',e=>{if(e.target.tagName==='IMG')e.preventDefault()});
 document.querySelectorAll('img').forEach(i=>{i.draggable=false});
 /* ===== Аккаунты, синхронизация, уведомления, подарки, промокоды ===== */
-const ACCK='musya-account-v1',GUESTK='musya-guest-save-v1',SYNCATK='musya-acc-syncat-v1';
+const ACCK='musya-account-v1',GUESTK='musya-guest-save-v1',SYNCATK='musya-acc-syncat-v1',SESSIONK='musya-session-v1';
 const SAVE_KEYS=[KEY,CKEY,MKEY,AKEY,DKEY,BKEY,CTKEY,MGKEY,STKEY,BNKEY,SKKEY,PKEY];
 let ACC=null;try{ACC=JSON.parse(localStorage.getItem(ACCK)||'null')}catch(e){}
 let NOTIFS=[],UNREAD=0,notifsInit=0,ntoT=0;
@@ -1957,17 +1964,31 @@ const applyRemoteState=o=>{if(!o||typeof o!=='object')return;SAVE_KEYS.forEach(k
 async function accReq(action,body){
  if(!apiBase())return{error:'Нет подключения к серверу'};
  try{
-  const r=await fetch(apiBase()+'/account?action='+action,{method:body?'POST':'GET',credentials:'include',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+  const tok=localStorage.getItem(SESSIONK)||'';
+  const r=await fetch(apiBase()+'/account?action='+action,{method:body?'POST':'GET',credentials:'include',headers:{'X-Musya-Session':tok,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
   return await r.json();
  }catch(e){return{error:'Сервер недоступен'}}
 }
 async function accSave(){
  if(!ACC||!apiBase())return;
- const r=await accReq('save',{state:snapState()});
+ const base=localStorage.getItem(SYNCATK)||'';
+ const r=await accReq('save',{state:snapState(),base});
+ if(r.conflict){
+  applyRemoteState(r.state||{});
+  try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
+  toast('На сервере более свежий прогресс — обновляем');
+  setTimeout(()=>location.reload(),500);
+  return;
+ }
  if(r.ok&&r.updated_at)try{localStorage.setItem(SYNCATK,String(Date.parse(r.updated_at)||Date.now()))}catch(e){}
 }
 async function accBootSync(){
  if(!ACC||!apiBase())return;
+ /* Если сессия была создана до появления токена — восстанавливаем его из cookie */
+ if(!localStorage.getItem(SESSIONK)){
+  const me=await accReq('me');
+  if(me.ok&&me.token)try{localStorage.setItem(SESSIONK,me.token)}catch(e){}
+ }
  const r=await accReq('load');if(!r.ok)return;
  const at=Date.parse(r.updated_at||'')||0,synced=Number(localStorage.getItem(SYNCATK)||0);
  if(at>synced+1000){applyRemoteState(r.state);try{localStorage.setItem(SYNCATK,String(at))}catch(e){};location.reload()}
@@ -2065,7 +2086,7 @@ async function accAuth(action){
  if(!r.ok){toast(r.error||'Ошибка входа');return}
  if(!ACC)try{localStorage.setItem(GUESTK,JSON.stringify(guest))}catch(e){}
  applyRemoteState(r.state||{});
- try{localStorage.setItem(ACCK,JSON.stringify(r.account));localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
+ try{localStorage.setItem(ACCK,JSON.stringify(r.account));if(r.token)localStorage.setItem(SESSIONK,r.token);localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
  location.reload();
 }
 async function accLogout(){
@@ -2073,7 +2094,7 @@ async function accLogout(){
  await accReq('logout');
  let guest={};try{guest=JSON.parse(localStorage.getItem(GUESTK)||'{}')}catch(e){}
  SAVE_KEYS.forEach(k=>{try{if(guest[k]!==undefined)localStorage.setItem(k,JSON.stringify(guest[k]));else localStorage.removeItem(k)}catch(e){}});
- try{localStorage.removeItem(ACCK);localStorage.removeItem(SYNCATK)}catch(e){}
+ try{localStorage.removeItem(ACCK);localStorage.removeItem(SESSIONK);localStorage.removeItem(SYNCATK)}catch(e){}
  location.reload();
 }
 function consumeGift(num){

@@ -167,7 +167,9 @@ Deno.serve(async (req: Request) => {
   try {
     if (action === 'me') {
       const a = await getAccount(req);
-      return json({ ok: !!a, account: a ? publicAccount(a) : null }, 200, h);
+      if (!a) return json({ ok: false, account: null }, 200, h);
+      const token = await sign({ sub: a.id, exp: Date.now() + 30 * 86400000 });
+      return json({ ok: true, account: publicAccount(a), token }, 200, h);
     }
 
     if (action === 'register' || action === 'login') {
@@ -193,7 +195,7 @@ Deno.serve(async (req: Request) => {
         await syncPlayer(a, finalState);
         await notify(a.id, 'system', 'Добро пожаловать в Муся-кликер!', 'Аккаунт создан. Гостевой прогресс перенесён, данные синхронизируются между устройствами.');
         const token = await sign({ sub: a.id, exp: Date.now() + 30 * 86400000 });
-        return json({ ok: true, account: publicAccount(a), state: finalState }, 200, { ...h, 'Set-Cookie': accountCookie(req, token) });
+        return json({ ok: true, account: publicAccount(a), state: finalState, token }, 200, { ...h, 'Set-Cookie': accountCookie(req, token) });
       }
       if (!existing) return json({ error: 'Неверный логин или пароль' }, 401, h);
       const a = await dbOne(`/rest/v1/accounts?id=eq.${encVal(existing.id)}&select=*`);
@@ -216,7 +218,7 @@ Deno.serve(async (req: Request) => {
       });
       await syncPlayer(a, data);
       const token = await sign({ sub: a.id, exp: Date.now() + 30 * 86400000 });
-      return json({ ok: true, account: publicAccount(a), state: data, updated_at }, 200, { ...h, 'Set-Cookie': accountCookie(req, token) });
+      return json({ ok: true, account: publicAccount(a), state: data, updated_at, token }, 200, { ...h, 'Set-Cookie': accountCookie(req, token) });
     }
 
     if (action === 'logout') {
@@ -227,6 +229,11 @@ Deno.serve(async (req: Request) => {
     if (!a) return json({ error: 'Нужно войти в аккаунт' }, 401, h);
 
     if (action === 'save') {
+      /* Не даём старому локальному кэшу затереть новые серверные данные. */
+      const cur = await loadState(a.id);
+      if (body.base && cur.updated_at && Date.parse(cur.updated_at) > Date.parse(body.base) + 1000) {
+        return json({ ok: false, conflict: true, state: cur.data, updated_at: cur.updated_at }, 200, h);
+      }
       const st = cleanState(body.state);
       const updated_at = await saveState(a.id, st);
       await syncPlayer(a, st);

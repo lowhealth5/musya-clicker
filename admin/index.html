@@ -46,6 +46,13 @@ tr.banned{opacity:.45}
 img.thumb{width:44px;height:44px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:8px}
 .odot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#9fb0d0;margin-top:8px}
+/* Аккуратное меню управления аккаунтом */
+#editBox{display:flex;flex-direction:column;gap:12px}
+#editBox .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end;margin:0}
+#editBox .row>*{min-width:0;width:100%;margin-bottom:0}
+#editBox .row label{margin-bottom:5px}
+#editBox .row button{white-space:nowrap;font-size:13px}
+#editBox h2{margin:0 0 2px}
 /* Плавный и аккуратный вид панели */
 body{font-family:"Nunito","Segoe UI Variable Display",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .2s,filter .2s,border-color .2s}

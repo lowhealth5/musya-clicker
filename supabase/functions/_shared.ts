@@ -68,7 +68,7 @@ export function cors(req: Request): Record<string, string> {
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Credentials': 'true',
     'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type'
+    'Access-Control-Allow-Headers': 'Content-Type, X-Musya-Session'
   };
 }
 
@@ -115,7 +115,10 @@ export function accountCookie(req: Request, value: string): string {
 }
 
 export async function accountSession(req: Request): Promise<any> {
-  const s = await verify(cookie(req, ACC_COOKIE));
+  /* Браузеры всё чаще блокируют сторонние cookie (GitHub Pages -> Supabase),
+     поэтому токен дополнительно принимаем из заголовка. */
+  const raw = cookie(req, ACC_COOKIE) || req.headers.get('x-musya-session');
+  const s = await verify(raw);
   return s && s.sub ? s : null;
 }
 
