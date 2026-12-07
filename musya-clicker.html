@@ -2160,7 +2160,9 @@ async function saveAccountNick(){
  if(!nick){toast('Введи ник');return}
  const r=await accReq('nick_set',{nick});
  if(!r.ok){toast(r.error||'Не удалось сохранить ник');return}
- ACC.nick=r.nick;PL.nick=r.nick;savePL();toast('Ник обновлён');renderAcc();snd.ui();
+ ACC.nick=r.nick;PL.nick=r.nick;
+ try{localStorage.setItem(ACCK,JSON.stringify(ACC))}catch(e){}
+ savePL();toast('Ник обновлён');renderAcc();snd.ui();
 }
 /* ===== Обнуление прогресса с постоянным бонусом к покупке $MYCR ===== */
 function freshState(mycr,count){
