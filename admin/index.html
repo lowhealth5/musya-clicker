@@ -38,7 +38,9 @@ tr.banned{opacity:.45}
  <div id="login" class="card">
   <h1>🐱 Вход в админку Муси</h1>
   <form id="loginForm">
-   <label>Логин</label><input id="login" value="admin" autocomplete="username">
+   <label>Логин</label>
+   <!-- ИЗМЕНЕНО: id="loginInput" вместо id="login" -->
+   <input id="loginInput" value="admin" autocomplete="username">
    <label>Пароль</label><input id="pass" type="password" autocomplete="current-password">
    <button type="submit">Войти</button>
   </form>
@@ -82,7 +84,8 @@ async function boot(){
 function showPanel(){$('#login').hidden=true;$('#panel').hidden=false}
 $('#loginForm').onsubmit=async e=>{
  e.preventDefault();$('#loginMsg').textContent='...';
- const r=await req('login',{login:$('#login').value,password:$('#pass').value});
+ // ИЗМЕНЕНО: Теперь читаем значение из #loginInput
+ const r=await req('login',{login:$('#loginInput').value,password:$('#pass').value});
  if(r.ok){$('#pass').value='';showPanel();await load()}else{$('#loginMsg').textContent=r.offline?'Админка работает после деплоя на Netlify':'Неверный логин или пароль'}
 };
 $('#logout').onclick=async()=>{await req('logout');players=[];$('#panel').hidden=true;$('#login').hidden=false;$('#loginMsg').textContent=''};
