@@ -30,49 +30,54 @@ function cleanState(raw: any): any {
 function mergeGuestState(base: any, sources: any[]): any {
   const list = sources.filter(s => s && typeof s === 'object' && Object.keys(s).length);
   if (!list.length) return null;
-  /* Объединение идемпотентно (максимумы + объединение списков), поэтому его
-     безопасно повторять при каждом входе: новые данные подтянутся, старые не удвоятся. */
   const before = JSON.stringify(base);
-  const mx = (a: any, b: any) => Math.max(num(a), num(b));
+  const has = (v: any) => v !== undefined && v !== null;
+  /* Если значения нет ни в аккаунте, ни в госте — поле НЕ создаём, иначе
+     снимок менялся бы при каждом запросе и страница перезагружалась бы вечно. */
+  const mx = (a: any, b: any) => (!has(a) && !has(b)) ? undefined : Math.max(num(a), num(b));
+  const setMax = (o: any, k: string, v: any) => { const x = mx(o[k], v); if (x !== undefined) o[k] = x };
   const mergeMap = (dst: any, src: any) => {
+    if (!has(dst) && !has(src)) return undefined;
     const d = dst && typeof dst === 'object' ? dst : {};
-    Object.keys(src || {}).forEach(k => { d[k] = mx(d[k], src[k]) });
+    Object.keys(src || {}).forEach(k => setMax(d, k, src[k]));
     return d;
   };
-  const bm = base[K_MAIN] || (base[K_MAIN] = {});
-  const bc = base[K_CASES] || (base[K_CASES] = {});
-  const ba = base['musya-ach-v1'] || (base['musya-ach-v1'] = { got: {}, st: {} });
-  const bs = base[K_SKILLS] || (base[K_SKILLS] = { nodes: {}, spent: 0 });
-  const bg = base[K_MINE] || (base[K_MINE] = {});
-  const bn = base[K_BURN] || (base[K_BURN] = {});
-  ba.got = ba.got && typeof ba.got === 'object' ? ba.got : {};
-  ba.st = ba.st && typeof ba.st === 'object' ? ba.st : {};
-  bs.nodes = bs.nodes && typeof bs.nodes === 'object' ? bs.nodes : {};
-  bg.up = bg.up && typeof bg.up === 'object' ? bg.up : {};
-  bn.lv = bn.lv && typeof bn.lv === 'object' ? bn.lv : {};
+  const bm = has(base[K_MAIN]) ? base[K_MAIN] : (base[K_MAIN] = {});
+  const bc = has(base[K_CASES]) ? base[K_CASES] : (base[K_CASES] = {});
+  const ba = has(base['musya-ach-v1']) ? base['musya-ach-v1'] : (base['musya-ach-v1'] = {});
+  const bs = has(base[K_SKILLS]) ? base[K_SKILLS] : (base[K_SKILLS] = {});
+  const bg = has(base[K_MINE]) ? base[K_MINE] : (base[K_MINE] = {});
+  const bn = has(base[K_BURN]) ? base[K_BURN] : (base[K_BURN] = {});
+  if (!has(ba.got)) ba.got = {};
+  if (!has(ba.st)) ba.st = {};
+  if (!has(bs.nodes)) bs.nodes = {};
+  if (!has(bg.up)) bg.up = {};
+  if (!has(bn.lv)) bn.lv = {};
 
   list.forEach(guest => {
     const gm = guest[K_MAIN] || {};
-    ['c', 't', 'mysr', 'souls'].forEach(k => { bm[k] = mx(bm[k], gm[k]) });
-    const skins = Array.isArray(bm.s) ? bm.s : [];
-    (Array.isArray(gm.s) ? gm.s : []).forEach((i: any) => { if (!skins.includes(i)) skins.push(i) });
-    bm.s = skins;
+    ['c', 't', 'mysr', 'souls'].forEach(k => setMax(bm, k, gm[k]));
+    if (has(gm.s) || has(bm.s)) {
+      const skins = Array.isArray(bm.s) ? bm.s : [];
+      (Array.isArray(gm.s) ? gm.s : []).forEach((i: any) => { if (!skins.includes(i)) skins.push(i) });
+      bm.s = skins;
+    }
     const gc = guest[K_CASES] || {};
-    bc.shards = mx(bc.shards, gc.shards);
-    bc.pity = mx(bc.pity, gc.pity);
-    ['lv', 'cp'].forEach(k => { bc[k] = mergeMap(bc[k], gc[k]) });
+    setMax(bc, 'shards', gc.shards);
+    setMax(bc, 'pity', gc.pity);
+    ['lv', 'cp'].forEach(k => { const m = mergeMap(bc[k], gc[k]); if (m !== undefined) bc[k] = m });
     const ga = guest['musya-ach-v1'] || {};
     Object.keys(ga.got || {}).forEach(k => { ba.got[k] = 1 });
-    ba.st = mergeMap(ba.st, ga.st);
+    const am = mergeMap(ba.st, ga.st); if (am !== undefined) ba.st = am;
     const gs = guest[K_SKILLS] || {};
-    bs.nodes = mergeMap(bs.nodes, gs.nodes);
-    bs.spent = mx(bs.spent, gs.spent);
+    const sm = mergeMap(bs.nodes, gs.nodes); if (sm !== undefined) bs.nodes = sm;
+    setMax(bs, 'spent', gs.spent);
     const gg = guest[K_MINE] || {};
-    if (gg.total !== undefined) bg.total = mx(bg.total, gg.total);
-    bg.up = mergeMap(bg.up, gg.up);
+    setMax(bg, 'total', gg.total);
+    const gum = mergeMap(bg.up, gg.up); if (gum !== undefined) bg.up = gum;
     const gb = guest[K_BURN] || {};
-    if (gb.total !== undefined) bn.total = mx(bn.total, gb.total);
-    bn.lv = mergeMap(bn.lv, gb.lv);
+    setMax(bn, 'total', gb.total);
+    const blm = mergeMap(bn.lv, gb.lv); if (blm !== undefined) bn.lv = blm;
     Object.keys(guest).forEach(k => { if (base[k] === undefined) base[k] = guest[k] });
   });
   return JSON.stringify(base) === before ? null : base;
