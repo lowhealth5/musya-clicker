@@ -357,17 +357,17 @@ function renderEditor(){
     <div class="uc-row" id="uItemWrap" hidden><select id="uItem">${Array.from({length:27},(_,i)=>`<option value="${i}">${i}: ${SKN[Math.min(5,Math.floor(i/4.5))]} ${i+1}</option>`).join('')}</select></div>
     <div class="uc-row" id="uAchWrap" hidden><input id="uAch" placeholder="ID достижения, например click100" value="admin_gift"></div>
     <div class="uc-row" id="uBoostWrap" hidden><input id="uBoost" placeholder="ID буста, например B1" value="B1"></div>
-    <button class="uc-btn wide" data-grant>🎉 Выдать сразу</button><button class="uc-btn alt wide" data-gift>🎁 Подарок на принятие</button></section>
+    <button class="uc-btn wide" data-grant="1">🎉 Выдать сразу</button><button class="uc-btn alt wide" data-gift="1">🎁 Подарок на принятие</button></section>
    <section class="uc-panel"><h3>🧹 Прогресс</h3><div class="uc-statgrid">${stats}</div>
-    <button class="uc-btn alt wide" data-stats>📊 Полная статистика</button><div class="uc-statgrid" id="uStatsBox" hidden>${detail}</div>
+    <button class="uc-btn alt wide" data-stats="1">📊 Полная статистика</button><div class="uc-statgrid" id="uStatsBox" hidden>${detail}</div>
     <p class="uc-note" style="margin-top:9px">Сброс отдельной системы не трогает остальные.</p>
     <div class="uc-grid" style="grid-template-columns:1fr 1fr"><button class="uc-btn alt" data-reset="cases">Кейсы</button><button class="uc-btn alt" data-reset="skills">Навыки</button><button class="uc-btn alt" data-reset="collection">Коллекцию</button><button class="uc-btn alt" data-reset="achievements">Достижения</button><button class="uc-btn alt" data-reset="market">Биржу</button><button class="uc-btn alt" data-reset="mining">Майнер</button><button class="uc-btn danger" data-reset="all">Весь прогресс</button></div></section>
    <section class="uc-panel"><h3>🛡️ Модерация</h3><p class="uc-note">Блокировка и удаление требуют подтверждения. Гость и аккаунт — одинаково.</p>
-    <div class="uc-grid" style="grid-template-columns:1fr 1fr"><button class="uc-btn alt" data-ban>${p.banned?'🔓 Разблокировать':'⛔ Заблокировать'}</button><button class="uc-btn danger" data-del>🗑 Удалить</button></div></section>
+    <div class="uc-grid" style="grid-template-columns:1fr 1fr"><button class="uc-btn alt" data-ban="1">${p.banned?'🔓 Разблокировать':'⛔ Заблокировать'}</button><button class="uc-btn danger" data-del="1">🗑 Удалить</button></div></section>
    <section class="uc-panel"><h3>✉️ Личные сообщения</h3><p class="uc-note">${p.acc?'Придёт в «Уведомления» игрока.':'У гостя нет аккаунта — сообщение отправить нельзя.'}</p>
     <input id="uNotifyTitle" placeholder="Заголовок (необязательно)" ${p.acc?'':'disabled'}>
     <input id="uNotifyBody" placeholder="Текст сообщения" ${p.acc?'':'disabled'}>
-    <button class="uc-btn wide" data-notify ${p.acc?'':'disabled'}>📨 Отправить</button><button class="uc-btn alt wide" data-warn ${p.acc?'':'disabled'}>⚠️ Предупреждение</button></section>
+    <button class="uc-btn wide" data-notify="1" ${p.acc?'':'disabled'}>📨 Отправить</button><button class="uc-btn alt wide" data-warn="1" ${p.acc?'':'disabled'}>⚠️ Предупреждение</button></section>
   </div>
   <section class="uc-panel"><h3>📜 История действий</h3><div class="uc-hist" id="uHist">Загрузка…</div></section>`;
  const kind=$('#gKind'),sync=()=>{
@@ -399,9 +399,9 @@ $('#uEditor').onclick=async e=>{
   const body=mode==='set'?{mode:'set',value:val}:{mode:'delta',value:mode==='down'?-val:val};
   act('level_change',body,'Уровень обновлён','level');return;
  }
- if(b.dataset.grant||b.dataset.gift){
+ if('grant' in b.dataset||'gift' in b.dataset){
   const reward=rewardFrom($('#gKind'),$('#gAmount').value,'#uCase','#uItem','#uAch','#uBoost');
-  if(b.dataset.gift){
+  if('gift' in b.dataset){
    if(!p.acc){panelToast('Подарок можно отправить только зарегистрированному игроку',true);return}
    const r=await req('gift_create',{id:uSelected,reward,message:'Подарок от администратора'});
    panelToast(r.ok?'Подарок создан — ждёт принятия':(r.error||'Ошибка'),!r.ok);
@@ -414,22 +414,22 @@ $('#uEditor').onclick=async e=>{
   if(!confirm(`Сбросить ${label}? Это действие нельзя отменить.`))return;
   act('reset_system',{system:sys},'Прогресс сброшен');return;
  }
- if(b.dataset.ban){
+ if('ban' in b.dataset){
   if(!p.banned&&!confirm('Заблокировать этого игрока?'))return;
   const action=p.acc?(p.banned?'unban_account':'ban_account'):(p.banned?'unban':'ban');
   act(action,{},p.banned?'Игрок разблокирован':'Игрок заблокирован');return;
  }
- if(b.dataset.del){
+ if('del' in b.dataset){
   if(!confirm('Удалить игрока и весь его прогресс без возможности восстановления?'))return;
   act(p.acc?'delete_account':'delete',{},'Игрок удалён');return;
  }
- if(b.dataset.warn||b.dataset.notify){
+ if('warn' in b.dataset||'notify' in b.dataset){
   const text=$('#uNotifyBody').value.trim();
   if(!text){panelToast('Введи текст сообщения',true);return}
-  const body={message:text};if(b.dataset.notify)body.title=$('#uNotifyTitle').value.trim();
-  act(b.dataset.warn?'warn':'notify_send',body,b.dataset.warn?'Предупреждение отправлено':'Сообщение отправлено');return;
+  const body={message:text};if('notify' in b.dataset)body.title=$('#uNotifyTitle').value.trim();
+  act('warn' in b.dataset?'warn':'notify_send',body,'warn' in b.dataset?'Предупреждение отправлено':'Сообщение отправлено');return;
  }
- if(b.dataset.stats){const box=$('#uStatsBox');if(box)box.hidden=!box.hidden}
+ if('stats' in b.dataset){const box=$('#uStatsBox');if(box)box.hidden=!box.hidden}
 };
 $('#rows').onclick=e=>{
  const c=e.target.closest('[data-pick]');if(!c)return;
