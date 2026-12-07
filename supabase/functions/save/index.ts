@@ -1,0 +1,38 @@
+import { cors, cookie, dbHeaders, dbUrl, json, verify } from '../_shared.ts';
+
+const NAME = 'musya_pid';
+
+Deno.serve(async (req: Request) => {
+  const h = cors(req);
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
+
+  const id = (await verify(await cookie(req, NAME)))?.id;
+  if (!id) return json({ error: 'no player session' }, 401, h);
+  if (req.method !== 'POST') return json({ error: 'method' }, 405, h);
+
+  const url = dbUrl();
+  if (!url || !Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')) return json({ error: 'db not configured' }, 503, h);
+
+  let body: any = {};
+  try { body = await req.json(); } catch (_) {}
+  const row = {
+    id,
+    nick: String(body.nick || 'Гость').slice(0, 24),
+    fish: Math.max(0, Number(body.fish) || 0),
+    mycr: Math.max(0, Number(body.mycr) || 0),
+    level: Math.max(1, Number(body.level) || 1),
+    achievements: Array.isArray(body.achievements) ? body.achievements.slice(0, 50) : [],
+    last_visit: new Date(Number(body.lastVisit) || Date.now()).toISOString()
+  };
+
+  try {
+    const r = await fetch(url + '/rest/v1/players?on_conflict=id', {
+      method: 'POST', headers: { ...dbHeaders(), 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify([row])
+    });
+    if (!r.ok) return json({ error: 'db error', detail: await r.text() }, 502, h);
+    return json({ ok: true }, 200, h);
+  } catch (e) {
+    return json({ error: String(e) }, 502, h);
+  }
+});

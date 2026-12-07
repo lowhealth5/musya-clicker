@@ -1,0 +1,10 @@
+project_id = "musya-clicker"
+
+[functions.admin]
+verify_jwt = false
+
+[functions.player]
+verify_jwt = false
+
+[functions.save]
+verify_jwt = false

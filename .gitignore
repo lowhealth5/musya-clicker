@@ -1,0 +1,8 @@
+.env
+node_modules/
+mcp.json
+mcp_error.txt
+mcp_input.txt
+mcp_output.txt
+test_mcp.ps1
+*.log
