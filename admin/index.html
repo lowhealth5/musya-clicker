@@ -358,6 +358,7 @@ function adminTrailLoop(){
 }
 addEventListener('mousemove',e=>{if(!ACUR_CFG||!ACUR_CFG.trail)return;atrailPts.push({x:e.clientX,y:e.clientY,t:Date.now()});if(atrailPts.length>90)atrailPts.shift()},{passive:true});
 addEventListener('resize',()=>{atrailPts=[]});
+applyGameTheme();
 addEventListener('storage',e=>{if(e.key==='musya-ui-theme')applyGameTheme()});
 const api=(window.MUSYA_API||'')+'/admin';
 /* Cookie на телефоне могут блокироваться — храним токен и шлём его заголовком */
