@@ -110,9 +110,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid #ffd166;outline-offset
 #v-users .uc-panel{background:#18233a;border-radius:15px;padding:13px;min-width:0}
 #v-users .uc-panel h3{margin:0 0 10px;font-size:14px;color:#ffd166}
 #v-users .uc-row{display:grid;grid-template-columns:minmax(78px,1fr) auto minmax(58px,84px);gap:6px;align-items:center;margin-bottom:7px}
-#v-users .uc-row .uc-btns{display:grid;grid-template-columns:repeat(4,32px);gap:4px;grid-column:1/-1;justify-content:end}
+#v-users .uc-row .uc-btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;grid-column:1/-1;width:100%;margin-top:2px}
 #v-users .uc-row input,#v-users .uc-row select{margin:0;padding:7px;font-size:12px;min-width:0}
-#v-users .uc-btn{border:0;border-radius:9px;padding:7px 9px;background:#ff9f1c;color:#241200;font-weight:900;font-size:12px;cursor:pointer;min-width:32px}
+#v-users .uc-btn{border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:8px 6px;width:100%;min-width:0;font-weight:900;font-size:13px;cursor:pointer;color:#241200;background:linear-gradient(135deg,#ffd166,#ff9f1c);box-shadow:0 3px 0 rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.16);transition:transform .15s,box-shadow .15s,filter .15s}
+#v-users .uc-btn:hover:not(:disabled):not(.off){filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 5px 0 rgba(0,0,0,.16),0 9px 18px rgba(255,159,28,.28)}
+#v-users .uc-btn:active:not(:disabled):not(.off){transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+#v-users .uc-btn.alt{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,0)),#243354;color:#ffd166;border-color:rgba(255,209,102,.45);box-shadow:0 3px 0 rgba(0,0,0,.16)}
+#v-users .uc-btn.danger{background:linear-gradient(135deg,#ff8792,#ff5d6c);color:#2b0006;border-color:rgba(255,255,255,.3)}
 #v-users .uc-btn.off{opacity:.42;filter:grayscale(.5);box-shadow:none;transform:none}
 #v-users .uc-btn.alt{background:transparent;color:#ffb36b;border:1px solid #ff9f1c}
 #v-users .uc-btn.danger{background:#ff5d6c;color:#2b0006}
@@ -196,6 +200,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid #ffd166;outline-offset
  button,a,select,label{cursor:url('../cursors/dark/cursor-link@2x.png') 32 32,pointer}
  input,textarea{cursor:url('../cursors/dark/cursor-text@2x.png') 32 32,text}
 }
+/* Тема игры применяется и к админке */
+:root{--adm-bg:#0e1626;--adm-bg2:#0e1626;--adm-card:#18233a;--adm-ink:#eaf0ff;--adm-mute:#9fb0d0;--adm-acc:#ff9f1c;--adm-line:rgba(255,255,255,.08)}
+body{background:radial-gradient(120% 60% at 50% 0,rgba(255,255,255,.06),transparent 70%),linear-gradient(180deg,var(--adm-bg),var(--adm-bg2));color:var(--adm-ink)}
+.card,.stat,.uc-side,.uc-panel,.uc-hero,.uc-bal,.uc-statgrid div,.uc-list .uc-card,.uc-toast{background:var(--adm-card);color:var(--adm-ink)}
+label,.sub,.uc-note,.uc-meta,.uc-id,.uc-hist small,.legend,.uc-auto,.uc-tag{color:var(--adm-mute)}
+input,select,textarea{border-color:var(--adm-acc);background:var(--adm-card);color:var(--adm-ink)}
+button{border-color:var(--adm-acc)}
+.tabs button.on{background:var(--adm-acc);color:#241200}
 </style>
 </head>
 <body>
@@ -279,6 +291,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid #ffd166;outline-offset
  </div>
 </div>
 <script>
+function applyGameTheme(){
+ let ui={};try{ui=JSON.parse(localStorage.getItem('musya-ui-theme')||'{}')}catch(e){}
+ const r=document.documentElement;
+ [['bg',ui.bg],['bg2',ui.bg2||ui.bg],['card',ui.card],['ink',ui.ink],['mute',ui.mute],['acc',ui.acc]].forEach(([k,v])=>{if(v)r.style.setProperty('--adm-'+k,v)});
+}
+applyGameTheme();
+addEventListener('storage',e=>{if(e.key==='musya-ui-theme')applyGameTheme()});
 const api=(window.MUSYA_API||'')+'/admin';
 const $=(s)=>document.querySelector(s);
 /* Cookie на телефоне могут блокироваться — храним токен и шлём его заголовком */
@@ -620,7 +639,14 @@ function rewardFrom(sel,amt,caseSel,itemSel,achSel,boostSel,skinSel){
 }
 /* ===== Подарки ===== */
 async function loadGifts(){const r=await req('gifts_log');if(r.ok){gifts=r.gifts||[];accs=r.accounts||[];renderGifts()}}
-function rewardText(x){const m={fish:'🐟',mycr:'💎',shard:'🪙',soul:'🐟 душ',item:'🎨 образ',case:'🎁 кейс'};return (m[x.kind]||x.kind)+' '+(x.kind==='item'?'#'+x.item:(x.kind==='case'?(x.caseKind==='crypto'?'💎':'🐟')+' #'+x.caseIndex:x.amount))}
+function rewardText(x){
+ if(!x)return 'награду';
+ if(x.kind==='boost'){const b=BOOSTS.find(v=>v[0]===x.boost);return `буст «${b?b[1]:x.boost}»`}
+ if(x.kind==='achievement'){const a=ACHS.find(v=>v[0]===x.achievement);return `достижение «${a?a[1]:x.achievement}»`}
+ if(x.kind==='item'||x.kind==='skin'){const it=ITEMS.find(v=>v[0]===+x.item);return `${x.kind==='skin'?'образ':'предмет'} «${it?it[1]:'#'+x.item}»`}
+ const m={fish:'🐟 Рыбок',mycr:'💎 $MYCR',shard:'🪙 Осколков',soul:'🐟 Душ',case:'🎁 кейс'};
+ return (m[x.kind]||x.kind)+' '+(x.kind==='case'?(x.caseKind==='crypto'?'💎':'🐟')+' #'+(+x.caseIndex+1):fmt(x.amount||1));
+}
 function renderGifts(){
  const name=id=>{const a=accs.find(x=>x.id===id);return a?(a.nick||a.login):(id||'?')};
  $('#giftRows').innerHTML=gifts.map(g=>`<tr><td>${dt(g.created_at)}</td><td>${esc(g.sender_name||name(g.sender_id))}</td><td>${esc(name(g.receiver_id))}</td><td>${esc(rewardText(g.reward))}</td><td>${esc(g.message)}</td><td>${esc(g.status)}</td></tr>`).join('')||'<tr><td colspan="6">Подарков пока нет</td></tr>';
@@ -658,8 +684,32 @@ $('#annRows').onclick=async e=>{
  if(d&&confirm('Удалить объявление из списка? История уведомлений у игроков останется.')){await req('announce_delete',{id:d.dataset.adel});await loadAnns()}
 };
 /* ===== Лог ===== */
+const LOGRF={fish:'Рыбок',mycr:'$MYCR',shard:'Осколков',soul:'Рыбных душ'};
+const LOGSYS={cases:'кейсы',skills:'навыки',collection:'коллекцию',achievements:'достижения',board:'рекорды',daily:'ежедневные задания',mining:'майнер',staking:'стейки',burn:'сжигание',market:'биржу',contracts:'контракты',all:'весь прогресс'};
+function logDate(t){const d=new Date(t||0);return isNaN(d.getTime())?'—':d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+' в '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
+function logText(x){
+ const d=x.details||{},a=x.action||'';
+ if(a==='grant')return `Админ выдал ${rewardText(d.reward)}`;
+ if(a==='gift_create')return `Админ отправил подарок: ${rewardText(d.reward)} — ждёт принятия`;
+ if(a==='resource_change'){
+  const verb={add:'добавил',sub:'списал',set:'установил',zero:'обнулил'}[d.mode]||'изменил';
+  return `Админ ${verb} ${LOGRF[d.field]||d.field}: ${fmt(d.value||0)}`;
+ }
+ if(a==='balance_set')return `Админ установил ${LOGRF[d.field]||d.field}: ${fmt(d.value||0)}`;
+ if(a==='level_change'||a==='level_set')return `Админ изменил уровень Муси на ${d.level||'?'}`;
+ if(a==='reset_system')return `Админ сбросил ${LOGSYS[d.system]||d.system}`;
+ if(a==='reset_progress')return 'Админ сбросил весь прогресс';
+ if(a==='ban_account'||a==='ban')return 'Админ заблокировал аккаунт';
+ if(a==='unban_account'||a==='unban')return 'Админ разблокировал аккаунт';
+ if(a==='delete_account'||a==='delete'||a==='delete_guest')return 'Админ удалил аккаунт';
+ if(a==='warn')return `Админ предупредил: ${d.message||''}`;
+ if(a==='notify_send')return `Админ отправил сообщение: ${d.message||''}`;
+ if(a==='promo_create')return `Админ создал промокод ${d.code||''}`;
+ if(a==='announce_create'||a==='announce_send')return `Админ отправил объявление${d.title?': '+d.title:''}`;
+ return `Действие: ${a.replace(/_/g,' ')}`;
+}
 async function loadLogs(){const r=await req('logs');if(!r.ok)return;
- $('#logRows').innerHTML=(r.list||[]).map(x=>`<tr><td>${dt(x.created_at)}</td><td><b>${esc(x.action)}</b></td><td>${esc(x.target)}</td><td>${esc(JSON.stringify(x.details||{}))}</td></tr>`).join('')||'<tr><td colspan="4">Действий пока нет</td></tr>';
+ $('#logRows').innerHTML=(r.list||[]).map(x=>`<tr><td>${esc(logDate(x.created_at))}</td><td><b>${esc(logText(x))}</b></td><td>${esc(x.target||'')}</td><td>—</td></tr>`).join('')||'<tr><td colspan="4">Действий пока нет</td></tr>';
 }
 /* Списки для выдач */
 const fishCases=['Кейс новичка','Домашний кейс','Лунный кейс','Королевский кейс','Кейс Аркана','Кейс галактики','Кейс вселенной','Кейс легенд','Кейс вечности','Кейс Муси-бога'];

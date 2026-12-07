@@ -919,7 +919,8 @@ function renderBg(){bg.innerHTML='';const t=S.theme,n=Math.max(0,Math.min(20,t.c
  if(t.particles==='cats'){el.alt='';el.src=FACES[i%FACES.length]}
  else el.textContent=pick(EMO[t.particles]||['⭐']);
  el.style.cssText=`--x:${rnd(0,94)}%;--s:${t.particles==='cats'?rnd(36,80):rnd(20,44)}px;--d:${rnd(16,30)}s;--dl:${-rnd(0,30)}s;--r:${rnd(-360,360)}deg`;bg.append(el)}}
-function applyTheme(){const t=S.theme;['bg','bg2','card','ink','mute'].forEach(k=>{if(t[k])root.style.setProperty('--'+k,t[k]);else root.style.removeProperty('--'+k)});root.style.setProperty('--bgspeed',(t.speed||10)/10);root.style.setProperty('--bgopacity',(t.opacity||22)/100);applyCursor();renderBg();save()}
+function publishTheme(){try{const t=S.theme,acc=(getComputedStyle(root).getPropertyValue('--acc')||'').trim();localStorage.setItem('musya-ui-theme',JSON.stringify({mode:root.dataset.theme||(isDark()?'dark':'light'),bg:t.bg||'',bg2:t.bg2||'',card:t.card||'',ink:t.ink||'',mute:t.mute||'',acc}))}catch(e){}}
+function applyTheme(){const t=S.theme;['bg','bg2','card','ink','mute'].forEach(k=>{if(t[k])root.style.setProperty('--'+k,t[k]);else root.style.removeProperty('--'+k)});root.style.setProperty('--bgspeed',(t.speed||10)/10);root.style.setProperty('--bgopacity',(t.opacity||22)/100);applyCursor();renderBg();publishTheme();save()}
 const CUR_IMG={};let curCacheKey='',trailPts=[],trailRAF=0;
 const curSize=()=>Math.max(16,Math.min(64,Number(S.theme.cursorSize)||32));
 function loadCurImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src})}
@@ -1521,7 +1522,7 @@ function renderSk(){
   return `<div class="sc${own?'':' lock'}${S.sel===k?' sel':''}" style="--c:${r.col}"><img src="${PIX(s.i)}" alt="" style="object-position:${pos(s)}${own?'':';filter:grayscale(1) brightness(.5)'}"><span class="rb">${r.n}</span><b>${own?s.n:'???'}</b>${stars}${acts}</div>`;
  }).join('');
 }
-const skin=()=>{const s=SK[S.sel],r=RAR[s.r],st=root.style;mi.src=PIX(s.i);mi.style.objectPosition=pos(s);st.setProperty('--acc',r.acc);st.setProperty('--oa',r.oa);st.setProperty('--tint',r.tint);document.body.className='r'+s.r;$('#sbd').innerHTML=`<span style="color:${r.col}">●</span> ${s.n} · ${r.n}`};
+const skin=()=>{const s=SK[S.sel],r=RAR[s.r],st=root.style;mi.src=PIX(s.i);mi.style.objectPosition=pos(s);st.setProperty('--acc',r.acc);st.setProperty('--oa',r.oa);st.setProperty('--tint',r.tint);document.body.className='r'+s.r;$('#sbd').innerHTML=`<span style="color:${r.col}">●</span> ${s.n} · ${r.n}`;publishTheme()};
 
 let lastTap=0;
 function catTap(x,y){

@@ -150,16 +150,18 @@ Deno.serve(async (req: Request) => {
     if (action === 'level_change') {
       const t = await targetOf(String(b.id || ''));
       if (!t) return json({ error: 'Игрок не найден' }, 404, h);
-      const st = t.state;
-      st['musya-clicker'] = st['musya-clicker'] && typeof st['musya-clicker'] === 'object' ? st['musya-clicker'] : {};
-      const cur = gameLevel(st['musya-clicker'].t);
+      const old = t.state && typeof t.state === 'object' ? t.state : {};
+      const oldMain = old['musya-clicker'] && typeof old['musya-clicker'] === 'object' ? old['musya-clicker'] : {};
+      const cur = gameLevel(oldMain.t);
       const delta = Math.floor(n(b.value));
       const lv = Math.min(LV.length, Math.max(1, b.mode === 'set' ? delta : cur + delta));
-      st['musya-clicker'].t = LV[lv - 1];
+      /* Меняем только 총 заработанное (уровень). Все остальные системы и ресурсы
+         копируем из текущего снимка без изменений. */
+      const st: any = { ...old, ['musya-clicker']: { ...oldMain, t: LV[lv - 1] } };
       await saveTarget(t, st);
       await syncTarget(t, st);
       await logAdmin('level_change', String(t.row.login || t.row.nick || ''), { accountId: t.row.id, level: lv, mode: b.mode || 'delta' });
-      return json({ ok: true, level: lv }, 200, h);
+      return json({ ok: true, level: lv, state: st }, 200, h);
     }
 
     if (action === 'grant') {
@@ -196,11 +198,12 @@ Deno.serve(async (req: Request) => {
     if (action === 'level_set') {
       const t = await targetOf(String(b.id || ''));
       if (!t) return json({ error: 'Игрок не найден' }, 404, h);
-      const st = setLevel(t.state, n(b.level));
+      const old = t.state && typeof t.state === 'object' ? t.state : {};
+      const st = setLevel({ ...old }, n(b.level));
       await saveTarget(t, st);
       await syncTarget(t, st);
       await logAdmin('level_set', String(t.row.login || t.row.nick || ''), { accountId: t.row.id, level: n(b.level) });
-      return json({ ok: true }, 200, h);
+      return json({ ok: true, state: st }, 200, h);
     }
 
     /* ===== Выборочный и полный сброс прогресса ===== */
