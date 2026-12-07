@@ -100,6 +100,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--adm-acc2);outlin
 #v-users .uc-status.recent{background:rgba(255,209,102,.18);color:#ffd166}
 #v-users .uc-status.off{background:rgba(255,93,108,.18);color:#ff6b7a}
 #v-users .uc-status.inactive{background:rgba(159,176,208,.16);color:#9fb0d0}
+#v-users .uc-role{display:inline-flex;align-items:center;font-size:10px;font-weight:900;padding:2px 7px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;letter-spacing:.2px}
+#v-users .uc-role.admin{background:rgba(255,93,108,.2);color:#ff6b7a}
+#v-users .uc-role.mod{background:rgba(90,150,255,.2);color:#6ea8ff}
+#v-users .uc-role.player{background:rgba(159,176,208,.14);color:#9fb0d0}
+body[data-role="moderator"] .admin-only{display:none!important}
 #v-users .uc-auto{font-size:11px;color:var(--adm-mute);margin:9px 0 0;display:flex;align-items:center;gap:6px}
 #v-users .uc-auto input{width:auto;margin:0}
 #v-users .uc-main{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -237,8 +242,8 @@ button{border-color:var(--adm-acc)}
   <div class="tabs" id="tabs">
    <button class="on" data-v="users">Пользователи</button>
    <button data-v="gifts">Подарки</button>
-   <button data-v="promos">Промокоды</button>
-   <button data-v="announce">Объявления</button>
+   <button data-v="promos" class="admin-only">Промокоды</button>
+   <button data-v="announce" class="admin-only">Объявления</button>
    <button data-v="logs">Лог действий</button>
   </div>
 
@@ -368,6 +373,8 @@ addEventListener('resize',()=>{atrailPts=[]});
 applyGameTheme();
 addEventListener('storage',e=>{if(e.key==='musya-ui-theme')applyGameTheme()});
 const api=(window.MUSYA_API||'')+'/admin';
+let ADM_ROLE='player';
+const MODERATOR_ACTIONS=new Set(['me','login','logout','list','users','account_history','gifts_log','logs','promo_list','announce_list','warn','notify_send','ban_account','unban_account','ban','unban']);
 /* Cookie на телефоне могут блокироваться — храним токен и шлём его заголовком */
 const ATOKK='musya_admin_session_v1';
 const getATok=()=>{try{return localStorage.getItem(ATOKK)||''}catch(e){return ''}};
@@ -383,6 +390,7 @@ const opts=list=>list.map(([v,l])=>`<option value="${v}">${l}</option>`).join(''
 const fmt=n=>{n=Number(n)||0;const s=['','тыс','млн','млрд','трлн','квадр'];let i=0;while(n>=1000&&i<s.length-1){n/=1000;i++}return (i?n.toFixed(1)+' '+s[i]:String(Math.floor(n)))};
 const dt=t=>{if(!t)return '—';const d=new Date(t);return isNaN(d)?'—':d.toLocaleString('ru-RU')};
 async function req(action,body){
+ if(ADM_ROLE==='moderator'&&!MODERATOR_ACTIONS.has(action))return {ok:false,error:'Недостаточно прав'};
  if(!window.MUSYA_API||!/^https?:$/.test(location.protocol))return {ok:false,offline:true,error:'local'};
  const r=await fetch(api+'?action='+action,{method:body?'POST':'GET',credentials:'include',headers:{'X-Musya-Session':getATok(),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
  if(r.status===401&&action!=='login'&&action!=='me'){
@@ -393,15 +401,15 @@ async function req(action,body){
 }
 async function boot(){
  const me=await req('me');
- if(me.ok){showPanel();await loadAll()}else{$('#login').hidden=false;$('#panel').hidden=true}
+ if(me.ok){ADM_ROLE=me.role||'admin';document.body.dataset.role=ADM_ROLE;showPanel();await loadAll()}else{$('#login').hidden=false;$('#panel').hidden=true}
 }
 function showPanel(){$('#login').hidden=true;$('#panel').hidden=false}
 $('#loginForm').onsubmit=async e=>{
  e.preventDefault();$('#loginMsg').textContent='...';
  const r=await req('login',{login:$('#loginInput').value,password:$('#pass').value});
- if(r.ok){setATok(r.token||'');$('#pass').value='';showPanel();await loadAll()}else{$('#loginMsg').textContent=r.offline?'Админка работает после деплоя':'Неверный логин или пароль'}
+ if(r.ok){setATok(r.token||'');ADM_ROLE=r.role||'admin';document.body.dataset.role=ADM_ROLE;$('#pass').value='';showPanel();await loadAll()}else{$('#loginMsg').textContent=r.offline?'Админка работает после деплоя':'Неверный логин или пароль'}
 };
-$('#logout').onclick=async()=>{await req('logout');setATok('');users=[];players=[];$('#panel').hidden=true;$('#login').hidden=false};
+$('#logout').onclick=async()=>{await req('logout');setATok('');ADM_ROLE='player';document.body.dataset.role='player';users=[];players=[];$('#panel').hidden=true;$('#login').hidden=false};
 async function loadAll(){
  await Promise.all([loadUsers(),loadPromos(),loadAnns(),loadLogs(),loadGifts()]);
 }
@@ -431,14 +439,15 @@ function statusInfo(p){
  return {cls:'inactive',label:'неактивен'};
 }
 const statusTag=p=>{const s=statusInfo(p);return `<span class="uc-status ${s.cls}" title="${s.label}"><i></i>${s.label}</span>`};
+const roleTag=p=>{const r=p.role||'player',m={admin:['админ','admin'],moderator:['модератор','mod'],player:['игрок','player']}[r]||['игрок','player'];return `<span class="uc-role ${m[1]}" title="Роль: ${m[0]}">${m[0]}</span>`};
 function allRows(){
  const byAcc=new Map();
  users.forEach(a=>{const p=players.find(x=>x.account_id===a.id)||{},st=a.state||{},main=st['musya-clicker']||{},cases=st['musya-cases-v1']||{};
-  byAcc.set(a.id,{id:a.id,pid:p.id||'',nick:p.nick||a.nick||a.login,login:a.login,acc:true,banned:!!a.banned,
+  byAcc.set(a.id,{id:a.id,pid:p.id||'',nick:p.nick||a.nick||a.login,login:a.login,role:a.role||'player',acc:true,banned:!!a.banned,
    fish:(typeof main.c==='number'?main.c:(p.fish||0)),mycr:(typeof main.mysr==='number'?main.mysr:(p.mycr||0)),level:p.level||1,ach:(Object.keys((st['musya-ach-v1']||{}).got||{}).length?Object.keys(st['musya-ach-v1'].got):(p.achievements||[])),last_visit:p.last_visit||a.last_login,last_seen:p.last_seen||a.last_seen||a.last_login,
    state:st,shards:cases.shards||0,souls:main.souls||0});});
  players.filter(p=>!p.account_id).forEach(p=>{const st=guestStates[p.id]||{},main=st['musya-clicker']||{},cases=st['musya-cases-v1']||{};
-  byAcc.set(p.id,{id:p.id,pid:p.id,nick:p.nick||'Гость',login:'',acc:false,banned:!!p.banned,fish:p.fish||0,mycr:p.mycr||0,level:p.level||1,
+  byAcc.set(p.id,{id:p.id,pid:p.id,nick:p.nick||'Гость',login:'',role:'player',acc:false,banned:!!p.banned,fish:p.fish||0,mycr:p.mycr||0,level:p.level||1,
    ach:p.achievements||[],last_visit:p.last_visit,last_seen:p.last_visit,state:st,shards:cases.shards||0,souls:main.souls||0});});
  return [...byAcc.values()];
 }
@@ -461,7 +470,7 @@ function cardHtml(p){
   <div class="uc-avatar${p.acc?'':' guest'}">${esc((p.nick||'?').slice(0,1).toUpperCase())}</div>
   <div><div class="uc-name">${esc(p.nick||'Гость')}</div>
   <div class="uc-meta">🐟 ${fmt(p.fish)} · 💎 ${fmt(p.mycr)} · ур. ${p.level||1}</div>
-  <div class="uc-tags">${statusTag(p)}${p.acc?'<span class="uc-tag">'+esc(p.login)+'</span>':'<span class="uc-tag guest">гость</span>'}${p.banned?'<span class="uc-tag ban">бан</span>':''}</div></div>
+  <div class="uc-tags">${statusTag(p)}${roleTag(p)}${p.acc?'<span class="uc-tag">'+esc(p.login)+'</span>':'<span class="uc-tag guest">гость</span>'}${p.banned?'<span class="uc-tag ban">бан</span>':''}</div></div>
  </div>`;
 }
 function render(keepEditor){
@@ -516,7 +525,7 @@ const statCell=(label,value)=>`<div><small>${label}</small><b>${value}</b></div>
 function renderEditor(){
  const p=allRows().find(x=>x.id===uSelected);if(!p)return;
  const st=p.state||{},main=st['musya-clicker']||{},cases=st['musya-cases-v1']||{},skills=st['musya-skills-v1']||{},ach=st['musya-ach-v1']||{},mine=st['musya-mining-v1']||{},stk=st['musya-staking-v1']||{},bn=st['musya-burn-v1']||{},mk=st['musya-market-v1']||{},dq=st['musya-daily-v1']||{},ct=st['musya-contracts-v1']||{};
- const tags=`${statusTag(p)}${p.acc?'<span class="uc-tag">'+esc(p.login)+'</span>':'<span class="uc-tag guest">гость</span>'}${p.banned?'<span class="uc-tag ban">бан</span>':''}`;
+ const tags=`${statusTag(p)}${roleTag(p)}${p.acc?'<span class="uc-tag">'+esc(p.login)+'</span>':'<span class="uc-tag guest">гость</span>'}${p.banned?'<span class="uc-tag ban">бан</span>':''}`;
  const stats=[
   statCell('Образов',(main.s||[]).length+'/27'),statCell('Навыков',Object.keys(skills.nodes||{}).length),
   statCell('Достижений',Object.keys(ach.got||{}).length),statCell('Осколков',fmt(cases.shards||0)),
@@ -534,12 +543,13 @@ function renderEditor(){
    <div class="uc-bals"><div class="uc-bal"><small>🐟 Рыбки</small><b id="rv-fish">${fmt(p.fish)}</b></div><div class="uc-bal"><small>💎 $MYCR</small><b id="rv-mycr">${fmt(p.mycr)}</b></div><div class="uc-bal"><small>🪙 Осколки</small><b id="rv-shard">${fmt(p.shards)}</b></div><div class="uc-bal"><small>🐟 Души</small><b id="rv-soul">${fmt(p.souls)}</b></div><div class="uc-bal"><small>Уровень</small><b id="rv-level">${p.level||1}</b></div></div>
   </div>
   <div class="uc-note" id="uMsg">Изменения применяются сразу и сохраняются в базе — перезагружать страницу не нужно.</div>
+  <section class="uc-panel admin-only" style="margin-bottom:12px"><h3>🛡️ Роль игрока</h3><p class="uc-note">Сейчас: ${p.role==='admin'?'админ':p.role==='moderator'?'модератор':'игрок'}. Модератор видит игроков и логи, может предупреждать и блокировать, но не меняет экономику.</p><button class="uc-btn wide" id="uRoleBtn" ${p.acc?'':'disabled'}>${p.role==='moderator'?'Снять роль модератора':'Назначить модератором'}</button></section>
   <div class="uc-grid">
-   <section class="uc-panel"><h3>💰 Ресурсы</h3><p class="uc-note">Сумма в поле: + добавить, − списать, = установить, ∅ обнулить.</p>
+   <section class="uc-panel admin-only"><h3>💰 Ресурсы</h3><p class="uc-note">Сумма в поле: + добавить, − списать, = установить, ∅ обнулить.</p>
     ${resRow('fish','🐟','Рыбки',p.fish,'1')}${resRow('mycr','💎','$MYCR',p.mycr,'0.01')}${resRow('shard','🪙','Осколки',p.shards,'1')}${resRow('soul','🐟','Души',p.souls,'1')}</section>
-   <section class="uc-panel"><h3>⬆️ Уровень Муси</h3><p class="uc-note">Сейчас <b id="vl-level">${p.level||1}</b> из 26. Уровень зависит от общего заработанного.</p>
+   <section class="uc-panel admin-only"><h3>⬆️ Уровень Муси</h3><p class="uc-note">Сейчас <b id="vl-level">${p.level||1}</b> из 26. Уровень зависит от общего заработанного.</p>
     <div class="uc-row"><span>Количество</span><b>±</b><input id="in-level" type="number" min="1" max="26" value="1"><div class="uc-btns" style="grid-template-columns:repeat(3,1fr)"><button class="uc-btn" data-lv="up" title="Повысить">+</button><button class="uc-btn alt" data-lv="down" title="Понизить">−</button><button class="uc-btn alt" data-lv="set" title="Установить">=</button></div></div></section>
-    <section class="uc-panel"><h3>🎁 Награды</h3><p class="uc-note">«Выдать» — сразу на баланс. «Подарок» — игрок примет сам.</p>
+    <section class="uc-panel admin-only"><h3>🎁 Награды</h3><p class="uc-note">«Выдать» — сразу на баланс. «Подарок» — игрок примет сам.</p>
      <label class="uc-note" style="margin-bottom:5px">Тип награды</label>
      <select id="gKind"><option value="" selected>Тип подарка не выбран</option><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">📦 Предмет из коллекции</option><option value="skin">🎨 Образ Муси</option><option value="boost">⚡ Буст</option><option value="achievement">🏆 Достижение</option></select>
      <div id="uNoType" class="uc-note" style="padding:11px;border:1px dashed rgba(255,209,102,.45);border-radius:11px;text-align:center">Тип подарка не выбран</div>
@@ -556,15 +566,22 @@ function renderEditor(){
    <section class="uc-panel"><h3>🧹 Прогресс</h3><div class="uc-statgrid">${stats}</div>
     <button class="uc-btn alt wide" data-stats="1">📊 Полная статистика</button><div class="uc-statgrid" id="uStatsBox" hidden>${detail}</div>
     <p class="uc-note" style="margin-top:9px">Сброс отдельной системы не трогает остальные.</p>
-    <div class="uc-grid" style="grid-template-columns:1fr 1fr"><button class="uc-btn alt" data-reset="cases">Кейсы</button><button class="uc-btn alt" data-reset="skills">Навыки</button><button class="uc-btn alt" data-reset="collection">Коллекцию</button><button class="uc-btn alt" data-reset="achievements">Достижения</button><button class="uc-btn alt" data-reset="market">Биржу</button><button class="uc-btn alt" data-reset="mining">Майнер</button><button class="uc-btn danger" data-reset="all">Весь прогресс</button></div></section>
+    <div class="uc-grid admin-only" style="grid-template-columns:1fr 1fr"><button class="uc-btn alt" data-reset="cases">Кейсы</button><button class="uc-btn alt" data-reset="skills">Навыки</button><button class="uc-btn alt" data-reset="collection">Коллекцию</button><button class="uc-btn alt" data-reset="achievements">Достижения</button><button class="uc-btn alt" data-reset="market">Биржу</button><button class="uc-btn alt" data-reset="mining">Майнер</button><button class="uc-btn danger" data-reset="all">Весь прогресс</button></div></section>
    <section class="uc-panel"><h3>🛡️ Модерация</h3><p class="uc-note">Блокировка и удаление требуют подтверждения. Гость и аккаунт — одинаково.</p>
-    <div class="uc-grid" style="grid-template-columns:1fr 1fr"><button class="uc-btn alt" data-ban="1">${p.banned?'🔓 Разблокировать':'⛔ Заблокировать'}</button><button class="uc-btn danger" data-del="1">🗑 Удалить</button></div></section>
+    <div class="uc-grid" style="grid-template-columns:1fr 1fr"><button class="uc-btn alt" data-ban="1">${p.banned?'🔓 Разблокировать':'⛔ Заблокировать'}</button><button class="uc-btn danger admin-only" data-del="1">🗑 Удалить</button></div></section>
    <section class="uc-panel"><h3>✉️ Личные сообщения</h3><p class="uc-note">${p.acc?'Придёт в «Уведомления» игрока.':'У гостя нет аккаунта — сообщение отправить нельзя.'}</p>
     <input id="uNotifyTitle" placeholder="Заголовок (необязательно)" ${p.acc?'':'disabled'}>
     <input id="uNotifyBody" placeholder="Текст сообщения" ${p.acc?'':'disabled'}>
     <button class="uc-btn wide" data-notify="1" ${p.acc?'':'disabled'}>📨 Отправить</button><button class="uc-btn alt wide" data-warn="1" ${p.acc?'':'disabled'}>⚠️ Предупреждение</button></section>
   </div>
   <section class="uc-panel"><h3>📜 История действий</h3><div class="uc-hist" id="uHist">Загрузка…</div><button class="uc-btn alt wide" id="uHistMore" hidden>Показать ещё</button></section>`;
+   const roleBtn=$('#uRoleBtn');if(roleBtn)roleBtn.onclick=async()=>{
+    const next=p.role==='moderator'?'player':'moderator';
+    if(!confirm(next==='moderator'?`Назначить ${p.login} модератором? Он сможет просматривать игроков, блокировать и отправлять предупреждения, но не меняет балансы и прогресс.`:`Снять роль модератора у ${p.login}?`))return;
+    const r=await req('set_role',{id:uSelected,role:next});
+    panelToast(r.ok?(next==='moderator'?'Модератор назначен':'Роль снята'):(r.error||'Ошибка'),!r.ok);
+    if(r.ok){await loadUsers(true);renderEditor()}
+   };
    const kind=$('#gKind'),sync=()=>{
     const k=kind.value||'';
     const no=$('#uNoType'),fields=$('#uFields'),empty=$('#uEmptyList');

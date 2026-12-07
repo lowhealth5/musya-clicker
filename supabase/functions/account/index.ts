@@ -1,4 +1,5 @@
 import { accountCookie, accountSession, applyGameReward, cors, cookie, dbFetch, dbJson, dbOne, encVal, json, sameSite, secureCookie, sha256, sign, verify } from '../_shared.ts';
+import { censorNick } from '../_profanity.ts';
 
 /* Аккаунты игроков: регистрация, вход, облачный прогресс, уведомления,
    подарки и промокоды. Все награды начисляются здесь, на сервере. */
@@ -185,7 +186,7 @@ async function notify(accountId: string, type: string, title: string, body: stri
 }
 
 function publicAccount(a: any) {
-  return { id: a.id, login: a.login, nick: a.nick, banned: !!a.banned, playerId: a.player_id || '', createdAt: a.created_at };
+  return { id: a.id, login: a.login, nick: censorNick(a.nick || a.login), role: a.role || 'player', banned: !!a.banned, playerId: a.player_id || '', createdAt: a.created_at };
 }
 
 Deno.serve(async (req: Request) => {
@@ -268,6 +269,51 @@ Deno.serve(async (req: Request) => {
       hd.append('Set-Cookie', accountCookie(req, ''));
       hd.append('Set-Cookie', `musya_pid=; HttpOnly; SameSite=${sameSite(req)}; Path=/; Max-Age=0;${secureCookie(req)}`);
       return new Response(JSON.stringify({ ok: true }), { status: 200, headers: hd });
+    }
+
+    /* Публичная таблица лидеров: метрики берём из полных снимков, а не из
+       денормализованной таблицы players. Ники отдаём сразу в цензурированном виде. */
+    if (action === 'leaderboard') {
+      const accs = await dbJson('/rest/v1/accounts?select=id,login,nick,role,banned,last_seen,last_login&banned=eq.false&limit=1000');
+      const pl = await dbJson('/rest/v1/players?select=id,account_id,nick,fish,mycr,level,last_visit,banned&banned=eq.false&limit=1000');
+      const states = await dbJson('/rest/v1/account_state?select=account_id,data&limit=1000');
+      const guests = await dbJson('/rest/v1/guest_state?select=player_id,data&limit=1000');
+      const aState = new Map((states || []).map((s: any) => [s.account_id, s.data || {}]));
+      const gState = new Map((guests || []).map((s: any) => [s.player_id, s.data || {}]));
+      const withAccount = new Set((pl || []).map((p: any) => p.account_id).filter(Boolean));
+      const metrics = (st: any, fallback: any) => {
+        const m = st?.[K_MAIN] || {}, c = st?.[K_CASES] || {}, ach = st?.['musya-ach-v1'] || {};
+        const mine = st?.[K_MINE] || {}, burn = st?.[K_BURN] || {};
+        return {
+          fish: Math.max(0, num(m.c ?? fallback?.fish)),
+          mycr: Math.max(0, num(m.mysr ?? fallback?.mycr)),
+          level: Math.max(1, gameLevel(m.t ?? 0), num(fallback?.level)),
+          earned: Math.max(0, num(m.t)),
+          play: Math.max(0, num(ach?.st?.play)),
+          clicks: Math.max(0, num(ach?.st?.clicks)),
+          cases: Array.isArray(c.hist) ? c.hist.length : 0,
+          skins: Array.isArray(m.s) ? m.s.length : 0,
+          mining: Math.max(0, num(mine.total)),
+          burn: Math.max(0, num(burn.total))
+        };
+      };
+      const rows: any[] = [];
+      for (const a of (accs || [])) {
+        rows.push({
+          id: a.id, nick: censorNick(a.nick || a.login), login: a.login,
+          role: a.role || 'player', online: Date.now() - Date.parse(a.last_seen || a.last_login || 0) < 120000,
+          metrics: metrics(aState.get(a.id), null)
+        });
+      }
+      for (const p of (pl || [])) {
+        if (p.account_id && withAccount.has(p.account_id)) continue;
+        rows.push({
+          id: p.id, nick: censorNick(p.nick || 'Гость'), login: '', role: 'player',
+          online: Date.now() - Date.parse(p.last_visit || 0) < 120000,
+          metrics: metrics(gState.get(p.id), p)
+        });
+      }
+      return json({ ok: true, rows, updatedAt: new Date().toISOString() }, 200, h);
     }
 
     const a = await getAccount(req);
@@ -370,8 +416,8 @@ Deno.serve(async (req: Request) => {
         body: JSON.stringify({ sender_id: a.id, receiver_id: target.id, reward, message: String(body.message || '').slice(0, 160) })
       });
       const gift = Array.isArray(rows) ? rows[0] : rows;
-      await notify(target.id, 'gift', 'Вам подарок от ' + (a.nick || a.login), String(body.message || 'Загляните в подарки'), { giftId: gift.id, reward, from: a.nick || a.login });
-      await notify(a.id, 'gift', 'Подарок отправлен', `Подарок для ${target.nick || target.login} ждёт получателя`);
+      await notify(target.id, 'gift', 'Вам подарок от ' + censorNick(a.nick || a.login), String(body.message || 'Загляните в подарки'), { giftId: gift.id, reward, from: censorNick(a.nick || a.login) });
+      await notify(a.id, 'gift', 'Подарок отправлен', `Подарок для ${censorNick(target.nick || target.login)} ждёт получателя`);
       return json({ ok: true }, 200, h);
     }
 
@@ -381,7 +427,13 @@ Deno.serve(async (req: Request) => {
       const pl = await dbOne(`/rest/v1/players?account_id=eq.${encVal(a.id)}&select=level&limit=1`);
       const st = (await loadState(a.id)).data || {};
       const level = levelOf(st, pl?.level);
-      return json({ ok: true, incoming: inc || [], outgoing: out || [], level, canAccept: level >= GIFT_LEVEL }, 200, h);
+      const clean = (g: any) => ({
+        ...g,
+        sender_name: censorNick(g.sender_name || ''),
+        sender: g.sender ? { ...g.sender, nick: censorNick(g.sender.nick || g.sender.login) } : null,
+        receiver: g.receiver ? { ...g.receiver, nick: censorNick(g.receiver.nick || g.receiver.login) } : null
+      });
+      return json({ ok: true, incoming: (inc || []).map(clean), outgoing: (out || []).map(clean), level, canAccept: level >= GIFT_LEVEL }, 200, h);
     }
 
     if (action === 'gift_accept' || action === 'gift_decline') {
@@ -396,7 +448,7 @@ Deno.serve(async (req: Request) => {
         await dbFetch(`/rest/v1/notifications?account_id=eq.${encVal(a.id)}&data->>giftId=eq.${encVal(id)}`, {
           method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ is_read: true })
         });
-        if (gift.sender_id) await notify(gift.sender_id, 'gift', 'Подарок отклонён', `${a.nick || a.login} не принял подарок`);
+        if (gift.sender_id) await notify(gift.sender_id, 'gift', 'Подарок отклонён', `${censorNick(a.nick || a.login)} не принял подарок`);
         return json({ ok: true }, 200, h);
       }
 
@@ -416,7 +468,7 @@ Deno.serve(async (req: Request) => {
         await dbFetch(`/rest/v1/notifications?account_id=eq.${encVal(a.id)}&data->>giftId=eq.${encVal(id)}`, {
           method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ is_read: true })
         });
-        if (gift.sender_id) await notify(gift.sender_id, 'gift', 'Подарок принят', `${a.nick || a.login} принял ваш подарок`);
+        if (gift.sender_id) await notify(gift.sender_id, 'gift', 'Подарок принят', `${censorNick(a.nick || a.login)} принял ваш подарок`);
         return json({ ok: true, state: st, updated_at, gift: claim[0] }, 200, h);
       } catch (e) {
         /* Начисление не удалось — возвращаем подарок в ожидание, чтобы он не пропал. */

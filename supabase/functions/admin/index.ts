@@ -1,4 +1,5 @@
 import { accountCookie, applyGameReward, cors, cookie, dbFetch, dbJson, dbOne, encVal, json, logAdmin, sameSite, secureCookie, sha256, sign, verify } from '../_shared.ts';
+import { censorNick } from '../_profanity.ts';
 
 const NAME = 'musya_admin';
 const SALT = 'musya-admin-salt';
@@ -18,6 +19,14 @@ async function notify(accountId: string, type: string, title: string, body: stri
 }
 async function accountById(id: string) {
   return dbOne(`/rest/v1/accounts?id=eq.${encVal(id)}&select=*`);
+}
+/* Роль берём из базы на каждый запрос: снятие/выдача модератора работает сразу. */
+async function adminRole(sess: any): Promise<'admin' | 'moderator' | null> {
+  if (!sess?.sub) return null;
+  if (sess.sub === 'admin') return 'admin';
+  const a = await dbOne(`/rest/v1/accounts?id=eq.${encVal(String(sess.sub))}&select=role,banned,login`);
+  if (!a || a.banned) return null;
+  return a.role === 'admin' || a.role === 'moderator' ? a.role : null;
 }
 async function stateOf(id: string) {
   const r = await dbOne(`/rest/v1/account_state?account_id=eq.${encVal(id)}&select=data`);
@@ -87,19 +96,41 @@ Deno.serve(async (req: Request) => {
      токен из заголовка, как это уже делает игровая часть. */
   const admin = await verify(await cookie(req, NAME) || req.headers.get('x-musya-session'));
 
-  if (action === 'me') return json({ ok: !!admin, login: admin ? 'admin' : null }, 200, h);
+  if (action === 'me') {
+    const role = await adminRole(admin);
+    const a = role && role !== 'admin' ? await accountById(String(admin.sub)) : null;
+    return json({ ok: !!role, login: role === 'admin' ? 'admin' : (a?.login || null), role: role || 'player' }, 200, h);
+  }
 
   if (action === 'login') {
     if (req.method !== 'POST') return json({ error: 'method' }, 405, h);
     let body: any = {}; try { body = await req.json(); } catch (_) {}
+    const login = String(body.login || ''), password = String(body.password || '');
     const expected = Deno.env.get('ADMIN_PASSWORD_HASH') || '';
-    const got = await sha256(SALT + ':' + String(body.password || ''));
-    if (body.login !== 'admin' || !expected || got !== expected) return json({ error: 'bad credentials' }, 401, h);
-    const token = await sign({ sub: 'admin', exp: Date.now() + AGE * 1000 });
-    return json({ ok: true, token }, 200, { ...h, 'Set-Cookie': sessionCookie(req, token) });
+    const got = await sha256(SALT + ':' + password);
+    if (login === 'admin' && expected && got === expected) {
+      const token = await sign({ sub: 'admin', role: 'admin', exp: Date.now() + AGE * 1000 });
+      return json({ ok: true, role: 'admin', token }, 200, { ...h, 'Set-Cookie': sessionCookie(req, token) });
+    }
+    /* Модератор и администратор игры входят своим игровым логином и паролем. */
+    const a = await dbOne(`/rest/v1/accounts?login=eq.${encVal(login)}&select=*`);
+    if (a && !a.banned && (a.role === 'moderator' || a.role === 'admin')) {
+      const pass = await sha256(`${a.login}:${a.salt}:${password}`);
+      if (pass === a.pass_hash) {
+        const token = await sign({ sub: a.id, role: a.role, login: a.login, exp: Date.now() + AGE * 1000 });
+        return json({ ok: true, role: a.role, token }, 200, { ...h, 'Set-Cookie': sessionCookie(req, token) });
+      }
+    }
+    return json({ error: 'bad credentials' }, 401, h);
   }
   if (action === 'logout') return json({ ok: true }, 200, { ...h, 'Set-Cookie': sessionCookie(req, '') });
-  if (!admin || admin.sub !== 'admin') return json({ error: 'unauthorized' }, 401, h);
+  const role = await adminRole(admin);
+  if (!role) return json({ error: 'unauthorized' }, 401, h);
+  const isAdmin = role === 'admin';
+  /* Модератор видит игроков, историю и логи, предупреждает, блокирует по правилам.
+     Все операции с балансом, прогрессом, призами, промокодами и удалением — только админу. */
+  const MOD_ALLOW = new Set(['list', 'users', 'account_history', 'gifts_log', 'logs', 'promo_list', 'announce_list', 'warn', 'notify_send', 'ban_account', 'unban_account', 'ban', 'unban']);
+  if (!isAdmin && !MOD_ALLOW.has(action)) return json({ error: 'forbidden' }, 403, h);
 
   let b: any = {};
   if (req.method === 'POST') { try { b = await req.json(); } catch (_) {} }
@@ -115,7 +146,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === 'users') {
-      const acc = await dbJson('/rest/v1/accounts?select=id,login,nick,banned,player_id,created_at,last_login,last_seen&order=last_seen.desc&limit=1000');
+      const acc = await dbJson('/rest/v1/accounts?select=id,login,nick,role,banned,player_id,created_at,last_login,last_seen&order=last_seen.desc&limit=1000');
       const pl = await dbJson('/rest/v1/players?select=id,account_id,nick,fish,mycr,level,achievements,last_visit,banned&order=last_visit.desc&limit=1000');
       /* Полный снимок прогресса — админка видит те же системы, что и игрок */
       const states = await dbJson('/rest/v1/account_state?select=account_id,data&limit=1000');
@@ -123,7 +154,7 @@ Deno.serve(async (req: Request) => {
       /* Гости хранят прогресс отдельно — пульт видит и их данные тоже. */
       const guest = await dbJson('/rest/v1/guest_state?select=player_id,data&limit=1000');
       const byGuest = new Map((guest || []).map((g: any) => [g.player_id, g.data || {}]));
-      return json({ ok: true, accounts: (acc || []).map((a: any) => ({ ...a, state: byId.get(a.id) || {} })), players: pl, guestStates: Object.fromEntries(byGuest) }, 200, h);
+      return json({ ok: true, accounts: (acc || []).map((a: any) => ({ ...a, nick: censorNick(a.nick || a.login), role: a.role || 'player', state: byId.get(a.id) || {} })), players: (pl || []).map((p: any) => ({ ...p, nick: censorNick(p.nick || 'Гость') })), guestStates: Object.fromEntries(byGuest) }, 200, h);
     }
 
     /* ===== Ресурсы, уровень и награды (одинаково для гостей и аккаунтов) ===== */
@@ -287,6 +318,17 @@ Deno.serve(async (req: Request) => {
       await patch(`/rest/v1/accounts?id=eq.${encVal(a.id)}`, { banned });
       await logAdmin(banned ? 'ban_account' : 'unban_account', a.login, {});
       return json({ ok: true }, 200, h);
+    }
+
+    if (action === 'set_role') {
+      const a = await accountById(String(b.id || ''));
+      if (!a) return json({ error: 'Аккаунт не найден' }, 404, h);
+      const next = String(b.role || '');
+      if (next !== 'player' && next !== 'moderator') return json({ error: 'Неизвестная роль' }, 400, h);
+      if (a.login === 'admin' || a.role === 'admin') return json({ error: 'Роль администратора недоступна для изменения' }, 400, h);
+      await patch(`/rest/v1/accounts?id=eq.${encVal(a.id)}`, { role: next });
+      await logAdmin('set_role', a.login, { role: next });
+      return json({ ok: true, role: next }, 200, h);
     }
 
     if (action === 'delete_account') {
