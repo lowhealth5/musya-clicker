@@ -53,6 +53,9 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .buyall:active{transform:translateY(1px)}
 #buyAll[hidden]{display:none!important}
 .sk{grid-template-columns:1fr 1fr}
+.skgrid{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.skgrid[hidden]{display:none}
+@media(max-width:420px){.skgrid{grid-template-columns:1fr}}
 .sc{background:var(--card);border-radius:20px;padding:10px;box-shadow:var(--sh);text-align:center}
 .sc img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 30%;border-radius:14px;display:block}
 .sc.lock img{filter:grayscale(1) brightness(.55)}
@@ -214,6 +217,11 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 .skstats{display:flex;flex-wrap:wrap;gap:8px;font-size:11.5px;font-weight:800}
 .skstats span{background:var(--card);border-radius:99px;padding:6px 10px;box-shadow:var(--sh)}
 .skstats b{color:var(--acc)}
+.sktabs{grid-column:1/-1;display:flex;gap:6px;background:rgba(127,127,127,.14);padding:5px;border-radius:99px}
+.sktabs button{flex:1;border:2px solid transparent;background:transparent;color:var(--mute);border-radius:99px;padding:8px 6px;font:inherit;font-weight:800;font-size:12px;touch-action:manipulation}
+.sktabs button.on{background:var(--acc);color:var(--oa)}
+.sc.nftlock img{filter:blur(9px) brightness(.55)!important}
+.sc.nftlock b{color:var(--mute)}
 .stars{font-size:13px;letter-spacing:1px;color:#ffc83a;margin:3px 0 0;line-height:1}
 .sc .buy{margin-top:6px}
 .sc .upbtn{background:transparent;color:var(--ink);border:2px solid var(--acc);margin-top:5px;font-size:12px;padding:7px 6px}
@@ -805,6 +813,7 @@ const NFT=[
  {file:'nftmusya2_2',n:'Муся NFT #14',r:5,f:140,m:24,d:'Три Муси 002'},
  {file:'nftmusya2_3',n:'Муся NFT #15',r:5,f:135,m:22,d:'Портрет 003'}
 ];
+let skTab='base';
 const NFT0=27,NFT_LEN=NFT.length,SKAll=SK.concat(NFT.map((x,i)=>({i:NFT0+i,n:x.n,r:x.r,file:x.file})));
 const isNft=i=>i>=NFT0&&i<NFT0+NFT_LEN,nftNum=i=>i-NFT0;
 const nftOwned=()=>Array.isArray(S.nft)?S.nft:[];
@@ -832,10 +841,10 @@ const CASES=[
 {n:'Кейс Муси-бога',e:'👑🔥',c:1e15,w:[0,0,18,55,25.5,1.5]}];
 /* Кейсы за $MYCR — живут в крипто-разделе на отдельной вкладке. */
 const CCASES=[
-{n:'Рыбный кейс',e:'🐟',c:100,w:[70,24,5.2,.7,.1,0],nft:.02},
-{n:'Кейс Муси',e:'🐱',c:1e3,w:[48,32,15,4.2,.75,.05],nft:.08},
-{n:'Золотой кейс',e:'🏆',c:1e4,w:[24,32,28,12,3.6,.4],nft:.25},
-{n:'Блокчейн-кейс',e:'⛓️',c:1e5,w:[8,20,36,24,10,2],nft:.6}];
+{n:'Рыбный кейс',e:'🐟',c:100,w:[70,24,5.2,.7,.1,0],nft:.5},
+{n:'Кейс Муси',e:'🐱',c:1e3,w:[48,32,15,4.2,.75,.05],nft:1},
+{n:'Золотой кейс',e:'🏆',c:1e4,w:[24,32,28,12,3.6,.4],nft:2},
+{n:'Блокчейн-кейс',e:'⛓️',c:1e5,w:[8,20,36,24,10,2],nft:4}];
 const TT=[[0,'Котёнок'],[500,'Мурлыка'],[5e3,'Домашний лев'],[5e4,'Королева подоконника'],[5e5,'Повелительница дивана'],[5e6,'Хозяйка всего дома'],[5e8,'Легенда мира кошек']];
 const LV=[0,50,200,800,3e3,1e4,4e4,1.5e5,6e5,2.5e6,1e7,4e7,1.5e8,6e8,2.5e9,1e10,4e10,1.5e11,6e11,2.5e12,1e13,4e13,1.5e14,6e14,2.5e15,1e16];
 const mlvl=()=>{let l=1;for(let i=1;i<LV.length;i++){if(S.t>=LV[i])l=i+1;else break}return l};
@@ -1146,14 +1155,14 @@ function syncCaseList(){
  });
 }
 function renderCases(){
- const hist=(CS.hist||[]).slice(0,8).map(h=>{const s=SK[h.w];if(!s)return '';const r=RAR[s.r],c=CCASES[h.c]||{n:'Кейс'};return `<div class="chrow"><div><b style="color:${r.col}">${s.n}</b><small>${c.n} · ${h.dup?('дублей '+h.dup):'новый образ'}${h.sh?' · +'+fmt(h.sh)+' 🪙':''}${h.lv?' · ★+'+h.lv:''}</small></div><span>${new Date(h.t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span></div>`}).join('');
+ const hist=(CS.hist||[]).slice(0,8).map(h=>{const s=SKAll[h.w];if(!s)return '';const r=RAR[s.r],c=CCASES[h.c]||{n:'Кейс'};return `<div class="chrow"><div><b style="color:${r.col}">${s.n}</b><small>${c.n} · ${h.dup?('дублей '+h.dup):'новый образ'}${h.sh?' · +'+fmt(h.sh)+' 🪙':''}${h.lv?' · ★+'+h.lv:''}</small></div><span>${new Date(h.t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span></div>`}).join('');
  $('#wcrypto').innerHTML=`
  <div class="cstats">
   <div class="cstat"><span>🪙 Рыбные осколки</span><b id="kshards">${fmt(Math.floor(CS.shards))}</b><small>Дубликаты дают осколки по редкости</small></div>
   <div class="cstat"><span>🍀 Удача Муси</span><b id="kpity">${CS.pity}</b><small id="kpityb">+${Math.round(Math.min(CS.pity,30)*6)}% к легендарке</small></div>
  </div>
  <div class="dupbar"><span>Дубликаты:</span><div class="seg" id="cdup"><button data-dup="shards" class="${CS.mode==='shards'?'on':''}">🪙 в осколки</button><button data-dup="lvl" class="${CS.mode==='lvl'?'on':''}">⭐ в уровень</button></div><small>${CS.mode==='shards'?'Дубликат сразу даёт осколки по редкости.':'3 копии = +1★, после ★5 — осколки.'}</small></div>
- ${CCASES.map((c,j)=>`<div class="up"><div class="e">${c.e}</div><div class="t"><b>${c.n}</b><small>${c.w.map((w,i)=>w?`<i class="dt" style="background:${RAR[i].col}"></i>${w}%`:'').join('')}</small></div><div class="case-price"><button class="buy" data-ccase="${j}">💎 ${fmt(c.c)}</button><small>или 🪙 ${fmt(shPrice(c))}</small></div></div>`).join('')}
+ ${CCASES.map((c,j)=>`<div class="up"><div class="e">${c.e}</div><div class="t"><b>${c.n}</b><small>${c.w.map((w,i)=>w?`<i class="dt" style="background:${RAR[i].col}"></i>${w}%`:'').join('')}<i class="dt" style="background:${RAR[5].col}"></i>NFT ${c.nft||0}%</small></div><div class="case-price"><button class="buy" data-ccase="${j}">💎 ${fmt(c.c)}</button><small>или 🪙 ${fmt(shPrice(c))}</small></div></div>`).join('')}
  <div class="chistwrap"><b>История открытий</b>${hist||'<div class="chrow"><small>Пока пусто — открой первый кейс.</small></div>'}</div>
  <p class="note">Кейсы за $MYCR. Дубликаты дают осколки; осколки — на кейсы, крафт и уровни. Чем дороже кейс, тем выше шанс редких образов.</p>`;
  syncCaseList();
@@ -1627,8 +1636,9 @@ const put=(el,t)=>{if(el.textContent!==t)el.textContent=t};
 const mb=$('#mb'),mi=$('#mi');
 function renderSk(){
  const totalStars=Object.keys(CS.lv).reduce((a,k)=>a+((CS.lv[k]||1)-1),0);
- const head=`<div class="skhead"><b>Коллекция Муси</b><small>Собрано: ${S.s.length}/${SK.length} · бонус ×${mult().toFixed(2)} · звёзд: ${totalStars}</small><div class="skstats"><span>🪙 <b>${fmt(Math.floor(CS.shards))}</b> осколков</span><span>🍀 Удача: <b>${CS.pity}</b></span><span>⭐ Уровни: <b>${totalStars}</b></span><span>🖼 NFT: <b>${nftOwned().length}/${NFT_LEN}</b> · +${Math.round(nftFishBonus())}% 🐟 / +${Math.round(nftMineBonus())}% ⛏</span></div><button class="buy" id="tupopen">🔁 Трейд-ап предметов</button></div>`;
- $('#tab-s').innerHTML=head+SK.map((s,k)=>{
+ const head=`<div class="skhead"><b>Коллекция Муси</b><small>Собрано: ${S.s.length}/${SK.length} базовых · бонус ×${mult().toFixed(2)} · звёзд: ${totalStars}</small><div class="skstats"><span>🪙 <b>${fmt(Math.floor(CS.shards))}</b> осколков</span><span>🍀 Удача: <b>${CS.pity}</b></span><span>⭐ Уровни: <b>${totalStars}</b></span><span>🖼 NFT: <b>${nftOwned().length}/${NFT_LEN}</b> · +${Math.round(nftFishBonus())}% 🐟 / +${Math.round(nftMineBonus())}% ⛏</span></div><button class="buy" id="tupopen">🔁 Трейд-ап предметов</button></div>
+ <div class="sktabs" id="skTabs"><button data-sktab="base" class="${skTab==='base'?'on':''}">🎨 Обычные образы</button><button data-sktab="nft" class="${skTab==='nft'?'on':''}">🖼 NFT-образы ${nftOwned().length}/${NFT_LEN}</button></div>`;
+ const base=SK.map((s,k)=>{
   const own=S.s.includes(k),r=RAR[s.r],star=Math.max(1,Math.min(5,CS.lv[k]||1)),cp=CS.cp[k]||0;
   const stars=own?`<div class="stars">${'★'.repeat(star)}${'☆'.repeat(5-star)}</div>`:'';
   let acts='';
@@ -1638,20 +1648,20 @@ function renderSk(){
    if(star<5)acts+=`<button class="buy upbtn" data-copy="${k}"${CS.shards<CRAFT[s.r]?' disabled':''}>Копия ${cp}/${STAR_NEED} · ${fmt(CRAFT[s.r])} 🪙</button>`;
    else acts+='<small>Максимальный уровень ★5</small>';
    acts+=`<small>+${Math.round(r.b*starMul(k)*100)}% к рыбкам · ★${star}</small>`;
-  }else{
-   acts=`<button class="buy" data-craft="${k}"${CS.shards<CRAFT[s.r]?' disabled':''}>Скрафтить · ${fmt(CRAFT[s.r])} 🪙</button><small>Или выпадает из кейсов</small>`;
-  }
+  }else acts=`<button class="buy" data-craft="${k}"${CS.shards<CRAFT[s.r]?' disabled':''}>Скрафтить · ${fmt(CRAFT[s.r])} 🪙</button><small>Или выпадает из обычных кейсов</small>`;
   return `<div class="sc${own?'':' lock'}${S.sel===k?' sel':''}" style="--c:${r.col}"><img src="${PIX(s.i)}" alt="" style="object-position:${pos(s)}${own?'':';filter:grayscale(1) brightness(.5)'}"><span class="rb">${r.n}</span><b>${own?s.n:'???'}</b>${stars}${acts}</div>`;
- }).join('')+`<div class="skhead" style="grid-column:1/-1"><b>🖼 NFT-образы Муси</b><small>Только из крипто-кейсов. Бонусы суммируются и ограничены: +1000% к рыбкам, +200% к майнингу. Сейчас +${Math.round(nftFishBonus())}% / +${Math.round(nftMineBonus())}%.</small></div>`+NFT.map((x,i)=>{
-   const idx=NFT0+i,own=nftOwned().includes(i),r=RAR[x.r],star=nftStar(idx),cp=CS.cp['n'+i]||0;
-   let acts='';
-   if(own){
-    acts=`<button class="buy" data-nftsel="${idx}"${S.sel===idx?' disabled':''}>${S.sel===idx?'Выбран':'Поставить'}</button>`;
-    if(star<5)acts+=`<button class="buy upbtn" data-nftcopy="${idx}"${CS.shards<CRAFT[x.r]?' disabled':''}>Копия ${cp}/${STAR_NEED} · ${fmt(CRAFT[x.r])} 🪙</button>`;
-    acts+=`<small>+${Math.round(x.f*nftStarMul(idx))}% 🐟 · +${Math.round(x.m*nftStarMul(idx))}% ⛏ · ★${star}</small><small>${x.d}</small>`;
-   }else acts=`<small>Выпадает только в крипто-кейсах</small><small>${x.d}</small>`;
-   return `<div class="sc${own?'':' lock'}${S.sel===idx?' sel':''}" style="--c:${r.col}"><img src="${PIX(idx)}" alt=""><span class="rb">${r.n}</span><b>${own?x.n:'???'}</b><div class="stars">${own?'★'.repeat(star)+'☆'.repeat(5-star):'☆☆☆☆☆'}</div>${acts}</div>`;
-  }).join('');
+ }).join('');
+ const nft=NFT.map((x,i)=>{
+  const idx=NFT0+i,own=nftOwned().includes(i),r=RAR[x.r],star=nftStar(idx),cp=CS.cp['n'+i]||0;
+  let acts='';
+  if(own){
+   acts=`<button class="buy" data-nftsel="${idx}"${S.sel===idx?' disabled':''}>${S.sel===idx?'Выбран':'Поставить'}</button>`;
+   if(star<5)acts+=`<button class="buy upbtn" data-nftcopy="${idx}"${CS.shards<CRAFT[x.r]?' disabled':''}>Копия ${cp}/${STAR_NEED} · ${fmt(CRAFT[x.r])} 🪙</button>`;
+   acts+=`<small>+${Math.round(x.f*nftStarMul(idx))}% 🐟 · +${Math.round(x.m*nftStarMul(idx))}% ⛏ · ★${star}</small><small>${x.d}</small>`;
+  }else acts=`<small>Не получено — выбейте из крипто-кейсов</small><small>${x.d}</small>`;
+  return `<div class="sc${own?'':' nftlock'}${S.sel===idx?' sel':''}" style="--c:${r.col}"><img src="${PIX(idx)}" alt=""><span class="rb">${r.n}</span><b>${own?x.n:'???'}</b><div class="stars">${own?'★'.repeat(star)+'☆'.repeat(5-star):'☆☆☆☆☆'}</div>${acts}</div>`;
+ }).join('');
+ $('#tab-s').innerHTML=head+`<div class="skgrid" id="skBase"${skTab==='nft'?' hidden':''}>${base}</div><div class="skgrid" id="skNft"${skTab==='base'?' hidden':''}><div class="skhead" style="grid-column:1/-1"><b>🖼 NFT-образы Муси</b><small>Только из крипто-кейсов. Бонусы суммируются и ограничены: +1000% к рыбкам, +200% к майнингу. Сейчас +${Math.round(nftFishBonus())}% / +${Math.round(nftMineBonus())}%.</small></div>${nft}</div>`;
 }
 const skin=()=>{const s=SKAll[S.sel],r=RAR[s.r],st=root.style;mi.src=PIX(s.i);mi.style.objectPosition=pos(s);st.setProperty('--acc',r.acc);st.setProperty('--oa',r.oa);st.setProperty('--tint',r.tint);document.body.className='r'+s.r;$('#sbd').innerHTML=`<span style="color:${r.col}">●</span> ${s.n} · ${r.n}`;publishTheme()};
 
@@ -1888,6 +1898,7 @@ TUPM.onclick=e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&TUPM.classList.contains('on'))tupClose()});
 
 $('#tab-s').onclick=e=>{
+ const st=e.target.closest('[data-sktab]');if(st){skTab=st.dataset.sktab;snd.ui();renderSk();return}
  if(e.target.closest('#tupopen')){tupOpen();return}
  const c=e.target.closest('[data-craft]');if(c){craftItem(+c.dataset.craft);return}
  const u=e.target.closest('[data-copy]');if(u){buyCopy(+u.dataset.copy);return}
