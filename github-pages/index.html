@@ -309,6 +309,7 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 .clist div{position:relative;border:3px solid var(--c);border-radius:12px;overflow:hidden;width:64px;flex:none}
 .clist img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 30%;display:block}
 .clist i{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);font-size:10px;font-style:normal;text-align:center;color:#fff}
+.clist div.nftwin,.it.nftwin{box-shadow:0 0 12px 3px var(--acc),inset 0 0 0 2px #fff;transform:scale(1.04)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 /* ===== Комбо за быстрые клики ===== */
 .combo{display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:90vw;margin:0 auto 8px;padding:6px 14px;border-radius:99px;background:var(--card);box-shadow:var(--sh),0 0 18px rgba(255,140,0,.35);font-weight:900;animation:cpulse .7s ease-in-out infinite}
@@ -851,10 +852,10 @@ const CASES=[
 {n:'Кейс Муси-бога',e:'👑🔥',c:1e15,w:[0,0,18,55,25.5,1.5]}];
 /* Кейсы за $MYCR — живут в крипто-разделе на отдельной вкладке. */
 const CCASES=[
-{n:'Genesis',e:'🧱',c:100,w:[70,24,5.2,.7,.1,0],nft:.5,nftPool:[0,1,3,4,6,7]},
-{n:'Protocol',e:'⚙️',c:1e3,w:[48,32,15,4.2,.75,.05],nft:1,nftPool:[0,1,2,3,4,5,6,7,10]},
-{n:'Neural',e:'🧠',c:1e4,w:[24,32,28,12,3.6,.4],nft:2,nftPool:[2,5,8,9,10,11]},
-{n:'Singularity',e:'🌀',c:1e5,w:[8,20,36,24,10,2],nft:4,nftPool:[11,12,13,14]}];
+{n:'Genesis',e:'🧱',c:100,w:[70,24,5.2,.7,.1,0],nft:1,nftPool:[0,1,3,4,6,7]},
+{n:'Protocol',e:'⚙️',c:1e3,w:[48,32,15,4.2,.75,.05],nft:2,nftPool:[0,1,2,3,4,5,6,7,10]},
+{n:'Neural',e:'🧠',c:1e4,w:[24,32,28,12,3.6,.4],nft:5,nftPool:[2,5,8,9,10,11]},
+{n:'Singularity',e:'🌀',c:1e5,w:[8,20,36,24,10,2],nft:10,nftPool:[11,12,13,14]}];
 const TT=[[0,'Котёнок'],[500,'Мурлыка'],[5e3,'Домашний лев'],[5e4,'Королева подоконника'],[5e5,'Повелительница дивана'],[5e6,'Хозяйка всего дома'],[5e8,'Легенда мира кошек']];
 const LV=[0,50,200,800,3e3,1e4,4e4,1.5e5,6e5,2.5e6,1e7,4e7,1.5e8,6e8,2.5e9,1e10,4e10,1.5e11,6e11,2.5e12,1e13,4e13,1.5e14,6e14,2.5e15,1e16];
 const mlvl=()=>{let l=1;for(let i=1;i<LV.length;i++){if(S.t>=LV[i])l=i+1;else break}return l};
@@ -1932,12 +1933,20 @@ $('#wcrypto').onclick=e=>{
  const p=e.target.closest('[data-cnft]');if(p){openNftPreview(+p.dataset.cnft);return}
  const b=e.target.closest('[data-ccase]');if(b)openModal(+b.dataset.ccase,true);
 };
-function roll(c,batch,crypto){batch=batch||1;const w=c.w.slice();if(w[4])w[4]/=1+(batch-1)*.35;if(w[5])w[5]/=1+(batch-1)*.6;
+let nftGuarantee=0;
+function roll(c,batch,crypto){
+ if(crypto&&nftGuarantee>0){
+  nftGuarantee--;
+  const pool=Array.isArray(c.nftPool)&&c.nftPool.length?c.nftPool:[...Array(NFT_LEN).keys()];
+  return NFT0+pool[Math.floor(Math.random()*pool.length)];
+ }
+ batch=batch||1;const w=c.w.slice();if(w[4])w[4]/=1+(batch-1)*.35;if(w[5])w[5]/=1+(batch-1)*.6;
  /* Навыки удачи повышают шансы редких предметов во всех кейсах */
  for(let r=3;r<=5;r++)if(w[r])w[r]*=luckRare();
  if(w[3])w[3]*=luckLeg();
  /* «Удача Муси» работает только в кейсах за $MYCR */
- if(crypto){w[3]*=1+Math.min(CS.pity,30)*.06;w[6]=Math.max(0,(c.nft||0))/(1+(batch-1)*.5)}
+ /* NFT-шанс не делится на число кейсов: в пачке из 10 он остаётся таким же. */
+ if(crypto){w[3]*=1+Math.min(CS.pity,30)*.06;w[6]=Math.max(0,c.nft||0)}
  let x=Math.random()*w.reduce((a,b)=>a+b,0),r=0;for(;r<w.length-1;r++){x-=w[r];if(x<0)break}
  if(r===6){const pool=Array.isArray(c.nftPool)&&c.nftPool.length?c.nftPool:[...Array(NFT_LEN).keys()];return NFT0+pool[Math.floor(Math.random()*pool.length)]}
  return pick(SKAll.map((s,i)=>i).filter(i=>!isNft(i)&&SKAll[i].r===r))}
@@ -2071,17 +2080,17 @@ function end(){resetCaseZoom();freeGift=null;freeMode=0;$('#cagain').hidden=fals
 function bindEnd(best){$('#cw').hidden=false;$('#cw').textContent='⭐ Выбрать лучшую';$('#cw').onclick=()=>{if(best!==null&&S.s.includes(best)){S.sel=best;skin();save()}end()};$('#cc').onclick=end}
 const RS=['Класс','Необ','Ред','Лег','Аркана','Секрет'];
 function makeList(res){
- const top=res.slice().sort((a,b)=>SK[b.w].r-SK[a.w].r),show=top.slice(0,120);
- $('#clist').innerHTML=show.map(o=>{const r=RAR[SKAll[o.w].r],tag=cKind==='fish'?(o.had?'дубль':RS[SKAll[o.w].r]):(!o.had?RS[SKAll[o.w].r]:(o.shards?'+'+fmt(o.shards)+' 🪙':(o.leveled?'★'+o.newLv:'копия')));return `<div style="--c:${r.col}"><img src="${PIX(SKAll[o.w].i)}" alt="" style="object-position:${pos(SKAll[o.w])}"><i>${tag}</i></div>`}).join('')+(top.length>show.length?`<p class="note">и ещё ${top.length-show.length}</p>`:'');
+ const top=res.slice().sort((a,b)=>SKAll[b.w].r-SKAll[a.w].r),show=top.slice(0,120);
+ $('#clist').innerHTML=show.map(o=>{const r=RAR[SKAll[o.w].r],nft=isNft(o.w),tag=cKind==='fish'?(o.had?'дубль':RS[SKAll[o.w].r]):(!o.had?(nft?'NFT':RS[SKAll[o.w].r]):(o.shards?'+'+fmt(o.shards)+' 🪙':(nft?'NFT ★'+o.newLv:(o.leveled?'★'+o.newLv:'копия'))));return `<div class="${nft?'nftwin':''}" style="--c:${r.col}"><img src="${PIX(SKAll[o.w].i)}" alt="" style="object-position:${pos(SKAll[o.w])}"><i>${tag}</i></div>`}).join('')+(top.length>show.length?`<p class="note">и ещё ${top.length-show.length}</p>`:'');
 }
 function bestMusya(res){
- const rolled=res&&res.reduce((a,o)=>SKAll[o.w].r>SK[a.w].r?o:a,res[0]);
+ const rolled=res&&res.reduce((a,o)=>SKAll[o.w].r>SKAll[a.w].r?o:a,res[0]);
  if(rolled&&S.s.includes(rolled.w))return rolled.w;
  return S.s.slice().sort((a,b)=>SK[b].r-SK[a].r||((CS.lv[b]||1)-(CS.lv[a]||1)))[0]||S.s[0];
 }
 function finish(res,n){
  resetCaseZoom();
- const best=res.reduce((a,o)=>SKAll[o.w].r>SK[a.w].r?o:a,res[0]),br=RAR[SKAll[best.w].r];
+ const best=res.reduce((a,o)=>SKAll[o.w].r>SKAll[a.w].r?o:a,res[0]),br=RAR[SKAll[best.w].r];
  $('#cri').src=PIX(SKAll[best.w].i);$('#cri').style.objectPosition=pos(SKAll[best.w]);$('#cres').style.setProperty('--c',br.col);
  if(cKind==='fish'){
   let news=0,refund=0;res.forEach(o=>{if(o.had)refund+=o.dup;else news++});
@@ -2101,7 +2110,8 @@ function finish(res,n){
   else $('#crt').innerHTML=`Дубликат! Копия ${CS.cp[skinLvKey(o.w)]||0}/${STAR_NEED} до ★${(CS.lv[skinLvKey(o.w)]||1)+1}`;
  }else{
   $('#crn').innerHTML=`<span style="color:${br.col}">${n} кейсов</span>`;
-  $('#crt').textContent=`Новых: ${news} · дублей: ${n-news} · 🪙 +${fmt(totalSh)}${levels?' · ★ +'+levels:''}`;
+  const nftBest=isNft(best.w)?NFT[nftNum(best.w)]:null;
+  $('#crt').innerHTML=`Новых: ${news} · дублей: ${n-news} · 🪙 +${fmt(totalSh)}${levels?' · ★ +'+levels:''}`+(nftBest?`<br><b style="color:#ffd166">🖼 ${nftBest.n} — +${nftBest.f}% 🐟 · +${nftBest.m}% ⛏</b>`:'');
   makeList(res);
  }
  $('#cw').hidden=false;$('#cw').textContent='⭐ Выбрать лучшую';
@@ -2114,7 +2124,7 @@ function playSpin(res,n,c){
  if(skip){snd.win(top);finish(res,n);return}
  if(n===1){
    const win=res[0].w,IX=42,done={v:0};$('#cvp').hidden=false;$('#ch').textContent=c.n;
-  st.innerHTML=Array.from({length:50},(_,i)=>{const k=i===IX?win:roll(c,n,cKind==='crypto');return `<div class="it" style="--c:${RAR[SK[k].r].col}"><img src="${PIX(SK[k].i)}" style="object-position:${pos(SK[k])}" alt=""></div>`}).join('');
+  st.innerHTML=Array.from({length:50},(_,i)=>{const k=i===IX?win:roll(c,n,cKind==='crypto');return `<div class="it${isNft(k)?' nftwin':''}" style="--c:${RAR[SKAll[k].r].col}"><img src="${PIX(SKAll[k].i)}" style="object-position:${pos(SKAll[k])}" alt=""></div>`}).join('');
   /* Центр считаем по ширине самого .vp, а не окна: на планшетах/ПК они различаются,
      из-за чего указатель мог остановиться на одной карточке, а выпадала другая. */
   const vp=st.parentElement,vw=vp.clientWidth,first=st.firstElementChild,winEl=st.children[IX];
@@ -2122,7 +2132,7 @@ function playSpin(res,n,c){
   const capW=Math.min(20,iw*.18),winCenter=winEl?winEl.offsetLeft+winEl.offsetWidth/2:IX*iw+iw/2;
   st.style.transition='none';st.style.transform='translateX(0)';void st.offsetWidth;st.style.transition='transform 4.8s cubic-bezier(.1,.55,.1,1)';st.style.transform=`translateX(${vw/2-winCenter+rnd(-capW,capW)}px)`;
   let last=-1;(function f(){if(done.v)return;const m=new DOMMatrix(getComputedStyle(st).transform).m41,k=Math.floor((vw/2-m-iw/2)/iw);if(k!==last){last=k;snd.tick()}requestAnimationFrame(f)})();
-  setTimeout(()=>{done.v=1;$('#cvp').hidden=true;snd.win(SK[win].r);finish(res,1)},5000);return}
+  setTimeout(()=>{done.v=1;$('#cvp').hidden=true;snd.win(SKAll[win].r);finish(res,1)},5000);return}
  let i=0;$('#cres').hidden=false;$('#crow').hidden=true;$('#crn').textContent='';$('#crt').textContent='';
  (function step(){const o=res[i],s=SKAll[o.w],r=RAR[s.r];$('#cri').src=PIX(s.i);$('#cri').style.objectPosition=pos(s);$('#cres').style.setProperty('--c',r.col);$('#crn').innerHTML=`<span style="color:${r.col}">${s.n}</span>`;$('#crt').textContent=`${i+1} / ${n} · ${o.had?'дубль':'новый образ'}`;snd.tick();if(++i<n)setTimeout(step,320);else setTimeout(()=>{snd.win(top);finish(res,n)},400)})();
 }
@@ -2154,6 +2164,7 @@ cgo.onclick=()=>{
   if(pay==='shards')CS.shards-=cost;else{S.mysr-=cost;bump('mycrSpent',cost)}
  }
  S.op=(S.op||0)+n;bump('myCases',n);if(freeMode)consumeGift(n);
+ nftGuarantee=n>=10?1:0;
  const res=[];
  for(let i=0;i<n;i++){
   const w=roll(c,n,true),r=SKAll[w].r,had=ownSkin(w);
@@ -2166,7 +2177,8 @@ cgo.onclick=()=>{
   if(r>=3)CS.pity=0;else if(had)CS.pity=Math.min(50,CS.pity+1);
   res.push({w,had,shards,leveled,newLv});
  }
- const best=res.reduce((a,o)=>SKAll[o.w].r>SK[a.w].r?o:a,res[0]);
+ nftGuarantee=0;
+  const best=res.reduce((a,o)=>SKAll[o.w].r>SKAll[a.w].r?o:a,res[0]);
  const totalSh=res.reduce((a,o)=>a+o.shards,0),dups=res.filter(o=>o.had).length,lvUps=res.filter(o=>o.leveled).length;
  CS.hist.unshift({t:Date.now(),c:curCase,w:best.w,dup:dups,sh:totalSh,lv:lvUps});
  CS.hist=CS.hist.slice(0,40);
