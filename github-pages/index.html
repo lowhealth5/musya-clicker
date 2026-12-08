@@ -204,6 +204,15 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 .dupbar .seg button{font-size:11px;padding:7px 6px}
 .case-price{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .case-price small{font-size:10.5px;color:var(--mute);font-weight:800}
+.ccase-tech{border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);background:linear-gradient(135deg,rgba(255,255,255,.06),transparent),var(--card)}
+.ccase-tech .e{filter:drop-shadow(0 0 8px var(--acc));font-size:26px}
+.case-nft{display:block;margin-top:3px;color:var(--acc)!important;font-size:10px!important;font-weight:900}
+.ccase-prev{margin-top:5px;border:1px solid var(--acc);background:transparent;color:var(--ink);border-radius:9px;padding:5px 8px;font:inherit;font-size:10.5px;font-weight:800;touch-action:manipulation}
+.nftprev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;width:100%;max-height:56vh;overflow-y:auto}
+.nftprev-grid div{text-align:center;border:2px solid var(--acc);border-radius:12px;padding:6px;background:rgba(127,127,127,.12);overflow:hidden}
+.nftprev-grid img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px;display:block}
+.nftprev-grid b{display:block;font-size:10px;margin-top:4px;overflow-wrap:anywhere}
+.nftprev-grid small{display:block;font-size:9px;color:var(--mute)}
 .chistwrap{grid-column:1/-1;background:var(--card);border-radius:18px;padding:12px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:6px}
 .chistwrap>b{font-size:14px}
 .chrow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border-radius:12px;padding:7px 9px}
@@ -640,6 +649,7 @@ button,input,select,textarea{border-radius:12px}
 <canvas id="cursorTrail"></canvas>
 <div class="setm" id="accm"><div class="setbox"><h3>👤 Аккаунт Муси</h3><div id="accmBody"></div><button class="sclose" id="accmClose">Закрыть</button></div></div>
 <div class="setm" id="notm"><div class="setbox"><h3>🔔 Уведомления</h3><div id="notmBody" style="display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto"></div><div class="accline"><button class="copen" id="notReadAll">Прочитать все</button><button class="alt" id="notHistory">История</button><button class="alt" id="notClear">Очистить</button></div><button class="sclose" id="notmClose">Закрыть</button></div></div>
+<div class="setm" id="nftprev"><div class="setbox"><h3>🖼 Возможные NFT</h3><p class="note" id="nftprevInfo"></p><div class="nftprev-grid" id="nftprevGrid"></div><button class="sclose" id="nftprevClose">Закрыть</button></div></div>
 <div class="setm" id="lbmod"><div class="setbox"><h3>🏆 Таблица лидеров</h3><div class="lbtabs" id="lbTabs"></div><div id="lbBody" style="max-height:58vh;overflow-y:auto"><p class="note">Загрузка…</p></div><button class="sclose" id="lbClose">Закрыть</button></div></div>
 <div class="loadveil" id="loadveil" hidden>🐱 Загружаем прогресс из базы…</div>
 <div class="ntoasts" id="ntoasts"></div>
@@ -841,10 +851,10 @@ const CASES=[
 {n:'Кейс Муси-бога',e:'👑🔥',c:1e15,w:[0,0,18,55,25.5,1.5]}];
 /* Кейсы за $MYCR — живут в крипто-разделе на отдельной вкладке. */
 const CCASES=[
-{n:'Рыбный кейс',e:'🐟',c:100,w:[70,24,5.2,.7,.1,0],nft:.5},
-{n:'Кейс Муси',e:'🐱',c:1e3,w:[48,32,15,4.2,.75,.05],nft:1},
-{n:'Золотой кейс',e:'🏆',c:1e4,w:[24,32,28,12,3.6,.4],nft:2},
-{n:'Блокчейн-кейс',e:'⛓️',c:1e5,w:[8,20,36,24,10,2],nft:4}];
+{n:'Genesis',e:'🧱',c:100,w:[70,24,5.2,.7,.1,0],nft:.5,nftPool:[0,1,3,4,6,7]},
+{n:'Protocol',e:'⚙️',c:1e3,w:[48,32,15,4.2,.75,.05],nft:1,nftPool:[0,1,2,3,4,5,6,7,10]},
+{n:'Neural',e:'🧠',c:1e4,w:[24,32,28,12,3.6,.4],nft:2,nftPool:[2,5,8,9,10,11]},
+{n:'Singularity',e:'🌀',c:1e5,w:[8,20,36,24,10,2],nft:4,nftPool:[11,12,13,14]}];
 const TT=[[0,'Котёнок'],[500,'Мурлыка'],[5e3,'Домашний лев'],[5e4,'Королева подоконника'],[5e5,'Повелительница дивана'],[5e6,'Хозяйка всего дома'],[5e8,'Легенда мира кошек']];
 const LV=[0,50,200,800,3e3,1e4,4e4,1.5e5,6e5,2.5e6,1e7,4e7,1.5e8,6e8,2.5e9,1e10,4e10,1.5e11,6e11,2.5e12,1e13,4e13,1.5e14,6e14,2.5e15,1e16];
 const mlvl=()=>{let l=1;for(let i=1;i<LV.length;i++){if(S.t>=LV[i])l=i+1;else break}return l};
@@ -1162,7 +1172,7 @@ function renderCases(){
   <div class="cstat"><span>🍀 Удача Муси</span><b id="kpity">${CS.pity}</b><small id="kpityb">+${Math.round(Math.min(CS.pity,30)*6)}% к легендарке</small></div>
  </div>
  <div class="dupbar"><span>Дубликаты:</span><div class="seg" id="cdup"><button data-dup="shards" class="${CS.mode==='shards'?'on':''}">🪙 в осколки</button><button data-dup="lvl" class="${CS.mode==='lvl'?'on':''}">⭐ в уровень</button></div><small>${CS.mode==='shards'?'Дубликат сразу даёт осколки по редкости.':'3 копии = +1★, после ★5 — осколки.'}</small></div>
- ${CCASES.map((c,j)=>`<div class="up"><div class="e">${c.e}</div><div class="t"><b>${c.n}</b><small>${c.w.map((w,i)=>w?`<i class="dt" style="background:${RAR[i].col}"></i>${w}%`:'').join('')}<i class="dt" style="background:${RAR[5].col}"></i>NFT ${c.nft||0}%</small></div><div class="case-price"><button class="buy" data-ccase="${j}">💎 ${fmt(c.c)}</button><small>или 🪙 ${fmt(shPrice(c))}</small></div></div>`).join('')}
+ ${CCASES.map((c,j)=>`<div class="up ccase-tech"><div class="e">${c.e}</div><div class="t"><b>${c.n}</b><small>${c.w.map((w,i)=>w?`<i class="dt" style="background:${RAR[i].col}"></i>${w}%`:'').join('')}<i class="dt" style="background:${RAR[5].col}"></i>NFT ${c.nft||0}%</small><small class="case-nft">🖼 Внутри могут быть NFT-образы Муси</small><button class="ccase-prev" data-cnft="${j}">Возможные награды →</button></div><div class="case-price"><button class="buy" data-ccase="${j}">💎 ${fmt(c.c)}</button><small>или 🪙 ${fmt(shPrice(c))}</small></div></div>`).join('')}
  <div class="chistwrap"><b>История открытий</b>${hist||'<div class="chrow"><small>Пока пусто — открой первый кейс.</small></div>'}</div>
  <p class="note">Кейсы за $MYCR. Дубликаты дают осколки; осколки — на кейсы, крафт и уровни. Чем дороже кейс, тем выше шанс редких образов.</p>`;
  syncCaseList();
@@ -1907,8 +1917,19 @@ $('#tab-s').onclick=e=>{
  const b=e.target.closest('[data-k]');if(!b)return;const j=+b.dataset.k;if(!S.s.includes(j))return;S.sel=j;snd.ui();skin();save();renderSk();
 };
 $('#tab-k').onclick=e=>{const b=e.target.closest('[data-case]');if(b)openModal(+b.dataset.case,false)};
+function openNftPreview(j){
+ const c=CCASES[j];if(!c)return;
+ const pool=Array.isArray(c.nftPool)?c.nftPool:[];
+ const info=$('#nftprevInfo');if(info)info.textContent=`${c.n} · шанс NFT ${c.nft||0}% · доступно ${pool.length} вариантов`;
+ const grid=$('#nftprevGrid');if(grid)grid.innerHTML=pool.map(i=>`<div><img src="${PIX(NFT0+i)}" alt=""><b>${NFT[i].n}</b><small>${RAR[NFT[i].r].n} · +${NFT[i].f}% 🐟 · +${NFT[i].m}% ⛏</small></div>`).join('')||'<p class="note">Для этого кейса NFT не предусмотрены.</p>';
+ $('#nftprev').classList.add('on');snd.ui();
+}
+$('#nftprevClose').onclick=()=>$('#nftprev').classList.remove('on');
+$('#nftprev').onclick=e=>{if(e.target===$('#nftprev'))$('#nftprev').classList.remove('on')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#nftprev').classList.remove('on')});
 $('#wcrypto').onclick=e=>{
  const d=e.target.closest('[data-dup]');if(d){CS.mode=d.dataset.dup;saveCS();renderCases();snd.ui();return}
+ const p=e.target.closest('[data-cnft]');if(p){openNftPreview(+p.dataset.cnft);return}
  const b=e.target.closest('[data-ccase]');if(b)openModal(+b.dataset.ccase,true);
 };
 function roll(c,batch,crypto){batch=batch||1;const w=c.w.slice();if(w[4])w[4]/=1+(batch-1)*.35;if(w[5])w[5]/=1+(batch-1)*.6;
@@ -1918,7 +1939,7 @@ function roll(c,batch,crypto){batch=batch||1;const w=c.w.slice();if(w[4])w[4]/=1
  /* «Удача Муси» работает только в кейсах за $MYCR */
  if(crypto){w[3]*=1+Math.min(CS.pity,30)*.06;w[6]=Math.max(0,(c.nft||0))/(1+(batch-1)*.5)}
  let x=Math.random()*w.reduce((a,b)=>a+b,0),r=0;for(;r<w.length-1;r++){x-=w[r];if(x<0)break}
- if(r===6)return NFT0+Math.floor(Math.random()*NFT_LEN);
+ if(r===6){const pool=Array.isArray(c.nftPool)&&c.nftPool.length?c.nftPool:[...Array(NFT_LEN).keys()];return NFT0+pool[Math.floor(Math.random()*pool.length)]}
  return pick(SKAll.map((s,i)=>i).filter(i=>!isNft(i)&&SKAll[i].r===r))}
 /* --- Мобильный зум в окне кейсов -------------------------------------------
    Safari зумирует страницу при фокусе на поле <16px — поле уже 16px,

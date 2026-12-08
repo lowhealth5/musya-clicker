@@ -953,7 +953,7 @@ async function loadLogs(){const r=await req('logs');if(!r.ok)return;
 }
 /* Списки для выдач */
 const fishCases=['Кейс новичка','Домашний кейс','Лунный кейс','Королевский кейс','Кейс Аркана','Кейс галактики','Кейс вселенной','Кейс легенд','Кейс вечности','Кейс Муси-бога'];
-const cryptoCases=['Рыбный кейс','Кейс Муси','Золотой кейс','Блокчейн-кейс'];
+const cryptoCases=['Genesis','Protocol','Neural','Singularity'];
 const caseOpts=fishCases.map((n,i)=>`<option value="f${i}">🐟 ${n}</option>`).join('')+cryptoCases.map((n,i)=>`<option value="c${i}">💎 ${n}</option>`).join('');
 $('#gCase').innerHTML=caseOpts;$('#pCase').innerHTML=caseOpts;
 $('#gItem').innerHTML=Array.from({length:27},(_,i)=>`<option value="${i}">${i}: ${SKN[Math.min(5,Math.floor(i/4.5))]} ${i+1}</option>`).join('');
