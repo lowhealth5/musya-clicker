@@ -10,12 +10,15 @@ function sessionCookie(req: Request, value: string): string {
   return `${NAME}=${value}; HttpOnly; SameSite=${sameSite(req)}; Path=/; Max-Age=${value ? AGE : 0};${secureCookie(req)}`;
 }
 const n = (v: any): number => { const x = Number(v); return isFinite(x) ? x : 0; };
+/* Максимум награды — только граница безопасного целого числа JS.
+   Раньше промокоды и подарки тихо урезались до 1 млрд. */
+const MAX_REWARD = Number.MAX_SAFE_INTEGER;
 const confirmAdmin = (v: any): boolean => v === true || v === '1' || v === 'true';
 /* Награда промокода — те же типы, что и в блоке «Награды». */
 function cleanPromoReward(raw: any): any | null {
   const r = raw || {}, kind = String(r.kind || '');
   if (!['fish', 'mycr', 'shard', 'soul', 'case', 'item', 'skin', 'nft', 'boost', 'achievement'].includes(kind)) return null;
-  const out: any = { kind, amount: Math.max(1, Math.min(1e9, Math.floor(n(r.amount) || 1))) };
+  const out: any = { kind, amount: Math.max(1, Math.min(MAX_REWARD, Math.floor(n(r.amount) || 1))) };
   if (kind === 'case') {
     out.caseKind = r.caseKind === 'crypto' ? 'crypto' : 'fish';
     out.caseIndex = Math.max(0, Math.min(9, Math.floor(n(r.caseIndex))));
@@ -222,7 +225,7 @@ Deno.serve(async (req: Request) => {
       if (!t) return json({ error: 'Игрок не найден' }, 404, h);
       const reward = b.reward;
       if (!reward || !['fish', 'mycr', 'shard', 'soul', 'item', 'skin', 'nft', 'case', 'achievement', 'boost'].includes(reward.kind)) return json({ error: 'Неизвестная награда' }, 400, h);
-      if (n(reward.amount) > 1e12) return json({ error: 'Слишком большое количество' }, 400, h);
+      if (n(reward.amount) > MAX_REWARD) return json({ error: 'Слишком большое количество' }, 400, h);
       applyGameReward(t.state, reward);
       await saveTarget(t, t.state);
       await syncTarget(t, t.state);
@@ -444,7 +447,7 @@ Deno.serve(async (req: Request) => {
       if (!a) return json({ error: 'Аккаунт не найден' }, 404, h);
       const reward = b.reward;
       if (!reward || !['fish', 'mycr', 'shard', 'soul', 'item', 'skin', 'nft', 'case'].includes(reward.kind)) return json({ error: 'Неверная награда' }, 400, h);
-      if (n(reward.amount) < 1 || n(reward.amount) > 1e9) return json({ error: 'Неверное количество' }, 400, h);
+      if (n(reward.amount) < 1 || n(reward.amount) > MAX_REWARD) return json({ error: 'Неверное количество' }, 400, h);
       const rows = await dbJson('/rest/v1/gifts', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
         body: JSON.stringify({

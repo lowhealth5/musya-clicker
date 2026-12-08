@@ -13,6 +13,7 @@ const TOTAL_SKINS = 27;
 const GIFT_LEVEL = 10;
 const MAX_STATE = 900000;
 const RESET_CAP = 10; // максимум +50% к покупке $MYCR
+const MAX_REWARD = Number.MAX_SAFE_INTEGER; // награды админки не урезаем до 1 млрд
 
 const num = (v: any): number => { const n = Number(v); return isFinite(n) ? n : 0; };
 const LV = [0, 50, 200, 800, 3e3, 1e4, 4e4, 1.5e5, 6e5, 2.5e6, 1e7, 4e7, 1.5e8, 6e8, 2.5e9, 1e10, 4e10, 1.5e11, 6e11, 2.5e12, 1e13, 4e13, 1.5e14, 6e14, 2.5e15, 1e16];
@@ -123,21 +124,27 @@ async function saveMarket(m: any): Promise<void> {
     })
   });
 }
-async function tickMarket(m: any, drift: boolean): Promise<any> {
+function decayMarket(m: any): void {
   const now = Date.now(), prev = Date.parse(m.updated_at || new Date().toISOString()) || now;
   const decay = Math.exp(-Math.max(0, now - prev) / MKT_TAU);
   m.buy_volume = num(m.buy_volume) * decay;
   m.sell_volume = num(m.sell_volume) * decay;
   m.price = clampPrice(num(m.price) || 1);
   m.history = Array.isArray(m.history) ? m.history.slice(-180) : [];
+}
+async function tickMarket(m: any, drift: boolean): Promise<any> {
+  decayMarket(m);
+  const now = Date.now();
   if (drift && now - Date.parse(m.last_drift_at || 0) > 30000) {
     /* Естественное колебание заметно слабее влияний игроков. */
     m.price = clampPrice(m.price * (1 + (Math.random() - .5) * .004));
     m.last_drift_at = new Date(now).toISOString();
     m.history.push([now, Math.round(m.price * 100000) / 100000]);
     m.history = m.history.slice(-180);
+    await saveMarket(m);
   }
-  await saveMarket(m);
+  /* Опросы market_get идут каждые 2,5 с у каждого игрока: если писать цену
+     на каждый опрос, свежая сделка могла откатиться старой записью. */
   return m;
 }
 const marketView = (m: any) => ({
@@ -339,23 +346,23 @@ Deno.serve(async (req: Request) => {
       if (!(amount > 0) || amount > 1e12) return json({ error: 'bad amount' }, 400, h);
       const sess = await accountSession(req);
       const pid = await playerId(req);
+      let m = await marketRow();
+      decayMarket(m);
       const rows = await dbJson('/rest/v1/market_trades?on_conflict=id', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Prefer': 'resolution=ignore-duplicates,return=representation' },
-        body: JSON.stringify([{ id, side, amount, price: num((await marketRow()).price) || 1, player_id: pid, account_id: sess?.sub || null }])
+        body: JSON.stringify([{ id, side, amount, price: m.price, player_id: pid, account_id: sess?.sub || null }])
       });
-      let m = await marketRow();
-      m = await tickMarket(m, false);
       if (Array.isArray(rows) && rows.length) {
-        /* Чем больше сделка, тем сильнее курс. Логарифм не даёт одной сделке
-           улететь в бесконечность, а общий объём торгов слегка гасит влияние. */
-        const liquidity = 5000 + num(m.buy_volume) + num(m.sell_volume);
-        const damp = Math.min(1, Math.sqrt(50000 / liquidity));
-        const impact = Math.min(.3, Math.log10(1 + amount) / 20 * damp);
+        /* Влияние зависит только от размера и стороны сделки: покупка поднимает
+           курс, продажа снижает. Раньше объём предыдущей покупки почти полностью
+           гасил последующие продажи, и курс залипал на высоком значении. */
+        const impact = Math.min(.2, Math.log10(1 + amount) / 30);
         m.price = clampPrice(side === 'buy' ? m.price * (1 + impact) : m.price / (1 + impact));
         if (side === 'buy') m.buy_volume = num(m.buy_volume) + amount;
         else m.sell_volume = num(m.sell_volume) + amount;
         m.history.push([Date.now(), Math.round(m.price * 100000) / 100000]);
         m.history = m.history.slice(-180);
+        /* Одна запись за сделку: опросы market_get больше не перезаписывают курс. */
         await saveMarket(m);
       }
       return json(marketView(m), 200, h);
@@ -497,7 +504,7 @@ Deno.serve(async (req: Request) => {
       const reward = body.reward;
       if (!reward || !['fish', 'mycr', 'case', 'item', 'shard', 'soul'].includes(reward.kind)) return json({ error: 'Неверный подарок' }, 400, h);
       const amount = Math.floor(num(reward.amount));
-      if (amount < 1 || amount > 1e9) return json({ error: 'Неверное количество' }, 400, h);
+      if (amount < 1 || amount > MAX_REWARD) return json({ error: 'Неверное количество' }, 400, h);
       if (reward.kind === 'fish' && num(st[K_MAIN].c) < amount) return json({ error: 'Не хватает рыбок' }, 400, h);
       if (reward.kind === 'mycr' && num(st[K_MAIN].mysr) < amount) return json({ error: 'Не хватает $MYCR' }, 400, h);
       if (reward.kind === 'shard' && num(st[K_CASES].shards) < amount) return json({ error: 'Не хватает осколков' }, 400, h);
