@@ -23,8 +23,11 @@ function cleanState(raw: any): any {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
   const s: any = {};
   for (const k of Object.keys(raw)) {
-    if (k.length > 60 || raw[k] === undefined) continue;
-    s[k] = raw[k];
+    const v = raw[k];
+    /* Снимок состоит только из объектов: строка/массив/null в одном поле
+       раньше роняли вход и загрузку прогресса целиком. */
+    if (k.length > 60 || !v || typeof v !== 'object' || Array.isArray(v)) continue;
+    s[k] = v;
   }
   if (JSON.stringify(s).length > MAX_STATE) throw new Error('Слишком большой прогресс');
   return s;
