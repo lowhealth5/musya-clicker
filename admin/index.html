@@ -405,16 +405,24 @@ const dt=t=>{if(!t)return '—';const d=new Date(t);return isNaN(d)?'—':d.toLo
 async function req(action,body){
  if(ADM_ROLE==='moderator'&&!MODERATOR_ACTIONS.has(action))return {ok:false,error:'Недостаточно прав'};
  if(!window.MUSYA_API||!/^https?:$/.test(location.protocol))return {ok:false,offline:true,error:'local'};
- const r=await fetch(api+'?action='+action,{method:body?'POST':'GET',credentials:'include',headers:{'X-Musya-Session':getATok(),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);
+ let r;
+ try{r=await fetch(api+'?action='+action,{method:body?'POST':'GET',credentials:'include',signal:ctl.signal,headers:{'X-Musya-Session':getATok(),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined})}
+ catch(e){clearTimeout(timer);return {ok:false,offline:true,error:'Сервер недоступен'}}
  if(r.status===401&&action!=='login'&&action!=='me'){
    setATok('');
    if($('#panel')&&!$('#panel').hidden){$('#panel').hidden=true;$('#login').hidden=false;$('#loginMsg').textContent='Сессия истекла — войдите ещё раз'}
   }
- return r.json().catch(()=>({error:'bad response'}));
+ const out=await r.json().catch(()=>({error:'bad response'}));
+ clearTimeout(timer);
+ return out;
 }
 async function boot(){
- const me=await req('me');
- if(me.ok){ADM_ROLE=me.role||'admin';document.body.dataset.role=ADM_ROLE;showPanel();await loadAll()}else{$('#login').hidden=false;$('#panel').hidden=true}
+ try{
+  const me=await req('me');
+  if(me.ok){ADM_ROLE=me.role||'admin';document.body.dataset.role=ADM_ROLE;showPanel();await loadAll()}
+  else{$('#login').hidden=false;$('#panel').hidden=true;if(me.error&&!me.offline)$('#loginMsg').textContent=me.error}
+ }catch(e){console.error('[Муся-админ] ошибка запуска:',e);$('#login').hidden=false;$('#panel').hidden=true;$('#loginMsg').textContent='Не удалось связаться с сервером — попробуйте ещё раз'}
 }
 function showPanel(){$('#login').hidden=true;$('#panel').hidden=false}
 $('#loginForm').onsubmit=async e=>{

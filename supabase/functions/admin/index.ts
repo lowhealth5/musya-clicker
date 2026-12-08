@@ -1,4 +1,4 @@
-import { accountCookie, applyGameReward, cors, cookie, dbFetch, dbJson, dbOne, encVal, json, logAdmin, normalizePromoCode, sameSite, secureCookie, sha256, sign, validPromoCode, verify } from '../_shared.ts';
+import { accountCookie, applyGameReward, cookies, cors, dbFetch, dbJson, dbOne, encVal, json, logAdmin, normalizePromoCode, sameSite, secureCookie, sha256, sign, validPromoCode, verifyAny } from '../_shared.ts';
 import { censorNick } from '../_profanity.ts';
 
 const NAME = 'musya_admin';
@@ -113,7 +113,7 @@ Deno.serve(async (req: Request) => {
   const action = new URL(req.url).searchParams.get('action') || 'me';
   /* На телефонах сторонние cookie часто блокируются — дополнительно принимаем
      токен из заголовка, как это уже делает игровая часть. */
-  const admin = await verify(await cookie(req, NAME) || req.headers.get('x-musya-session'));
+  const admin = await verifyAny([req.headers.get('x-musya-session'), ...cookies(req, NAME)]);
 
   if (action === 'me') {
     const role = await adminRole(admin);

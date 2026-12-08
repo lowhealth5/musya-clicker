@@ -1,4 +1,4 @@
-import { cors, cookie, dbFetch, dbHeaders, dbUrl, json, verify } from '../_shared.ts';
+import { cookies, cors, dbFetch, dbHeaders, dbUrl, json, verifyAny } from '../_shared.ts';
 
 const NAME = 'musya_pid';
 
@@ -6,7 +6,7 @@ Deno.serve(async (req: Request) => {
   const h = cors(req);
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
 
-  const id = (await verify(await cookie(req, NAME)))?.id;
+  const id = (await verifyAny(cookies(req, NAME)))?.id;
   if (!id) return json({ error: 'no player session' }, 401, h);
   if (req.method !== 'POST') return json({ error: 'method' }, 405, h);
 

@@ -1,4 +1,4 @@
-import { accountCookie, accountSession, applyGameReward, cors, cookie, dbFetch, dbJson, dbOne, encVal, json, normalizePromoCode, sameSite, secureCookie, sha256, sign, verify } from '../_shared.ts';
+import { accountCookie, accountSession, applyGameReward, cookies, cors, dbFetch, dbJson, dbOne, encVal, json, normalizePromoCode, sameSite, secureCookie, sha256, sign, verifyAny } from '../_shared.ts';
 import { censorNick } from '../_profanity.ts';
 
 /* Аккаунты игроков: регистрация, вход, облачный прогресс, уведомления,
@@ -187,8 +187,9 @@ async function getAccount(req: Request): Promise<any> {
 }
 
 async function playerId(req: Request): Promise<string | null> {
-  const raw = await cookie(req, 'musya_pid');
-  const v = await verify(raw);
+  /* Несколько копий musya_pid и битые значения больше не ломают запрос:
+     берём первый валидный токен, иначе создадим нового гостя. */
+  const v = await verifyAny(cookies(req, 'musya_pid'));
   return v?.id ? String(v.id) : null;
 }
 

@@ -55,10 +55,31 @@ export async function verify(token: string | null): Promise<any> {
   }
 }
 
-export function cookie(req: Request, name: string): string | null {
+/* Cookie могут быть дублированы, обрезаны или содержать битую percent-кодировку.
+   Перебираем все значения и никогда не падаем из-за одного повреждённого файла. */
+export function cookies(req: Request, name: string): string[] {
   const raw = req.headers.get('cookie') || '';
-  const found = raw.split(';').map(x => x.trim()).find(x => x.startsWith(name + '='));
-  return found ? decodeURIComponent(found.slice(name.length + 1)) : null;
+  const out: string[] = [];
+  for (const part of raw.split(';')) {
+    const i = part.indexOf('=');
+    if (i < 0 || part.slice(0, i).trim() !== name) continue;
+    const v = part.slice(i + 1).trim();
+    try { out.push(decodeURIComponent(v)); } catch (_) { out.push(v); }
+  }
+  return out;
+}
+export function cookie(req: Request, name: string): string | null {
+  const list = cookies(req, name);
+  return list.length ? list[list.length - 1] : null;
+}
+/* Берём первый валидный токен: просроченный/старый файл не должен забивать
+   свежий токен из заголовка или другую копию cookie. */
+export async function verifyAny(values: (string | null | undefined)[]): Promise<any> {
+  for (const v of values) {
+    const s = await verify(v || null);
+    if (s) return s;
+  }
+  return null;
 }
 
 export function cors(req: Request): Record<string, string> {
@@ -75,12 +96,12 @@ export function cors(req: Request): Record<string, string> {
 export function sameSite(req: Request): string {
   const origin = req.headers.get('origin') || '';
   const host = (req.headers.get('host') || '').split(':')[0];
-  if (!origin || !host) return 'Lax';
-  try {
-    return new URL(origin).hostname === host ? 'Lax' : 'None';
-  } catch (_) {
-    return 'Lax';
+  if (origin && host) {
+    try { return new URL(origin).hostname === host ? 'Lax' : 'None'; } catch (_) {}
   }
+  /* Без Origin Lax выставил бы cookie, которую междоменный API потом не получит.
+     Тогда сессия каждые несколько заходов «теряется». */
+  return secureCookie(req) ? 'None' : 'Lax';
 }
 
 export function secureCookie(req: Request): string {
@@ -125,9 +146,9 @@ export function accountCookie(req: Request, value: string): string {
 
 export async function accountSession(req: Request): Promise<any> {
   /* Браузеры всё чаще блокируют сторонние cookie (GitHub Pages -> Supabase),
-     поэтому токен дополнительно принимаем из заголовка. */
-  const raw = cookie(req, ACC_COOKIE) || req.headers.get('x-musya-session');
-  const s = await verify(raw);
+     поэтому токен дополнительно принимаем из заголовка. Заголовок проверяем
+     первым: свежая сессия важнее любой старой cookie. */
+  const s = await verifyAny([req.headers.get('x-musya-session'), ...cookies(req, ACC_COOKIE)]);
   return s && s.sub ? s : null;
 }
 
