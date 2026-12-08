@@ -1710,7 +1710,7 @@ let lastTap=0;
 function catTap(x,y){
  if(!allowClick())return;
  comboHit();bump('clicks');
- const q=SK[S.sel].r,P=RAR[q];let v=cv();const ct=Math.random()<crit();if(ct)v*=5;
+ const q=SKAll[S.sel].r,P=RAR[q];let v=cv();const ct=Math.random()<crit();if(ct)v*=5;
  S.c+=v;S.t+=v;
  fx(x+rnd(-20,20),y,(ct?'💥 +':'+')+fmt(v)+' 🐟',ct,ct?0:26+q*3);
  if(P.pt)burst(x,y,P.pt+(ct?4:0),P.em);
