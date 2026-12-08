@@ -30,6 +30,19 @@ function cleanState(raw: any): any {
   return s;
 }
 
+/* Старые или повреждённые снимки в базе не должны ронять загрузку аккаунта:
+   оставляем только обычные объекты, всё остальное заменяем значениями по умолчанию. */
+function safeStateData(raw: any): any {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out: any = {};
+  for (const k of Object.keys(raw)) {
+    if (k.length > 60) continue;
+    const v = raw[k];
+    if (v && typeof v === 'object' && !Array.isArray(v)) out[k] = v;
+  }
+  return out;
+}
+
 function mergeGuestState(base: any, sources: any[]): any {
   const list = sources.filter(s => s && typeof s === 'object' && Object.keys(s).length);
   if (!list.length) return null;
@@ -88,7 +101,7 @@ function mergeGuestState(base: any, sources: any[]): any {
 
 async function loadState(id: string): Promise<{ data: any; updated_at: string }> {
   const row = await dbOne(`/rest/v1/account_state?account_id=eq.${encVal(id)}&select=data,updated_at`);
-  return { data: row?.data || {}, updated_at: row?.updated_at || new Date(0).toISOString() };
+  return { data: safeStateData(row?.data), updated_at: row?.updated_at || new Date(0).toISOString() };
 }
 
 async function saveState(id: string, data: any): Promise<string> {

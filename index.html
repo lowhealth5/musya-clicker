@@ -2326,10 +2326,21 @@ $('#lbmod').onclick=e=>{if(e.target===$('#lbmod'))$('#lbmod').classList.remove('
 $('#lbTabs').onclick=e=>{const b=e.target.closest('[data-lbm]');if(!b)return;LB_METRIC=b.dataset.lbm;document.querySelectorAll('#lbTabs button').forEach(x=>x.classList.toggle('on',x===b));renderLeaderboard();snd.ui()};
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#lbmod').classList.remove('on')});
 const snapState=()=>{const o={};SAVE_KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)o[k]=JSON.parse(v)}catch(e){}});return o};
-const applyRemoteState=o=>{if(!o||typeof o!=='object')return;SAVE_KEYS.forEach(k=>{if(o[k]===undefined)return;try{localStorage.setItem(k,JSON.stringify(o[k]))}catch(e){}})};
+/* С сервера может прийти старый формат, null или массив вместо объекта.
+   Такие поля выбрасываем: в игре остаются уже загруженные значения по умолчанию. */
+function sanitizeRemoteState(o){
+ const out={};
+ if(!o||typeof o!=='object'||Array.isArray(o))return out;
+ SAVE_KEYS.forEach(k=>{const v=o[k];if(v&&typeof v==='object'&&!Array.isArray(v))out[k]=v});
+ return out;
+}
+const applyRemoteState=o=>{
+ const st=sanitizeRemoteState(o);
+ SAVE_KEYS.forEach(k=>{if(st[k]===undefined)return;try{localStorage.setItem(k,JSON.stringify(st[k]))}catch(e){}});
+};
 /* Подставляем серверный снимок прямо в уже загруженную игру — без перезагрузки страницы */
 function applyServerStateLive(r){
- const st=r&&r.state||{};
+ const st=sanitizeRemoteState(r&&r.state);
  [[KEY,S],[CKEY,CS],[MKEY,MK],[AKEY,AX],[DKEY,DQ],[BKEY,BD],[CTKEY,CT],[MGKEY,MG],[STKEY,STK],[BNKEY,BN],[SKKEY,SKL],[PKEY,PL]].forEach(([k,target])=>{if(st[k]&&target)Object.assign(target,st[k])});
  applyRemoteState(st);
  try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
@@ -2375,38 +2386,61 @@ function showRelogin(msg){
  $('#accm').classList.add('on');
 }
 let accBootBusy=0;
+/* Ошибка загрузки прогресса: объясняем причину и даём кнопку повтора,
+   но не выключаем саму игру и не перезаписываем сервер старым кэшем. */
+function accLoadError(msg){
+ const box=$('#accmBody');if(!box){toast(msg);return}
+ let hint=$('#accLoadErr');
+ if(!hint){hint=document.createElement('p');hint.id='accLoadErr';hint.className='msg';hint.style.color='#ffb36b';box.prepend(hint)}
+ hint.textContent=msg+' ';
+ const btn=document.createElement('button');btn.className='alt';btn.textContent='Повторить загрузку';
+ btn.onclick=async()=>{
+  btn.disabled=true;btn.textContent='Загружаем…';
+  const ok=await accBootSync();
+  btn.disabled=false;btn.textContent='Повторить загрузку';
+  if(ok){hint.remove();toast('Прогресс загружен')}
+ };
+ hint.appendChild(btn);
+ $('#accm').classList.add('on');
+}
 async function accBootSync(){
- if(!ACC||!apiBase()||accBootBusy)return;
+ if(!ACC||!apiBase()||accBootBusy)return false;
  accBootBusy=1;
+ const oldHint=$('#accLoadErr');if(oldHint)oldHint.remove();
  try{
   /* Токен мог появиться позже — пробуем восстановить его даже по cookie */
   const me=await accReq('me');
-  if(me.error==='Сервер недоступен'){toast('Сервер недоступен — игра работает локально');accReady=1;return}
+  if(me.error==='Сервер недоступен'){toast('Сервер недоступен — игра работает локально');accReady=0;return false}
   if(!me.ok||!me.account){
    if(!me.password_changed)showRelogin('Сессия на этом устройстве не найдена — войдите ещё раз');
-   accReady=1;return;
+   return false;
   }
   if(me.token)try{localStorage.setItem(SESSIONK,me.token)}catch(e){}
   const ban=Date.parse(me.account?.anticlickBannedUntil||0);if(ban>ANTI_BAN&&ban>Date.now()){ANTI_BAN=ban;try{localStorage.setItem(ABKEY,String(ban))}catch(e){}syncAntiBan()}
   const r=await accReq('load');
   if(!r.ok){
    if(r.password_changed)showRelogin('Пароль был изменён. Войдите заново с новым паролем');
-   else if(r.error==='Сервер недоступен')toast('Не удалось загрузить прогресс с сервера — игра работает локально');
+   else if(r.error==='Сервер недоступен')toast('Не удалось загрузить прогресс: нет связи с сервером');
    else if(String(r.error).includes('войти'))showRelogin('Сессия истекла — войдите ещё раз');
-   accReady=1;return;
+   else accLoadError('Не удалось загрузить прогресс: '+(r.error||'неизвестная ошибка'));
+   accReady=0;return false;
   }
-  const sig=o=>JSON.stringify(SAVE_KEYS.map(k=>o&&o[k]!==undefined?JSON.stringify(o[k]):null));
-  const remoteSig=sig(r.state);
-  /* База всегда главнее: если снимок отличается — применяем его и перезагружаемся.
-     Повторной перезагрузки не будет: после применения снимки совпадут. */
-  if(sig(snapState())!==remoteSig){
-   applyServerStateLive(r);
+  const remote=sanitizeRemoteState(r.state);
+  /* служебное время сохранения не должно вызывать ложное «прогресс обновлён» при каждом входе */
+  const sig=o=>JSON.stringify(SAVE_KEYS.map(k=>{
+   let v=o&&o[k];
+   if(k===KEY&&v&&typeof v==='object'){const c={...v};delete c.at;v=c}
+   return v!==undefined?JSON.stringify(v):null;
+  }));
+  /* База всегда главнее: если снимок отличается — применяем его и продолжаем игру. */
+  if(sig(snapState())!==sig(remote)){
+   applyServerStateLive({...r,state:remote});
    toast('🐱 Прогресс обновлён из базы');
-   accReady=1;return;
+   accReady=1;return true;
   }
   try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
-  accReady=1;
- }catch(e){console.error('[Муся] ошибка загрузки аккаунта:',e);accReady=1}
+  accReady=1;return true;
+ }catch(e){console.error('[Муся] ошибка загрузки аккаунта:',e);accLoadError('Ошибка загрузки прогресса: '+(e.message||'неизвестная'));return false}
  finally{accBootBusy=0}
 }
 function notifKind(n){
@@ -2539,6 +2573,8 @@ async function accSyncNow(){
   if(st)st.textContent='Ошибка: '+(r.error||'нет связи');toast('Не удалось загрузить');return
  }
  applyServerStateLive(r);
+ accReady=1;
+ const hint=$('#accLoadErr');if(hint)hint.remove();
  if(st)st.textContent='Готово! '+new Date().toLocaleTimeString('ru-RU');
  toast('✅ Прогресс с сервера загружен');
 }
@@ -2612,6 +2648,9 @@ async function accAuth(action){
   if(r.token)localStorage.setItem(SESSIONK,r.token);
   localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()));
   localStorage.removeItem(NOMERGEK);
+  localStorage.removeItem(GUESTK);
+  localStorage.removeItem('accLoadErr');
+  if(r.account&&r.account.playerId){PL.id=r.account.playerId;savePL()}
   if(action==='login')sessionStorage.setItem('musya-restore-toast','1');
  }catch(e){}
  location.reload();
