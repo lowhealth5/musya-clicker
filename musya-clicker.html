@@ -76,10 +76,27 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .wtoprow .wtopbtn{position:static;left:auto;right:auto}
 .pigtopbtn{background:linear-gradient(135deg,#ff9ec4,var(--acc));box-shadow:0 5px 0 rgba(0,0,0,.18),0 0 22px #ff9ec4,inset 0 1px 3px rgba(255,255,255,.45)}
 @keyframes pigtap{50%{transform:scale(.93) rotate(-4deg)}}
+/* Полноэкранный слой «Свинка-копилка» — тот же стиль, что у главного кликера */
+.pgscreen{position:fixed;inset:0;z-index:105;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);opacity:0;visibility:hidden;transform:translateY(16px) scale(.985);transition:opacity .24s var(--ease),transform .24s var(--ease),visibility .24s;padding-top:calc(6px + env(safe-area-inset-top,0px));touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pgscreen.on{opacity:1;visibility:visible;transform:none}
+.pgtop{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:6px 14px 10px;background:linear-gradient(var(--bg) 72%,transparent)}
+.pgtop .tt{position:static;flex:none;width:40px;height:40px;font-size:19px}
+.pgtop b{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgcoinmini{flex:none;background:rgba(127,127,127,.14);border-radius:99px;padding:7px 11px;font-size:12px;font-weight:900;white-space:nowrap}
+.pgapp{width:100%;max-width:560px;margin:0 auto;padding:4px 16px calc(40px + env(safe-area-inset-bottom,0px))}
+.pgtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:14px 0;padding:6px;border-radius:18px;background:rgba(127,127,127,.12);box-shadow:inset 0 2px 10px rgba(0,0,0,.12);overflow:hidden}
+.pgtabs button{width:100%;min-width:0;min-height:40px;padding:8px 2px;border:2px solid transparent;border-radius:99px;background:transparent;color:var(--mute);font-weight:800;font-size:11px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgtabs button.on{background:linear-gradient(135deg,rgba(255,255,255,.3),rgba(255,255,255,0)),var(--acc);color:var(--oa);box-shadow:0 5px 16px rgba(255,154,46,.35)}
+.pgpanel[hidden]{display:none}
 .pigstage{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .piggy{width:min(62vw,270px);aspect-ratio:1;border-radius:50%;border:8px solid var(--card);background:linear-gradient(160deg,#ffd9e8,#ff9ec4);display:flex;align-items:center;justify-content:center;font-size:clamp(80px,22vw,150px);line-height:1;box-shadow:0 0 0 4px #ff9ec4,0 12px 30px rgba(0,0,0,.2);user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer}
 .piggy:active{animation:pigtap .18s ease-out}
 .piggy img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;display:block;pointer-events:none;border-radius:50%}
+.pboostcard{display:flex;align-items:center;gap:10px;width:100%;max-width:340px;text-align:left;background:rgba(127,127,127,.12);border-radius:14px;padding:8px 10px;border:2px solid var(--c,var(--acc))}
+.pboostcard img{width:52px;height:52px;object-fit:cover;object-position:50% 38%;border-radius:12px;flex:none}
+.pboostcard b{display:block;font-size:12.5px}
+.pboostcard small{display:block;color:var(--mute);font-size:10.5px;line-height:1.3}
+.pboostcard.empty{opacity:.7}
 .pigcase{display:flex;align-items:center;gap:10px;background:rgba(127,127,127,.1);border-radius:14px;padding:10px;margin-top:8px}
 .pigcase .e{font-size:30px;flex:none}
 .pigcase .t{flex:1;min-width:0}
@@ -616,6 +633,10 @@ button,input,select,textarea{border-radius:12px}
  .wtopbtn .lbl,.wtopbtn::after{display:none!important}
  .wtoprow{gap:4px;left:8px;max-width:calc(100% - 16px)}
  .wtoprow .wtopbtn{width:38px;height:38px;font-size:16px}
+ .pgapp{padding-left:12px;padding-right:12px}
+ .pgscreen .piggy{width:min(74vw,300px)}
+ .pgtop b{font-size:13px}
+ .pgtabs button{font-size:11px;padding:8px 2px}
  .accform select{font-size:16px}
  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:6px;border-radius:18px;overflow:hidden}
  .tabs button{width:100%;min-width:0;font-size:10.5px;padding:8px 2px;line-height:1.05;min-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -660,7 +681,7 @@ button,input,select,textarea{border-radius:12px}
 <button class="mb" id="mb" aria-label="Погладить Мусю"><img id="mi" alt="Муся"></button>
 <p class="sbd" id="sbd"></p>
 <p class="hint">Тапай по Мусе — она платит рыбками</p>
-<div class="tabs"><button class="on" data-t="c">Клик</button><button data-t="p">Доход</button><button data-t="m">Бусты</button><button data-t="k">Кейсы</button><button data-t="s">Образы</button><button data-t="a">Достижения</button><button data-t="sk">Навыки</button><button data-t="pf">📊 Статистика</button><button data-t="x" id="tabx" style="display:none" aria-hidden="true"></button><button data-t="pg" id="pgtabx" style="display:none" aria-hidden="true"></button></div>
+<div class="tabs"><button class="on" data-t="c">Клик</button><button data-t="p">Доход</button><button data-t="m">Бусты</button><button data-t="k">Кейсы</button><button data-t="s">Образы</button><button data-t="a">Достижения</button><button data-t="sk">Навыки</button><button data-t="pf">📊 Статистика</button><button data-t="x" id="tabx" style="display:none" aria-hidden="true"></button></div>
 <button class="buyall" id="buyAll" hidden>🛒 Скупить улучшения <small id="buyAllInfo">весь баланс</small></button>
 <div class="list" id="tab-c"></div>
 <div class="list" id="tab-p" hidden></div>
@@ -672,33 +693,45 @@ button,input,select,textarea{border-radius:12px}
 <div class="list" id="tab-sk" hidden></div>
 <div class="list" id="tab-x" hidden><div class="wlock" id="wlock"><div class="ic">🔒</div><b>Криптовалюта пока закрыта</b><small>Собери все образы Муси, чтобы открыть кошелёк $MYCR. Собрано: <span id="wleft">0 / 0</span>.</small><div class="bar" style="max-width:240px;margin:0"><i id="wprog" style="width:0"></i></div><button class="buy" id="wgo">Перейти к образам</button></div><div id="wmain" hidden><div class="wsubtabs" id="wsubtabs"><button class="on" data-wt="wallet">Кошелёк</button><button data-wt="trade">Трейдинг</button><button data-wt="cases">Кейсы</button><button data-wt="mining">Майнинг</button></div><div class="wallet" id="wwallet"><div class="wtop"><span class="coin" id="wcoin">💎</span><div><b>$MYCR</b><small>MysyaCoin · игровая валюта</small></div><span class="wbal" id="wbal">0.00</span></div><div class="wrate" id="wrate"></div><p class="mhint" id="mHint"></p><div class="wboosts" id="wboosts"></div></div><div class="trade" id="wtrade" hidden><div class="tcard tmain"><div class="thead"><div><b>$MYCR / 🐟</b><small>цена за 1 $MYCR</small></div><div><div class="mprice" id="mprice">—</div><div class="mchg" id="mchg">—</div></div></div><canvas id="tchart" width="600" height="220"></canvas><p class="note">Покупай дешевле — продавай дороже. Комиссия <b id="tfee">5%</b> с каждой сделки.</p></div><div class="tcard"><div class="thead"><b>Торговля</b><button class="buy" id="mboostBtn" style="min-width:0;padding:6px 10px" title="Ускорить рынок">⚡</button></div><div class="wrow"><input id="wamt" type="number" min="0.01" step="0.01" value="10" inputmode="decimal" aria-label="Количество $MYCR"></div><div class="wbtns"><button class="buy" id="wbuy">Купить</button><button class="buy alt" id="wsell">Продать</button></div><div class="wpre" id="wpre"></div><div class="wcalc" id="wcalc"></div></div><div class="tcard"><div class="thead"><b>Балансы</b></div><div class="prow"><span>🐟 Рыбки</span><b id="tbalFish">0</b></div><div class="prow"><span>💎 $MYCR</span><b id="tbalMycr">0.00</b></div><p class="note" id="capit"></p></div><div class="tcard"><div class="thead"><b>Последние сделки</b></div><div class="tradelist" id="tradelist"></div></div></div><div class="list" id="wcrypto" hidden></div><div class="list" id="wmining" hidden><div class="pblock"><h4>⛏ Муся-майнер</h4><p class="sub">Монеты капают автоматически, пока открыт кошелёк</p><div class="mine" id="mine"><div class="mhead"><div><b>Скорость майнинга</b><small id="mineRate">—</small></div><span class="mhash" id="mineHash">—</span></div><div class="mbar"><i id="mineProg"></i></div><div class="mfoot"><span id="mineNext">—</span><b id="mineTotal">0.00 $MYCR</b></div></div><div class="mups" id="mgups"></div><p class="sub" id="nftMineLine">🖼 NFT к майнингу: +0% (лимит +200%)</p></div><div class="pblock"><h4>🔥 Сжигание $MYCR</h4><p class="sub" id="burnInfo">Сожги монеты ради постоянного бонуса</p><div id="burnList"></div></div></div></div></div>
 </div>
-<div class="list" id="tab-pg" hidden>
- <div class="pblock pigstage">
-  <b style="font-size:18px">🐷 Свинка-копилка</b>
-  <p class="sub">Тапай по свинье — каждый тап приносит <b>0,1 $MYCR</b>. Монеты сразу попадают в общий баланс.</p>
-  <button class="piggy" id="pigmb" aria-label="Погладить свинку"><img id="pigmbi" alt="Образ Муси для свинки"></button>
-  <div class="pigstats">
-   <span>💎 Баланс: <b id="pgBal">0.00</b></span>
-   <span>🐷 Тапами накоплено: <b id="pgEarned">0.00</b> $MYCR</span>
-   <span>⚡ Бонус тапа: <b id="pgTap">×1</b></span>
-   <span>📈 Множитель вложений: <b id="pgMult">×1.00</b></span>
+<div class="pgscreen" id="pgScreen" aria-hidden="true">
+ <div class="pgtop"><button class="tt" id="pgBack" aria-label="Назад" title="Назад">←</button><b>🐷 Свинка-копилка</b><span class="pgcoinmini">💎 <span id="pgTopBal">0.00</span></span></div>
+ <div class="app pgapp">
+  <p class="coins">🐷 <span id="pgEarned">0.00</span> <small style="font-size:.58em;opacity:.72">накоплено тапами</small></p>
+  <div class="stats"><span>💎 $MYCR: <b id="pgBal">0.00</b></span><span>⚡ тап: <b id="pgTap">×1</b></span><span>📈 вложения: <b id="pgMult">×1.00</b></span></div>
+  <p class="ttl" id="pgSkinLine">Буст не выбран · базовые параметры</p>
+  <div class="bar"><i id="pgBar"></i></div>
+  <div class="pgtabs"><button class="on" data-pt="click">🐷 Клик</button><button data-pt="bank">💰 Вложения</button><button data-pt="cases">🎁 Кейсы</button><button data-pt="skins">🎨 Образы</button></div>
+  <div class="pgpanel" data-pp="click">
+   <div class="pblock pigstage">
+    <b style="font-size:18px">Свинья-копилка</b>
+    <p class="sub">Тапай по свинье — каждый тап приносит <b>0,1 $MYCR</b> с учётом бонуса образа. Монеты сразу попадают в общий баланс.</p>
+    <button class="piggy" id="pigmb" aria-label="Погладить свинку">🐷</button>
+    <div class="pboostcard" id="pgBoostCard"></div>
+    <p class="note">Образ-буст ускоряет свинку, но не заменяет её. Баланс общий с основной игрой.</p>
+   </div>
   </div>
-  <p class="sub" id="pgSkinLine">Образ: Поросёнок</p>
- </div>
- <div class="pblock"><h4>💰 Вложить в свинку</h4>
-  <p class="sub">Монеты отлёживаются 12 часов и возвращаются с прибылью. Можно одновременно держать до 3 вложений. Пока монеты вложены, они недоступны в других разделах.</p>
-  <div class="wrow"><input id="pgAmt" type="number" min="1" step="0.01" value="10" inputmode="decimal" aria-label="Количество $MYCR для вложения"></div>
-  <div class="accline"><button class="buy" id="pgDeposit">Вложить</button><button class="alt" id="pgAll">Всё</button></div>
-  <div id="pgList"></div>
- </div>
- <div class="pblock"><h4>🎨 Образы свинки</h4>
-  <p class="sub">Только для этого раздела: влияют на тапы и множитель вложений. На обычный кликер не действуют.</p>
-  <div class="pigskins" id="pgSkins"></div>
- </div>
- <div class="pblock" id="pgCasesWrap"><h4>🎁 Кейсы свинки <small style="opacity:.7">(скоро)</small></h4>
-  <p class="sub"> Здесь появятся кейсы с образами свинки. Покупаться будут только за $MYCR. Структура уже подготовлена.</p>
-  <div id="pgCases"></div>
-  <div class="pigcaseres" id="pgCaseRes" hidden></div>
+  <div class="pgpanel" data-pp="bank" hidden>
+   <div class="pblock"><h4>💰 Вложить в свинку</h4>
+    <p class="sub">Монеты отлёживаются 12 часов и возвращаются с прибылью. До 3 вложений одновременно. Пока монеты вложены, они недоступны в других разделах.</p>
+    <div class="wrow"><input id="pgAmt" type="number" min="1" step="0.01" value="10" inputmode="decimal" aria-label="Количество $MYCR для вложения"></div>
+    <div class="accline"><button class="buy" id="pgDeposit">Вложить</button><button class="alt" id="pgAll">Всё</button></div>
+    <div id="pgList"></div>
+   </div>
+  </div>
+  <div class="pgpanel" data-pp="cases" hidden>
+   <div class="pblock"><h4>🎁 Кейсы свинки</h4>
+    <p class="sub">Кейсы покупаются за $MYCR из общего баланса и дают образы Муси только для Свинки-копилки.</p>
+    <div id="pgFreeCases"></div>
+    <div id="pgCases"></div>
+    <div class="pigcaseres" id="pgCaseRes" hidden></div>
+   </div>
+  </div>
+  <div class="pgpanel" data-pp="skins" hidden>
+   <div class="pblock"><h4>🐷 Бусты для Свинки-копилки</h4>
+    <p class="sub">Образы Муси ускоряют свинку: тап, вложения, время и накопление. На обычный кликер не действуют. Нажми «Надеть», чтобы активировать, или «Снять», чтобы вернуть базовые параметры.</p>
+    <div class="pigskins" id="pgSkins"></div>
+   </div>
+  </div>
  </div>
 </div>
 <div class="cm" id="mgm"><div class="cbox"><h3>⛏ Пока тебя не было…</h3><p class="note" id="mgtxt"></p><button class="buy" id="mgok">Забрать</button></div></div>
@@ -1537,20 +1570,21 @@ function resetMining(){
 }
 /* ===== Свинка-копилка: отдельный мини-кликер и вложения ===== */
 const PGKEY='musya-piggy-v1';
-/* Образы только для «Свинки-копилки» — новые фото Муси, выпадают из кейсов свинки. */
+/* Образы-бусты только для «Свинки-копилки». Сама свинья не меняется —
+   выбранный образ даёт ускорение: тап, вложения, время и накопление за время. */
 const PIGS=[
- {n:'Муся на плитке',r:0,tap:1,mult:1},
- {n:'Муся крупным планом',r:1,tap:1.2,mult:1.05},
- {n:'Муся в мягком свете',r:1,tap:1.25,mult:1.06},
- {n:'Муся свернулась',r:0,tap:1.05,mult:1.02},
- {n:'Муся отдыхает',r:0,tap:1.05,mult:1.02},
- {n:'Муся на коврике',r:2,tap:1.5,mult:1.12},
- {n:'Муся на спинке',r:1,tap:1.3,mult:1.08},
- {n:'Муся на подушке',r:2,tap:1.6,mult:1.15},
- {n:'Муся в полный рост',r:2,tap:1.7,mult:1.18},
- {n:'Муся в сумерках',r:3,tap:2,mult:1.25},
- {n:'Муся с лапкой',r:3,tap:2.1,mult:1.3},
- {n:'Муся на одеяле',r:5,tap:3,mult:1.5}
+ {n:'Муся-казначей',r:0,tap:1,mult:1,time:1,off:1},
+ {n:'Муся-банкир',r:1,tap:1.2,mult:1.05,time:1,off:1},
+ {n:'Муся-инвестор',r:1,tap:1.25,mult:1.08,time:.95,off:1},
+ {n:'Муся-накопитель',r:0,tap:1.05,mult:1,time:1,off:1.1},
+ {n:'Муся-финансист',r:0,tap:1.1,mult:1.06,time:1,off:1.15},
+ {n:'Муся-сберкнижка',r:2,tap:1.5,mult:1.12,time:.9,off:1},
+ {n:'Муся-бухгалтер',r:1,tap:1.3,mult:1.1,time:1,off:1.2},
+ {n:'Муся-дивиденд',r:2,tap:1.6,mult:1.15,time:.85,off:1},
+ {n:'Муся-рост',r:2,tap:1.7,mult:1.18,time:1,off:1.25},
+ {n:'Муся-трейдер',r:3,tap:2,mult:1.25,time:.8,off:1},
+ {n:'Муся-магнат',r:3,tap:2.1,mult:1.3,time:1,off:1.3},
+ {n:'Муся-империя',r:5,tap:3,mult:1.5,time:.75,off:1.5}
 ];
 const PIGCASES=[
  {n:'Копилка',e:'🐷',c:50,pool:[0,1,2,3,4]},
@@ -1558,16 +1592,25 @@ const PIGCASES=[
  {n:'Золотая свинка',e:'👑',c:5000,pool:[5,6,7,8,9,10,11]}
 ];
 const pigImg=i=>`piggy/musya${String(i+1).padStart(2,'0')}.webp`;
-const pigBonusText=i=>{const s=PIGS[i];return `+${Math.round((s.tap-1)*100)}% тап · +${Math.round((s.mult-1)*100)}% вложение`};
+const pigBonusText=i=>{
+ const s=PIGS[i];if(!s)return 'базовые параметры';
+ const out=[];
+ if(s.tap>1)out.push('+' + Math.round((s.tap-1)*100) + '% монет за тап');
+ if(s.mult>1)out.push('+' + Math.round((s.mult-1)*100) + '% к вложениям');
+ if(s.time<1)out.push('−' + Math.round((1-s.time)*100) + '% время');
+ if(s.off>1)out.push('+' + Math.round((s.off-1)*100) + '% за время');
+ return out.join(' · ')||'базовые параметры';
+};
 const PIG_TAP=.1,PIG_MS=12*36e5,PIG_RATE=.2,PIG_MAX=3;
-let PG={earned:0,deposits:[],skin:0,skins:[0],cases:{},migrated:0};
+let PG={earned:0,deposits:[],skin:-1,skins:[0],cases:{},migrated:0,lastAccrual:0};
 try{const p=JSON.parse(localStorage.getItem(PGKEY));if(p&&typeof p==='object')PG=Object.assign(PG,p)}catch(e){}
 PG.deposits=Array.isArray(PG.deposits)?PG.deposits.filter(d=>d&&typeof d==='object'):[];
 PG.skins=Array.isArray(PG.skins)?[...new Set(PG.skins.filter(i=>Number.isInteger(i)&&i>=0&&i<PIGS.length))]:[0];
 if(!PG.skins.length)PG.skins=[0];
-if(!PG.skins.includes(PG.skin))PG.skin=PG.skins[0];
+if(PG.skin!==-1&&(!PG.skins.includes(PG.skin)||!Number.isInteger(PG.skin)))PG.skin=-1;
 PG.cases=PG.cases&&typeof PG.cases==='object'&&!Array.isArray(PG.cases)?PG.cases:{};
 if(typeof PG.earned!=='number'||!isFinite(PG.earned))PG.earned=0;
+if(typeof PG.lastAccrual!=='number'||!isFinite(PG.lastAccrual)||PG.lastAccrual<=0)PG.lastAccrual=Date.now();
 const savePG=()=>{try{localStorage.setItem(PGKEY,JSON.stringify(PG))}catch(e){}};
 /* Старые заморозки больше не нужны: возвращаем игроку монеты с обещанным процентом. */
 if(!PG.migrated){
@@ -1584,10 +1627,23 @@ if(!PG.migrated){
  try{localStorage.removeItem('musya-staking-v1')}catch(e){}
  PG.migrated=1;savePG();
 }
-const pigSkin=()=>PIGS[PG.skin]||PIGS[0];
+const pigSkin=()=>PG.skin>=0&&PG.skin<PIGS.length&&PG.skins.includes(PG.skin)?PIGS[PG.skin]:null;
+const pigBoost=(key,def)=>{const s=pigSkin();return s&&typeof s[key]==='number'?s[key]:def};
+function accruePiggy(){
+ const boost=pigBoost('off',1),now=Date.now();
+ if(boost<=1){PG.lastAccrual=now;savePG();return}
+ const mins=Math.min(12*60,Math.max(0,(now-(PG.lastAccrual||now))/60000));
+ if(mins<=0)return;
+ const got=Math.round(mins*.02*(boost-1)*100)/100;
+ if(got>0){
+  S.mysr=Math.round((S.mysr+got)*100)/100;PG.earned=Math.round((PG.earned+got)*100)/100;
+  save();upd();updTrade();toast('🐷 Накопление за время: +'+fm(got)+' $MYCR');
+ }
+ PG.lastAccrual=now;savePG();renderPiggy();
+}
 function pigTap(e){
  if(!allowClick())return;
- const s=pigSkin(),got=Math.round(PIG_TAP*s.tap*1000)/1000;
+ const got=Math.round(PIG_TAP*pigBoost('tap',1)*1000)/1000;
  S.mysr=Math.round((S.mysr+got)*100)/100;PG.earned=Math.round((PG.earned+got)*1000)/1000;
  bump('mycr',got);
  const el=$('#pigmb');if(el)el.animate([{transform:'scale(1)'},{transform:'scale(.92) rotate(-5deg)'},{transform:'scale(1)'}],{duration:150});
@@ -1604,8 +1660,8 @@ function pgDeposit(){
  if(a<1){toast('Минимальное вложение — 1 $MYCR');snd.tick();return}
  if(PG.deposits.length>=PIG_MAX){toast('Одновременно можно держать не больше 3 вложений');snd.tick();return}
  if(a>S.mysr){toast('Не хватает $MYCR');snd.tick();return}
- const mult=pigSkin().mult,rate=Math.round(PIG_RATE*mult*10000)/10000,now=Date.now();
- PG.deposits.push({id:String(now)+Math.random().toString(36).slice(2),amt:a,start:now,until:now+PIG_MS,rate,mult});
+ const mult=pigBoost('mult',1),rate=Math.round(PIG_RATE*mult*10000)/10000,now=Date.now();
+ PG.deposits.push({id:String(now)+Math.random().toString(36).slice(2),amt:a,start:now,until:now+Math.round(PIG_MS*pigBoost('time',1)),rate,mult});
  S.mysr=Math.round((S.mysr-a)*100)/100;
  save();savePG();snd.buy();toast('🐷 Вложено '+fm(a)+' $MYCR на 12 часов');
  upd();updTrade();renderPiggy();
@@ -1620,15 +1676,29 @@ function pgClaim(id){
 }
 function pgEquip(i){
  if(!PG.skins.includes(i)||i<0||i>=PIGS.length)return;
- PG.skin=i;savePG();snd.ui();toast('Образ свинки: '+PIGS[i].n);renderPiggy();
+ PG.skin=PG.skin===i?-1:i;
+ savePG();snd.ui();toast(PG.skin<0?'Буст снят — базовые параметры':'Буст: '+PIGS[i].n);
+ renderPiggy();
 }
 function renderPiggy(){
  const s=pigSkin(),bal=$('#pgBal');if(bal)bal.textContent=fm(S.mysr);
+ const topBal=$('#pgTopBal');if(topBal)topBal.textContent=fm(S.mysr);
  const earn=$('#pgEarned');if(earn)earn.textContent=fm(PG.earned);
- const tap=$('#pgTap');if(tap)tap.textContent='×'+s.tap;
- const mult=$('#pgMult');if(mult)mult.textContent='×'+s.mult.toFixed(2);
- const line=$('#pgSkinLine');if(line)line.textContent='Образ: '+s.n+' · '+pigBonusText(PG.skin);
- const img=$('#pigmbi');if(img)img.src=pigImg(PG.skin);
+ const bar=$('#pgBar');if(bar){
+  const active=PG.deposits.filter(d=>d.until>Date.now());
+  if(active.length){const d=active.reduce((a,b)=>a.until<b.until?a:b);const total=Math.max(1,d.until-d.start);bar.style.width=Math.min(100,Math.max(0,(Date.now()-d.start)/total*100))+'%'}
+  else bar.style.width='0%';
+ }
+ const tapV=pigBoost('tap',1),multV=pigBoost('mult',1);
+ const tap=$('#pgTap');if(tap)tap.textContent='×'+tapV;
+ const mult=$('#pgMult');if(mult)mult.textContent='×'+multV.toFixed(2);
+ const line=$('#pgSkinLine');if(line)line.textContent=s?('Буст: '+s.n+' · '+pigBonusText(PG.skin)):'Буст не выбран · базовые параметры';
+ const boostCard=$('#pgBoostCard');
+ if(boostCard){
+  if(s){const rr=RAR[s.r]||RAR[0];boostCard.className='pboostcard';boostCard.style.setProperty('--c',rr.col);
+   boostCard.innerHTML=`<img src="${pigImg(PG.skin)}" alt=""><div><b style="color:${rr.col}">${esc(s.n)}</b><small>${esc(pigBonusText(PG.skin))}</small><small>Нажми на карточку в «Образы», чтобы сменить или снять буст</small></div>`;
+  }else{boostCard.className='pboostcard empty';boostCard.innerHTML='<div style="font-size:30px">🐷</div><div><b>Буст не выбран</b><small>Свинья работает по базовым параметрам: 0,1 $MYCR за тап</small></div>'}
+ }
  const list=$('#pgList');
  if(list){
   const locked=PG.deposits.reduce((a,d)=>a+(Number(d.amt)||0),0);
@@ -1641,15 +1711,22 @@ function renderPiggy(){
  const skins=$('#pgSkins');
  if(skins){
   skins.innerHTML=PIGS.map((x,i)=>{const own=PG.skins.includes(i),rr=RAR[x.r]||RAR[0];
-   return `<div class="pigskin${PG.skin===i?' sel':''}${own?'':' lock'}" style="--c:${rr.col}"><img src="${pigImg(i)}" alt=""><b style="color:${rr.col}">${esc(x.n)}</b><small>${esc(rr.n)} · ${pigBonusText(i)}</small>${own?`<button class="buy" data-pgequip="${i}"${PG.skin===i?' disabled':''}>${PG.skin===i?'Надето':'Надеть'}</button>`:'<small>не получен</small>'}</div>`;
+   return `<div class="pigskin${PG.skin===i?' sel':''}${own?'':' lock'}" style="--c:${rr.col}"><img src="${pigImg(i)}" alt=""><b style="color:${rr.col}">${esc(x.n)}</b><small>${esc(rr.n)} · ${pigBonusText(i)}</small>${own?`<button class="buy" data-pgequip="${i}">${PG.skin===i?'Снять':'Надеть'}</button>`:'<small>не получен</small>'}</div>`;
   }).join('');
  }
  renderPigCases();
 }
-function pigOpenCase(idx){
+function pigOpenCase(idx,free){
  const c=PIGCASES[idx];if(!c)return;
- if(S.mysr<c.c){toast('Не хватает $MYCR на кейс');snd.tick();return}
- S.mysr=Math.round((S.mysr-c.c)*100)/100;bump('mycrSpent',c.c);
+ if(free){
+  const gifts=Array.isArray(PG.cases.gifts)?PG.cases.gifts:[];
+  const g=gifts.find(x=>Number(x.i)===idx&&Number(x.n)>0);
+  if(!g)return;
+  g.n=Number(g.n)-1;if(g.n<=0)PG.cases.gifts=gifts.filter(x=>x!==g);
+ }else{
+  if(S.mysr<c.c){toast('Не хватает $MYCR на кейс');snd.tick();return}
+  S.mysr=Math.round((S.mysr-c.c)*100)/100;bump('mycrSpent',c.c);
+ }
  const pity=Number(PG.cases.pity)||0,missing=c.pool.filter(j=>!PG.skins.includes(j));
  let win,dup=false;
  if(pity>=9&&missing.length){win=pick(missing);PG.cases.pity=0}
@@ -1670,10 +1747,17 @@ function renderPigCases(){
  const box=$('#pgCases');if(!box)return;
  const pity=Number(PG.cases.pity)||0;
  box.innerHTML=PIGCASES.map((c,i)=>`<div class="pigcase"><div class="e">${c.e}</div><div class="t"><b>${esc(c.n)}</b><small>${c.pool.length} образов · дубликат вернёт 25% · ${pity>=9?'гарантия нового образа!':'до гарантии '+(9-pity)}</small></div><button class="buy" data-pgcase="${i}"${S.mysr<c.c?' disabled':''}>💎 ${fmt(c.c)}</button></div>`).join('');
+ const free=$('#pgFreeCases');
+ if(free){
+  const gifts=Array.isArray(PG.cases.gifts)?PG.cases.gifts:[];
+  free.innerHTML=gifts.filter(g=>Number(g.n)>0).map(g=>{const c=PIGCASES[Number(g.i)];if(!c)return '';
+   return `<div class="pigcase"><div class="e">🎁</div><div class="t"><b>Подарок: ${esc(c.n)}</b><small>от ${esc(g.from||'админ')} · осталось ${Number(g.n)}</small></div><button class="buy" data-pgfree="${Number(g.i)}">Открыть</button></div>`;
+  }).join('');
+ }
 }
 function resetPiggy(){
  const back=PG.deposits.reduce((a,d)=>a+(Number(d.amt)||0),0);
- PG={earned:0,deposits:[],skin:0,skins:[0],cases:{},migrated:1};savePG();
+ PG={earned:0,deposits:[],skin:-1,skins:[0],cases:{},migrated:1,lastAccrual:Date.now()};savePG();
  if(back>0){S.mysr=Math.round((S.mysr+back)*100)/100;save()}
  renderPiggy();
 }
@@ -2378,16 +2462,39 @@ $('#cagain').onclick=()=>{
 };
 
 const tabs=document.querySelectorAll('.tabs button');
-tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>{const on=x===b;x.classList.toggle('on',on);$('#tab-'+x.dataset.t).hidden=!on});syncBuyAll();if(b.dataset.t==='a'){renderAch();checkAch()}if(b.dataset.t==='pf'){renderProfile();updDaily()}if(b.dataset.t==='sk')renderSkills();if(b.dataset.t==='pg')renderPiggy();});
+tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>{const on=x===b;x.classList.toggle('on',on);$('#tab-'+x.dataset.t).hidden=!on});syncBuyAll();if(b.dataset.t==='a'){renderAch();checkAch()}if(b.dataset.t==='pf'){renderProfile();updDaily()}if(b.dataset.t==='sk')renderSkills();});
 syncBuyAll();
 $('#wtop').onclick=()=>{const b=$('#tabx');b.click();$('#tab-x').scrollIntoView({behavior:'smooth',block:'start'});if(!allSkins())toast('Собери все образы Муси, чтобы открыть $MYCR');snd.ui()};
-$('#pgtop').onclick=()=>{$('#pgtabx').click();$('#tab-pg').scrollIntoView({behavior:'smooth',block:'start'});renderPiggy();snd.ui()};
+/* Свинка открывается полноэкранным слоем поверх игры, не меняя текущую вкладку. */
+const pgScreen=$('#pgScreen');
+function pgSetTab(t){
+ if(!pgScreen)return;
+ pgScreen.querySelectorAll('.pgtabs button').forEach(b=>b.classList.toggle('on',b.dataset.pt===t));
+ pgScreen.querySelectorAll('.pgpanel').forEach(p=>p.hidden=p.dataset.pp!==t);
+ renderPiggy();
+}
+function openPig(){
+ if(!pgScreen)return;
+ pgScreen.classList.add('on');pgScreen.setAttribute('aria-hidden','false');
+ document.body.style.overflow='hidden';accruePiggy();renderPiggy();snd.ui();
+}
+function closePig(){
+ if(!pgScreen)return;
+ pgScreen.classList.remove('on');pgScreen.setAttribute('aria-hidden','true');
+ document.body.style.overflow='';snd.ui();
+}
+$('#pgtop').onclick=openPig;
+$('#pgBack').onclick=closePig;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&pgScreen&&pgScreen.classList.contains('on'))closePig()});
+const pgTabs=pgScreen?pgScreen.querySelector('.pgtabs'):null;
+if(pgTabs)pgTabs.onclick=e=>{const b=e.target.closest('[data-pt]');if(b){pgSetTab(b.dataset.pt);snd.ui()}};
 const pigmb=$('#pigmb');if(pigmb)pigmb.addEventListener('pointerdown',e=>{pigTap(e)});
 const pgDepositBtn=$('#pgDeposit');if(pgDepositBtn)pgDepositBtn.onclick=pgDeposit;
 const pgAll=$('#pgAll');if(pgAll)pgAll.onclick=()=>{const a=$('#pgAmt');if(a)a.value=String(Math.floor(S.mysr*100)/100);snd.ui()};
 const pgListEl=$('#pgList');if(pgListEl)pgListEl.onclick=e=>{const b=e.target.closest('[data-pgclaim]');if(b)pgClaim(b.dataset.pgclaim)};
 const pgSkinsEl=$('#pgSkins');if(pgSkinsEl)pgSkinsEl.onclick=e=>{const b=e.target.closest('[data-pgequip]');if(b)pgEquip(+b.dataset.pgequip)};
 const pgCasesEl=$('#pgCases');if(pgCasesEl)pgCasesEl.onclick=e=>{const b=e.target.closest('[data-pgcase]');if(b)pigOpenCase(+b.dataset.pgcase)};
+const pgFreeEl=$('#pgFreeCases');if(pgFreeEl)pgFreeEl.onclick=e=>{const b=e.target.closest('[data-pgfree]');if(b)pigOpenCase(+b.dataset.pgfree,true)};
 const pgCaseResEl=$('#pgCaseRes');if(pgCaseResEl)pgCaseResEl.onclick=e=>{
  if(e.target.closest('[data-pgclose]')){pgCaseResEl.hidden=true;return}
  const b=e.target.closest('[data-pgagain]');if(b)pigOpenCase(+b.dataset.pgagain);
@@ -2527,7 +2634,8 @@ function applyServerStateLive(r){
  [[KEY,S],[CKEY,CS],[MKEY,MK],[AKEY,AX],[DKEY,DQ],[BKEY,BD],[CTKEY,CT],[MGKEY,MG],[PGKEY,PG],[BNKEY,BN],[SKKEY,SKL],[PKEY,PL]].forEach(([k,target])=>{if(st[k]&&target)Object.assign(target,st[k])});
  if(!Array.isArray(PG.deposits))PG.deposits=[];
  if(!Array.isArray(PG.skins)||!PG.skins.length)PG.skins=[0];
- if(!PG.skins.includes(PG.skin))PG.skin=PG.skins[0];
+ if(PG.skin!==-1&&(!PG.skins.includes(PG.skin)||!Number.isInteger(PG.skin)))PG.skin=-1;
+ if(typeof PG.lastAccrual!=='number'||!isFinite(PG.lastAccrual)||PG.lastAccrual<=0)PG.lastAccrual=Date.now();
  applyRemoteState(st);
  try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
  S.at=Date.now();save();
@@ -2912,7 +3020,7 @@ function freshState(mycr,count){
  st[DKEY]=DQDEF();st[BKEY]={rows:[],sort:'fish'};
  st[CTKEY]={generatedAt:0,nextAt:0,items:[]};
  st[MGKEY]={last:0,total:0,up:{}};
- st[PGKEY]={earned:0,deposits:[],skin:0,skins:[0],cases:{},migrated:1};
+ st[PGKEY]={earned:0,deposits:[],skin:-1,skins:[0],cases:{},migrated:1,lastAccrual:Date.now()};
  st[BNKEY]={total:0,lv:{click:0,pass:0}};
  st[SKKEY]={nodes:{},spent:0};
  st[PKEY]={id:PL.id,nick:PL.nick};
@@ -2985,7 +3093,7 @@ $('#notmBody').onclick=async e=>{
  if(rd){const id=rd.dataset.nread;await accReq('notif_read',{id});drop(id);toast('Уведомление прочитано')}
 };
 function startGame(){
- applyTheme();skin();upd();renderPiggy();updPiggyTimers();
+ applyTheme();skin();upd();accruePiggy();renderPiggy();updPiggyTimers();
  try{
   if(sessionStorage.getItem('musya-logout-toast')){toast('Вы вышли из аккаунта. Прогресс сохранён на сервере');sessionStorage.removeItem('musya-logout-toast')}
   if(sessionStorage.getItem('musya-restore-toast')){toast('Прогресс восстановлен');sessionStorage.removeItem('musya-restore-toast')}

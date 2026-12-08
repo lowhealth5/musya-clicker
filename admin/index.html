@@ -244,6 +244,7 @@ button{border-color:var(--adm-acc)}
   <div class="tabs" id="tabs">
    <button class="on" data-v="users">Пользователи</button>
    <button data-v="gifts">Подарки</button>
+   <button data-v="piggy">🐷 Свинка</button>
    <button data-v="promos" class="admin-only">Промокоды</button>
    <button data-v="announce" class="admin-only">Объявления</button>
    <button data-v="logs">Лог действий</button>
@@ -273,6 +274,10 @@ button{border-color:var(--adm-acc)}
    </div>
   </section>
 
+  <section class="view" id="v-piggy" hidden>
+   <div class="card"><h2>🐷 Свинка-копилка — сводка по игрокам</h2><p class="sub">Накопления, активные вложения, надетый и собранные образы. Для выдачи наград открой игрока во вкладке «Пользователи».</p><table><thead><tr><th>Игрок</th><th>Накоплено</th><th>Вложений</th><th>Надетый образ</th><th>Образов</th><th>Кейсов открыто</th></tr></thead><tbody id="piggyRows"></tbody></table></div>
+  </section>
+
   <section class="view" id="v-gifts" hidden>
    <div class="card"><h2>🎁 Лог подарков</h2><p class="sub">Отправленные и полученные подарки между игроками.</p><table><thead><tr><th>Дата</th><th>Отправитель</th><th>Получатель</th><th>Подарок</th><th>Сообщение</th><th>Статус</th></tr></thead><tbody id="giftRows"></tbody></table><p class="msg" id="giftMsg"></p></div>
   </section>
@@ -280,13 +285,14 @@ button{border-color:var(--adm-acc)}
   <section class="view" id="v-promos" hidden>
    <div class="card"><h2 id="pFormTitle">🎟 Создать промокод</h2><div class="row">
     <div><label>Код</label><input id="pCode" placeholder="Рыбка_2026" maxlength="24"><small class="uc-note" id="pCodeHint">3–24 символа: русские или латинские буквы, цифры, - и _. Регистр не важен.</small></div>
-    <div><label>Тип награды</label><select id="pKind"><option value="" selected>Тип награды не выбран</option><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">📦 Предмет из коллекции</option><option value="skin">🎨 Образ Муси</option><option value="nft">🖼 NFT-образ</option><option value="pigskin">🐷 Образ свинки</option><option value="boost">⚡ Буст</option><option value="achievement">🏆 Достижение</option></select></div>
+    <div><label>Тип награды</label><select id="pKind"><option value="" selected>Тип награды не выбран</option><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">📦 Предмет из коллекции</option><option value="skin">🎨 Образ Муси</option><option value="nft">🖼 NFT-образ</option><option value="pigskin">🐷 Образ свинки</option><option value="pigequip">🐷 Надеть образ свинки</option><option value="pigcoin">💎 Монеты свинки</option><option value="pigcase">🎁 Кейс свинки</option><option value="boost">⚡ Буст</option><option value="achievement">🏆 Достижение</option></select></div>
     <div id="pAmountWrap" hidden><label>Количество</label><input id="pAmount" type="number" min="1" value="1000"></div>
     <div id="pCaseWrap" hidden><label>Кейс</label><select id="pCase"></select></div>
     <div id="pItemWrap" hidden><label>Предмет</label><select id="pItem"></select></div>
     <div id="pSkinWrap" hidden><label>Образ Муси</label><select id="pSkin"></select></div>
     <div id="pNftWrap" hidden><label>NFT-образ</label><select id="pNft"></select></div>
     <div id="pPigWrap" hidden><label>Образ свинки</label><select id="pPig"></select></div>
+    <div id="pPigCaseWrap" hidden><label>Кейс свинки</label><select id="pPigCase"></select></div>
     <div id="pBoostWrap" hidden><label>Буст</label><select id="pBoost"></select></div>
     <div id="pAchWrap" hidden><label>Достижение</label><select id="pAch"></select></div>
    </div>
@@ -400,7 +406,8 @@ const ACHS=[['cl1','👆 Ласка — 100 кликов'],['cl2','👆 Упор
 const ITEMS=Array.from({length:27},(_,i)=>[i,`${i}: ${SKN[Math.min(5,Math.floor(i/4.5))]} ${i+1}`]);
 const NFTS=[['Муся NFT #1','nftmusya1_1'],['Муся NFT #2','nftmusya1_2'],['Муся NFT #3','nftmusya1_3'],['Муся NFT #4','nftmusya1_4'],['Муся NFT #5','nftmusya1_5'],['Муся NFT #6','nftmusya1_6'],['Муся NFT #7','nftmusya1_7'],['Муся NFT #8','nftmusya1_8'],['Муся NFT #9','nftmusya1_9'],['Муся NFT #10','nftmusya1_10'],['Муся NFT #11','nftmusya1_11'],['Муся NFT #12','nftmusya1_12'],['Муся NFT #13','nftmusya2_1'],['Муся NFT #14','nftmusya2_2'],['Муся NFT #15','nftmusya2_3']];
 const SKINS=[['Классика',0],['Строгая',0],['Королева подоконника',3],['Блаженная',2],['Любопытная',1],['Вальяжная',1],['Наблюдатель',0],['Сонная леди',2],['Подозрительная',1],['Бупни',3],['Клетчатая',3],['Тайный агент',4],['Пурпурная булочка',4],['На синей софе',0],['Синий трон',3],['На розовом пледе',3],['Свернулась клубочком',0],['Зелёные глаза',2],['Плед в ёлочку',1],['Уютный угол',1],['Строгая посадка',2],['Рыжая полоса',2],['У батареи',1],['Вид сверху',3],['Королева пола',1],['Сонный взгляд',0],['Муся на зарядке',5]];
-const PIGS=['Муся на плитке','Муся крупным планом','Муся в мягком свете','Муся свернулась','Муся отдыхает','Муся на коврике','Муся на спинке','Муся на подушке','Муся в полный рост','Муся в сумерках','Муся с лапкой','Муся на одеяле'];
+const PIGS=['Муся-казначей','Муся-банкир','Муся-инвестор','Муся-накопитель','Муся-финансист','Муся-сберкнижка','Муся-бухгалтер','Муся-дивиденд','Муся-рост','Муся-трейдер','Муся-магнат','Муся-империя'];
+const PIGCASES=['Копилка','Свинка','Золотая свинка'];
 const opts=list=>list.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 const fmt=n=>{n=Number(n)||0;const s=['','тыс','млн','млрд','трлн','квадр','квинт','секст','септ','окт'];let i=0;while(n>=1000&&i<s.length-1){n/=1000;i++}return (i?n.toFixed(1)+' '+s[i]:String(Math.floor(n)))};
 const dt=t=>{if(!t)return '—';const d=new Date(t);return isNaN(d)?'—':d.toLocaleString('ru-RU')};
@@ -504,12 +511,21 @@ function cardHtml(p){
   <div class="uc-tags">${statusTag(p)}${roleTag(p)}${p.acc?'<span class="uc-tag">'+esc(p.login)+'</span>':'<span class="uc-tag guest">гость</span>'}${p.banned?'<span class="uc-tag ban">бан</span>':''}</div></div>
  </div>`;
 }
+function renderPiggyAdmin(){
+ const box=$('#piggyRows');if(!box)return;
+ box.innerHTML=allRows().map(p=>{
+  const pig=p.state&&p.state['musya-piggy-v1']||{};
+  const name=esc(p.nick||p.login||'Гость');
+  return `<tr><td><b>${name}</b><br><small>${esc(p.login||p.pid||p.id||'')}</small></td><td>${fmt(pig.earned||0)} $MYCR</td><td>${fmt((pig.deposits||[]).length)}</td><td>${esc(PIGS[pig.skin]||'—')}</td><td>${fmt((pig.skins||[]).length)}/12</td><td>${fmt(pig.cases&&pig.cases.opened||0)}</td></tr>`;
+ }).join('')||'<tr><td colspan="6">Игроков пока нет</td></tr>';
+}
 function render(keepEditor){
  const all=allRows(),rows=filteredRows(),now=Date.now();
  const today=all.filter(p=>now-new Date(p.last_visit||0).getTime()<86400000).length;
  const fish=all.reduce((a,p)=>a+(Number(p.fish)||0),0),mycr=all.reduce((a,p)=>a+(Number(p.mycr)||0),0);
  $('#stats').innerHTML=[['Всего игроков',all.length],['Аккаунтов',users.length],['Активных сегодня',today],['Суммарно рыбок',fmt(fish)],['Суммарно $MYCR',fmt(mycr)]].map(x=>`<div class="stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
  $('#rows').innerHTML=rows.map(cardHtml).join('')||'<div class="uc-note">Игроки не найдены — измени фильтры</div>';
+ renderPiggyAdmin();
  if(uSelected&&!all.some(x=>x.id===uSelected))uSelected=null;
  const ed=$('#uEditor');
  if(uSelected){ed.hidden=false;$('#uEmpty').hidden=true;if(!keepEditor&&!uBusy)renderEditor()}
@@ -547,7 +563,8 @@ const statCell=(label,value)=>`<div><small>${label}</small><b>${value}</b></div>
     if(k==='achievement')return !empty('#uAch')&&!!val('#uAch');
     if(k==='skin')return !empty('#uSkin')&&val('#uSkin')!=='';
      if(k==='nft')return !empty('#uNft')&&val('#uNft')!=='';
-     if(k==='pigskin')return !empty('#uPig')&&val('#uPig')!=='';
+     if(k==='pigskin'||k==='pigequip')return !empty('#uPig')&&val('#uPig')!=='';
+     if(k==='pigcase')return !empty('#uPigCase')&&!!val('#uPigCase')&&Number($('#gAmount').value)>0;
     if(k==='case')return !empty('#uCase')&&!!val('#uCase')&&Number($('#gAmount').value)>0;
     if(k==='item')return !empty('#uItem')&&val('#uItem')!==''&&Number($('#gAmount').value)>0;
     return Number($('#gAmount').value)>0;
@@ -570,6 +587,8 @@ function renderEditor(){
  const detail=[['Клики',fmt((main.u?.clicks)||0)],['Всего заработано',fmt(main.t||0)],['$MYCR куплено',fmt(mk.stats?.bought||0)],
   ['Лучшая сделка',fmt(mk.stats?.best||0)],['Души',fmt(main.souls||0)],['Бонусы клика',(main.m||[]).length],
   ['Уровень навыков',Object.keys(skills.nodes||{}).length],['Последний вход',dt(p.last_visit)],['ID игрока',p.pid||p.id]].map(x=>`<div><small>${x[0]}</small><b>${esc(String(x[1]))}</b></div>`).join('');
+ const pigDeps=(pig.deposits||[]).map(d=>{const left=Math.max(0,(Number(d.until)||0)-Date.now());const h=Math.floor(left/36e5),m=Math.floor(left%36e5/6e4);return `<div class="uc-row"><span>💎 ${fmt(d.amt||0)} · +${Math.round((d.rate||0)*100)}%</span><b>${left>0?h+'ч '+m+'м':'Готово'}</b></div>`}).join('')||'<p class="uc-note">Активных вложений нет</p>';
+ const pigSkins=(pig.skins||[]).map(i=>esc(PIGS[i]||('образ №'+(+i+1)))).join(', ')||'—';
  $('#uEditor').innerHTML=`
   <div class="uc-hero"><div class="uc-avatar${p.acc?'':' guest'}">${esc((p.nick||'?').slice(0,1).toUpperCase())}</div>
    <div><h2>${esc(p.nick||'Гость')}</h2><div class="uc-id">${p.acc?esc(p.login)+' · ':''}${esc(p.pid||p.id)} · визит ${dt(p.last_visit)}</div><div class="uc-tags">${tags}</div></div>
@@ -588,7 +607,7 @@ function renderEditor(){
     <div class="uc-row"><span>Количество</span><b>±</b><input id="in-level" type="number" min="1" max="26" value="1"><div class="uc-btns" style="grid-template-columns:repeat(3,1fr)"><button class="uc-btn" data-lv="up" title="Повысить">+</button><button class="uc-btn alt" data-lv="down" title="Понизить">−</button><button class="uc-btn alt" data-lv="set" title="Установить">=</button></div></div></section>
     <section class="uc-panel admin-only"><h3>🎁 Награды</h3><p class="uc-note">«Выдать» — сразу на баланс. «Подарок» — игрок примет сам.</p>
      <label class="uc-note" style="margin-bottom:5px">Тип награды</label>
-     <select id="gKind"><option value="" selected>Тип подарка не выбран</option><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">📦 Предмет из коллекции</option><option value="skin">🎨 Образ Муси</option><option value="nft">🖼 NFT-образ</option><option value="pigskin">🐷 Образ свинки</option><option value="boost">⚡ Буст</option><option value="achievement">🏆 Достижение</option></select>
+     <select id="gKind"><option value="" selected>Тип подарка не выбран</option><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">📦 Предмет из коллекции</option><option value="skin">🎨 Образ Муси</option><option value="nft">🖼 NFT-образ</option><option value="pigskin">🐷 Образ свинки</option><option value="pigequip">🐷 Надеть образ свинки</option><option value="pigcoin">💎 Монеты свинки</option><option value="pigcase">🎁 Кейс свинки</option><option value="boost">⚡ Буст</option><option value="achievement">🏆 Достижение</option></select>
      <div id="uNoType" class="uc-note" style="padding:11px;border:1px dashed rgba(255,209,102,.45);border-radius:11px;text-align:center">Тип подарка не выбран</div>
      <div id="uFields" hidden>
       <div class="uc-row" id="uAmountWrap" hidden><span>Количество</span><b>×N</b><input id="gAmount" type="number" min="1" value="1"></div>
@@ -597,11 +616,15 @@ function renderEditor(){
       <div class="uc-row" id="uSkinWrap" hidden><select id="uSkin">${opts(SKINS.map(([n,r])=>[SKINS.findIndex(s=>s[0]===n),`${n} · ${SKN[r]}`]))}</select></div>
        <div class="uc-row" id="uNftWrap" hidden><select id="uNft">${opts(NFTS.map(([n,f],i)=>[i,`${n} · ${f}`]))}</select></div>
        <div class="uc-row" id="uPigWrap" hidden><select id="uPig">${opts(PIGS.map((n,i)=>[i,n]))}</select></div>
+       <div class="uc-row" id="uPigCaseWrap" hidden><select id="uPigCase">${opts(PIGCASES.map((n,i)=>[i,n]))}</select></div>
       <div class="uc-row" id="uBoostWrap" hidden><select id="uBoost">${opts(BOOSTS)}</select></div>
       <div class="uc-row" id="uAchWrap" hidden><select id="uAch">${opts(ACHS)}</select></div>
       <div id="uEmptyList" class="uc-note" hidden style="padding:9px;border:1px dashed #ff9f1c;border-radius:10px;text-align:center">Список для этого типа пуст — обратись к разработчику.</div>
      </div>
      <button class="uc-btn wide off" id="uGrant" data-grant="1">🎉 Выдать сразу</button><button class="uc-btn alt wide off" id="uGift" data-gift="1">🎁 Подарок на принятие</button></section>
+   <section class="uc-panel"><h3>🐷 Свинка-копилка</h3><p class="uc-note">Накопления и вложения игрока. Надеть образ можно через награду «Надеть образ свинки».</p>
+    <div class="uc-statgrid">${statCell('Накоплено тапами',fmt(pig.earned||0)+' $MYCR')}${statCell('Активных вложений',(pig.deposits||[]).length)}${statCell('Надетый образ',esc(PIGS[pig.skin]||'—'))}${statCell('Образов собрано',(pig.skins||[]).length+'/12')}${statCell('Кейсов открыто',fmt(pig.cases&&pig.cases.opened||0))}${statCell('Подарочных кейсов',fmt((pig.cases&&pig.cases.gifts||[]).reduce((a,g)=>a+(Number(g.n)||0),0)))}</div>
+    ${pigDeps}<p class="uc-note">Образы: ${pigSkins}</p></section>
    <section class="uc-panel"><h3>🧹 Прогресс</h3><div class="uc-statgrid">${stats}</div>
     <button class="uc-btn alt wide" data-stats="1">📊 Полная статистика</button><div class="uc-statgrid" id="uStatsBox" hidden>${detail}</div>
     <p class="uc-note" style="margin-top:9px">Сброс отдельной системы не трогает остальные.</p>
@@ -654,7 +677,7 @@ function renderEditor(){
     if(no)no.hidden=!!k;
     if(fields)fields.hidden=!k;
     if(empty)empty.hidden=true;
-    ['uAmountWrap','uCaseWrap','uItemWrap','uSkinWrap','uNftWrap','uPigWrap','uBoostWrap','uAchWrap'].forEach(id=>{const el=$('#'+id);if(el)el.hidden=true});
+    ['uAmountWrap','uCaseWrap','uItemWrap','uSkinWrap','uNftWrap','uPigWrap','uPigCaseWrap','uBoostWrap','uAchWrap'].forEach(id=>{const el=$('#'+id);if(el)el.hidden=true});
     if(!k){rewardButtons(true);return}
     const show=id=>{const el=$('#'+id);if(el)el.hidden=false};
     const pick=id=>{const el=$(id);if(el)el.selectedIndex=el.options.length?0:-1};
@@ -663,11 +686,12 @@ function renderEditor(){
     else if(k==='item'){show('uAmountWrap');show('uItemWrap');pick('#uItem')}
     else if(k==='skin'){show('uSkinWrap');pick('#uSkin')}
      else if(k==='nft'){show('uNftWrap');pick('#uNft')}
-    else if(k==='pigskin'){show('uPigWrap');pick('#uPig')}
+    else if(k==='pigskin'||k==='pigequip'){show('uPigWrap');pick('#uPig')}
+    else if(k==='pigcase'){show('uAmountWrap');show('uPigCaseWrap');pick('#uPigCase')}
     else if(k==='boost'){show('uBoostWrap');pick('#uBoost')}
     else if(k==='achievement'){show('uAchWrap');pick('#uAch')}
     else show('uAmountWrap');
-    const listId=k==='case'?'#uCase':k==='item'?'#uItem':k==='skin'?'#uSkin':k==='nft'?'#uNft':k==='pigskin'?'#uPig':k==='boost'?'#uBoost':k==='achievement'?'#uAch':null;
+    const listId=k==='case'?'#uCase':k==='item'?'#uItem':k==='skin'?'#uSkin':k==='nft'?'#uNft':k==='pigskin'||k==='pigequip'?'#uPig':k==='pigcase'?'#uPigCase':k==='boost'?'#uBoost':k==='achievement'?'#uAch':null;
     if(listId){const el=$(listId);if(el&&!el.options.length&&empty)empty.hidden=false}
     rewardButtons(!rewardFieldsValid());
    };
@@ -687,6 +711,9 @@ function histReward(r){
  if(r.kind==='case')return `кейс «${r.caseKind==='crypto'?'крипто':'рыбный'}» №${(+r.caseIndex||0)+1} ×${a}`;
  if(r.kind==='nft')return `NFT «${(NFTS[+r.item||0]||['#'+r.item])[0]}»`;
  if(r.kind==='pigskin')return `образ свинки «${PIGS[+r.item||0]||'#'+r.item}»`;
+ if(r.kind==='pigequip')return `надетый образ свинки «${PIGS[+r.item||0]||'#'+r.item}»`;
+ if(r.kind==='pigcoin')return `монеты свинки ${fmt(r.amount||1)} $MYCR`;
+ if(r.kind==='pigcase')return `кейс свинки «${PIGCASES[+r.item||0]||'#'+r.item}» ×${r.amount||1}`;
  if(r.kind==='item'||r.kind==='skin')return `образ №${(+r.item||0)+1}`;
  if(r.kind==='achievement')return `достижение «${r.achievement||'награда'}»`;
  if(r.kind==='boost')return `буст «${r.boost||'награда'}»`;
@@ -758,7 +785,7 @@ $('#uEditor').onclick=async e=>{
   if(!rewardFieldsValid()){
    panelToast($('#gKind').value?'Заполни обязательные поля подарка':'Сначала выбери тип подарка',true);return;
   }
-  const reward=rewardFrom($('#gKind'),$('#gAmount').value,'#uCase','#uItem','#uAch','#uBoost','#uSkin','#uNft','#uPig');
+  const reward=rewardFrom($('#gKind'),$('#gAmount').value,'#uCase','#uItem','#uAch','#uBoost','#uSkin','#uNft','#uPig','#uPigCase');
   if('gift' in b.dataset){
    if(!p.acc){panelToast('Подарок можно отправить только зарегистрированному игроку',true);return}
    const r=await req('gift_create',{id:uSelected,reward,message:'Подарок от администратора'});
@@ -804,13 +831,14 @@ $('#uLevel').onchange=()=>render(true);$('#uFrom').onchange=()=>render(true);$('
 $('#refresh').onclick=()=>loadUsers();
 setInterval(()=>{if(!$('#uAuto').checked||document.hidden||uBusy||$('#panel').hidden)return;loadUsers(true)},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#panel').hidden)loadUsers(true)});
-function rewardFrom(sel,amt,caseSel,itemSel,achSel,boostSel,skinSel,nftSel,pigSel){
+function rewardFrom(sel,amt,caseSel,itemSel,achSel,boostSel,skinSel,nftSel,pigSel,pigCaseSel){
  const kind=sel.value,amount=Math.max(1,Math.floor(Number(amt)||1)),r={kind,amount};
  if(kind==='case'){const v=$(caseSel||'#gCase').value;r.caseKind=v[0]==='c'?'crypto':'fish';r.caseIndex=+v.slice(1)}
  if(kind==='item')r.item=+$(itemSel||'#uItem').value;
  if(kind==='skin')r.item=+$(skinSel||'#uSkin').value;
  if(kind==='nft')r.item=+$(nftSel||'#uNft').value;
- if(kind==='pigskin')r.item=+$(pigSel||'#uPig').value;
+ if(kind==='pigskin'||kind==='pigequip')r.item=+$(pigSel||'#uPig').value;
+ if(kind==='pigcase')r.item=+$(pigCaseSel||'#uPigCase').value;
  if(kind==='achievement')r.achievement=$(achSel||'#uAch').value||'cl1';
  if(kind==='boost')r.boost=$(boostSel||'#uBoost').value||'B1';
  return r;
@@ -823,6 +851,9 @@ function rewardText(x){
  if(x.kind==='achievement'){const a=ACHS.find(v=>v[0]===x.achievement);return `достижение «${a?a[1]:x.achievement}»`}
  if(x.kind==='nft'){const n=NFTS[+x.item||0];return `NFT «${n?n[0]:'#'+x.item}»`}
  if(x.kind==='pigskin')return `образ свинки «${PIGS[+x.item||0]||'#'+x.item}»`;
+ if(x.kind==='pigequip')return `надетый образ свинки «${PIGS[+x.item||0]||'#'+x.item}»`;
+ if(x.kind==='pigcoin')return `монеты свинки ${fmt(x.amount||1)} $MYCR`;
+ if(x.kind==='pigcase')return `кейс свинки «${PIGCASES[+x.item||0]||'#'+x.item}» ×${x.amount||1}`;
  if(x.kind==='item'||x.kind==='skin'){const it=ITEMS.find(v=>v[0]===+x.item);return `${x.kind==='skin'?'образ':'предмет'} «${it?it[1]:'#'+x.item}»`}
  const m={fish:'🐟 Рыбок',mycr:'💎 $MYCR',shard:'🪙 Осколков',soul:'🐟 Душ',case:'🎁 кейс'};
  return (m[x.kind]||x.kind)+' '+(x.kind==='case'?(x.caseKind==='crypto'?'💎':'🐟')+' #'+(+x.caseIndex+1):fmt(x.amount||1));
@@ -840,6 +871,7 @@ function initPromoOptions(){
  $('#pSkin').innerHTML=opts(SKINS.map(([n,r])=>[SKINS.findIndex(s=>s[0]===n),`${n} · ${SKN[r]}`]));
  $('#pNft').innerHTML=opts(NFTS.map(([n,f],i)=>[i,`${n} · ${f}`]));
  $('#pPig').innerHTML=opts(PIGS.map((n,i)=>[i,n]));
+ $('#pPigCase').innerHTML=opts(PIGCASES.map((n,i)=>[i,n]));
  $('#pBoost').innerHTML=opts(BOOSTS);
  $('#pAch').innerHTML=opts(ACHS);
 }
@@ -847,19 +879,19 @@ const normPromo=v=>String(v==null?'':v).trim().toUpperCase().slice(0,24);
 const promoCodeOk=v=>/^[A-ZА-ЯЁ0-9_-]{3,24}$/.test(normPromo(v));
 function syncPromoFields(reset){
  initPromoOptions();
- const k=$('#pKind').value,map={case:'pCaseWrap',item:'pItemWrap',skin:'pSkinWrap',nft:'pNftWrap',pigskin:'pPigWrap',boost:'pBoostWrap',achievement:'pAchWrap'};
- ['pAmountWrap','pCaseWrap','pItemWrap','pSkinWrap','pNftWrap','pPigWrap','pBoostWrap','pAchWrap'].forEach(id=>{const el=$('#'+id);if(el)el.hidden=true});
+ const k=$('#pKind').value,map={case:'pCaseWrap',item:'pItemWrap',skin:'pSkinWrap',nft:'pNftWrap',pigskin:'pPigWrap',pigequip:'pPigWrap',pigcase:'pPigCaseWrap',boost:'pBoostWrap',achievement:'pAchWrap'};
+ ['pAmountWrap','pCaseWrap','pItemWrap','pSkinWrap','pNftWrap','pPigWrap','pPigCaseWrap','pBoostWrap','pAchWrap'].forEach(id=>{const el=$('#'+id);if(el)el.hidden=true});
  if(['fish','mycr','shard','soul','case','item'].includes(k))$('#pAmountWrap').hidden=false;
  if(map[k])$('#'+map[k]).hidden=false;
  if(reset){
-  $('#pAmount').value=k==='mycr'?'100':'1000';
-  ['#pCase','#pItem','#pSkin','#pNft','#pPig','#pBoost','#pAch'].forEach(s=>{const el=$(s);if(el&&el.options.length)el.selectedIndex=0});
+  $('#pAmount').value=k==='mycr'?'100':(k==='pigcase'?'1':'1000');
+  ['#pCase','#pItem','#pSkin','#pNft','#pPig','#pPigCase','#pBoost','#pAch'].forEach(s=>{const el=$(s);if(el&&el.options.length)el.selectedIndex=0});
  }
  $('#pNoType').hidden=!!k;
  const sel=map[k],listSel=sel?$('#p'+sel.slice(1,-4)):null;
  const listEmpty=!!sel&&(!listSel||!listSel.options.length||!listSel.value);
  $('#pEmpty').hidden=!listEmpty;
- const needAmount=['fish','mycr','shard','soul','case','item'].includes(k);
+ const needAmount=['fish','mycr','shard','soul','case','item','pigcoin','pigcase'].includes(k);
  const rawCode=$('#pCode').value,codeOk=promoCodeOk(rawCode),hint=$('#pCodeHint');
  if(hint)hint.textContent=rawCode.trim()&&!codeOk?'Некорректный код: только русские/латинские буквы, цифры, - и _, от 3 до 24 символов':'3–24 символа: русские или латинские буквы, цифры, - и _. Регистр не важен.';
  const missing=[];
@@ -917,9 +949,9 @@ $('#promoRows').onclick=async e=>{
  const r=await req(action,{id:d.pon||d.poff});$('#pMsg').textContent=r.ok?(d.pon?'Промокод включён':'Промокод отключён'):(r.error||'Ошибка');await loadPromos();
 };
 $('#pKind').onchange=()=>syncPromoFields(true);
-['#pCode','#pAmount','#pCase','#pItem','#pSkin','#pNft','#pPig','#pBoost','#pAch','#pUses','#pExp','#pTarget'].forEach(s=>{const el=$(s);if(el){el.oninput=()=>syncPromoFields(false);el.onchange=()=>syncPromoFields(false)}});
+['#pCode','#pAmount','#pCase','#pItem','#pSkin','#pNft','#pPig','#pPigCase','#pBoost','#pAch','#pUses','#pExp','#pTarget'].forEach(s=>{const el=$(s);if(el){el.oninput=()=>syncPromoFields(false);el.onchange=()=>syncPromoFields(false)}});
 $('#pCancel').onclick=()=>{resetPromoForm();$('#pMsg').textContent=''};
-const promoBody=()=>({code:$('#pCode').value,reward:rewardFrom($('#pKind'),$('#pAmount').value,'#pCase','#pItem','#pAch','#pBoost','#pSkin','#pNft','#pPig'),maxUses:Number($('#pUses').value)||1,expiresAt:$('#pExp').value?new Date($('#pExp').value).toISOString():null,targetAccount:$('#pTarget').value.trim()||null});
+const promoBody=()=>({code:$('#pCode').value,reward:rewardFrom($('#pKind'),$('#pAmount').value,'#pCase','#pItem','#pAch','#pBoost','#pSkin','#pNft','#pPig','#pPigCase'),maxUses:Number($('#pUses').value)||1,expiresAt:$('#pExp').value?new Date($('#pExp').value).toISOString():null,targetAccount:$('#pTarget').value.trim()||null});
 $('#pCreate').onclick=async()=>{
  const r=await req('promo_create',promoBody());$('#pMsg').textContent=r.ok?'Промокод создан':(r.error||'Ошибка');if(r.ok){resetPromoForm();await loadPromos()}
 };
