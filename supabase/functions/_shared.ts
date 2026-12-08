@@ -210,7 +210,7 @@ export function applyGameReward(st: any, r: any): any {
     }
     case 'pigskin': {
       /* Образы только для раздела «Свинка-копилка»: в основной коллекции не появляются. */
-      const i = Math.max(0, Math.min(4, Math.floor(Number(r.item) || 0)));
+      const i = Math.max(0, Math.min(11, Math.floor(Number(r.item) || 0)));
       const pig = st['musya-piggy-v1'] && typeof st['musya-piggy-v1'] === 'object' ? st['musya-piggy-v1'] : (st['musya-piggy-v1'] = {});
       const list = Array.isArray(pig.skins) ? pig.skins : [];
       if (!list.includes(i)) list.push(i);

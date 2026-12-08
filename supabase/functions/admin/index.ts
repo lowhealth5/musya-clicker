@@ -24,7 +24,7 @@ function cleanPromoReward(raw: any): any | null {
     out.caseIndex = Math.max(0, Math.min(9, Math.floor(n(r.caseIndex))));
   }
   if (kind === 'item' || kind === 'skin') out.item = Math.max(0, Math.min(26, Math.floor(n(r.item))));
-  if (kind === 'pigskin') out.item = Math.max(0, Math.min(4, Math.floor(n(r.item))));
+  if (kind === 'pigskin') out.item = Math.max(0, Math.min(11, Math.floor(n(r.item))));
   if (kind === 'boost') out.boost = String(r.boost || 'B1').slice(0, 8);
   if (kind === 'achievement') out.achievement = String(r.achievement || 'cl1').slice(0, 32);
   return out;

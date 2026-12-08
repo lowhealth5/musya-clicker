@@ -79,6 +79,15 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .pigstage{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .piggy{width:min(62vw,270px);aspect-ratio:1;border-radius:50%;border:8px solid var(--card);background:linear-gradient(160deg,#ffd9e8,#ff9ec4);display:flex;align-items:center;justify-content:center;font-size:clamp(80px,22vw,150px);line-height:1;box-shadow:0 0 0 4px #ff9ec4,0 12px 30px rgba(0,0,0,.2);user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer}
 .piggy:active{animation:pigtap .18s ease-out}
+.piggy img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;display:block;pointer-events:none;border-radius:50%}
+.pigcase{display:flex;align-items:center;gap:10px;background:rgba(127,127,127,.1);border-radius:14px;padding:10px;margin-top:8px}
+.pigcase .e{font-size:30px;flex:none}
+.pigcase .t{flex:1;min-width:0}
+.pigcase b{display:block;font-size:13px}
+.pigcase small{display:block;color:var(--mute);font-size:10.5px}
+.pigcase .buy{min-width:88px;font-size:11.5px;padding:8px}
+.pigcaseres{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;margin-top:12px;padding:14px;border-radius:18px;background:rgba(127,127,127,.12);box-shadow:inset 0 0 0 3px var(--c,var(--acc))}
+.pigcaseres img{width:150px;height:150px;object-fit:cover;object-position:50% 38%;border-radius:18px;border:4px solid var(--c,var(--acc))}
 .pigstats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .pigstats span{background:rgba(127,127,127,.13);border-radius:99px;padding:6px 11px;font-size:12px;font-weight:800}
 .pigdep{display:flex;align-items:center;gap:8px;background:rgba(127,127,127,.1);border-radius:12px;padding:9px;margin-top:8px}
@@ -91,7 +100,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .pigskin{background:var(--card);border-radius:16px;padding:10px 7px;text-align:center;box-shadow:var(--sh);border:2px solid transparent}
 .pigskin.sel{border-color:var(--ok)}
 .pigskin.lock{filter:grayscale(.8) brightness(.65)}
-.pigskin .e{font-size:36px;line-height:1.1}
+.pigskin img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 38%;border-radius:12px;display:block}
 .pigskin b{display:block;font-size:11px;margin:4px 0 2px}
 .pigskin small{display:block;color:var(--mute);font-size:10px;min-height:26px}
 @keyframes cglow{50%{box-shadow:0 5px 0 rgba(0,0,0,.18),0 0 40px var(--acc),inset 0 1px 3px rgba(255,255,255,.45)}}
@@ -667,7 +676,7 @@ button,input,select,textarea{border-radius:12px}
  <div class="pblock pigstage">
   <b style="font-size:18px">🐷 Свинка-копилка</b>
   <p class="sub">Тапай по свинье — каждый тап приносит <b>0,1 $MYCR</b>. Монеты сразу попадают в общий баланс.</p>
-  <button class="piggy" id="pigmb" aria-label="Погладить свинку">🐷</button>
+  <button class="piggy" id="pigmb" aria-label="Погладить свинку"><img id="pigmbi" alt="Образ Муси для свинки"></button>
   <div class="pigstats">
    <span>💎 Баланс: <b id="pgBal">0.00</b></span>
    <span>🐷 Тапами накоплено: <b id="pgEarned">0.00</b> $MYCR</span>
@@ -689,6 +698,7 @@ button,input,select,textarea{border-radius:12px}
  <div class="pblock" id="pgCasesWrap"><h4>🎁 Кейсы свинки <small style="opacity:.7">(скоро)</small></h4>
   <p class="sub"> Здесь появятся кейсы с образами свинки. Покупаться будут только за $MYCR. Структура уже подготовлена.</p>
   <div id="pgCases"></div>
+  <div class="pigcaseres" id="pgCaseRes" hidden></div>
  </div>
 </div>
 <div class="cm" id="mgm"><div class="cbox"><h3>⛏ Пока тебя не было…</h3><p class="note" id="mgtxt"></p><button class="buy" id="mgok">Забрать</button></div></div>
@@ -1527,13 +1537,28 @@ function resetMining(){
 }
 /* ===== Свинка-копилка: отдельный мини-кликер и вложения ===== */
 const PGKEY='musya-piggy-v1';
+/* Образы только для «Свинки-копилки» — новые фото Муси, выпадают из кейсов свинки. */
 const PIGS=[
- {n:'Поросёнок',e:'🐷',tap:1,mult:1,d:'Базовый образ'},
- {n:'Розовая свинка',e:'🩷',tap:1.25,mult:1.05,d:'+25% тап · +5% вложение'},
- {n:'Свинка-копилка',e:'🐖',tap:1.5,mult:1.15,d:'+50% тап · +15% вложение'},
- {n:'Золотая свинка',e:'👑',tap:2,mult:1.3,d:'+100% тап · +30% вложение'},
- {n:'Космическая свинка',e:'🚀',tap:3,mult:1.5,d:'+200% тап · +50% вложение'}
+ {n:'Муся на плитке',r:0,tap:1,mult:1},
+ {n:'Муся крупным планом',r:1,tap:1.2,mult:1.05},
+ {n:'Муся в мягком свете',r:1,tap:1.25,mult:1.06},
+ {n:'Муся свернулась',r:0,tap:1.05,mult:1.02},
+ {n:'Муся отдыхает',r:0,tap:1.05,mult:1.02},
+ {n:'Муся на коврике',r:2,tap:1.5,mult:1.12},
+ {n:'Муся на спинке',r:1,tap:1.3,mult:1.08},
+ {n:'Муся на подушке',r:2,tap:1.6,mult:1.15},
+ {n:'Муся в полный рост',r:2,tap:1.7,mult:1.18},
+ {n:'Муся в сумерках',r:3,tap:2,mult:1.25},
+ {n:'Муся с лапкой',r:3,tap:2.1,mult:1.3},
+ {n:'Муся на одеяле',r:5,tap:3,mult:1.5}
 ];
+const PIGCASES=[
+ {n:'Копилка',e:'🐷',c:50,pool:[0,1,2,3,4]},
+ {n:'Свинка',e:'💎',c:500,pool:[0,1,2,3,4,5,6,7,8]},
+ {n:'Золотая свинка',e:'👑',c:5000,pool:[5,6,7,8,9,10,11]}
+];
+const pigImg=i=>`piggy/musya${String(i+1).padStart(2,'0')}.webp`;
+const pigBonusText=i=>{const s=PIGS[i];return `+${Math.round((s.tap-1)*100)}% тап · +${Math.round((s.mult-1)*100)}% вложение`};
 const PIG_TAP=.1,PIG_MS=12*36e5,PIG_RATE=.2,PIG_MAX=3;
 let PG={earned:0,deposits:[],skin:0,skins:[0],cases:{},migrated:0};
 try{const p=JSON.parse(localStorage.getItem(PGKEY));if(p&&typeof p==='object')PG=Object.assign(PG,p)}catch(e){}
@@ -1602,8 +1627,8 @@ function renderPiggy(){
  const earn=$('#pgEarned');if(earn)earn.textContent=fm(PG.earned);
  const tap=$('#pgTap');if(tap)tap.textContent='×'+s.tap;
  const mult=$('#pgMult');if(mult)mult.textContent='×'+s.mult.toFixed(2);
- const line=$('#pgSkinLine');if(line)line.textContent='Образ: '+s.n+' · '+s.d;
- const mb=$('#pigmb');if(mb)mb.textContent=s.e;
+ const line=$('#pgSkinLine');if(line)line.textContent='Образ: '+s.n+' · '+pigBonusText(PG.skin);
+ const img=$('#pigmbi');if(img)img.src=pigImg(PG.skin);
  const list=$('#pgList');
  if(list){
   const locked=PG.deposits.reduce((a,d)=>a+(Number(d.amt)||0),0);
@@ -1615,11 +1640,36 @@ function renderPiggy(){
  }
  const skins=$('#pgSkins');
  if(skins){
-  skins.innerHTML=PIGS.map((x,i)=>{const own=PG.skins.includes(i);
-   return `<div class="pigskin${PG.skin===i?' sel':''}${own?'':' lock'}"><div class="e">${x.e}</div><b>${esc(x.n)}</b><small>${esc(x.d)}</small>${own?`<button class="buy" data-pgequip="${i}"${PG.skin===i?' disabled':''}>${PG.skin===i?'Надето':'Надеть'}</button>`:'<small>не получен</small>'}</div>`;
+  skins.innerHTML=PIGS.map((x,i)=>{const own=PG.skins.includes(i),rr=RAR[x.r]||RAR[0];
+   return `<div class="pigskin${PG.skin===i?' sel':''}${own?'':' lock'}" style="--c:${rr.col}"><img src="${pigImg(i)}" alt=""><b style="color:${rr.col}">${esc(x.n)}</b><small>${esc(rr.n)} · ${pigBonusText(i)}</small>${own?`<button class="buy" data-pgequip="${i}"${PG.skin===i?' disabled':''}>${PG.skin===i?'Надето':'Надеть'}</button>`:'<small>не получен</small>'}</div>`;
   }).join('');
  }
- const cases=$('#pgCases');if(cases&&!cases.innerHTML)cases.innerHTML='<p class="note">Кейсы свинки появятся в будущем обновлении. Покупаться будут только за $MYCR.</p>';
+ renderPigCases();
+}
+function pigOpenCase(idx){
+ const c=PIGCASES[idx];if(!c)return;
+ if(S.mysr<c.c){toast('Не хватает $MYCR на кейс');snd.tick();return}
+ S.mysr=Math.round((S.mysr-c.c)*100)/100;bump('mycrSpent',c.c);
+ const pity=Number(PG.cases.pity)||0,missing=c.pool.filter(j=>!PG.skins.includes(j));
+ let win,dup=false;
+ if(pity>=9&&missing.length){win=pick(missing);PG.cases.pity=0}
+ else{win=pick(c.pool);if(PG.skins.includes(win)){dup=true;PG.cases.pity=pity+1}else PG.cases.pity=0}
+ if(!dup){PG.skins.push(win);PG.skins=[...new Set(PG.skins)];PG.skin=win;PG.cases.opened=(Number(PG.cases.opened)||0)+1}
+ const refund=dup?Math.round(c.c*.25):0;
+ if(refund)S.mysr=Math.round((S.mysr+refund)*100)/100;
+ save();savePG();upd();updTrade();snd.win(PIGS[win].r);
+ const box=$('#pgCaseRes');
+ if(box){
+  const s=PIGS[win],r=RAR[s.r]||RAR[0];
+  box.hidden=false;box.style.setProperty('--c',r.col);
+  box.innerHTML=`<img src="${pigImg(win)}" alt=""><b style="color:${r.col}">${r.n}</b><h3 style="margin:0">${esc(s.n)}</h3><p class="note">${dup?'Дубликат: +'+fmt(refund)+' $MYCR':'Новый образ свинки! '+pigBonusText(win)+(PG.skin===win?' · надет':'')}</p><div class="accline"><button class="buy" data-pgagain="${idx}">Открыть ещё</button><button class="alt" data-pgclose>Готово</button></div>`;
+ }
+ renderPiggy();
+}
+function renderPigCases(){
+ const box=$('#pgCases');if(!box)return;
+ const pity=Number(PG.cases.pity)||0;
+ box.innerHTML=PIGCASES.map((c,i)=>`<div class="pigcase"><div class="e">${c.e}</div><div class="t"><b>${esc(c.n)}</b><small>${c.pool.length} образов · дубликат вернёт 25% · ${pity>=9?'гарантия нового образа!':'до гарантии '+(9-pity)}</small></div><button class="buy" data-pgcase="${i}"${S.mysr<c.c?' disabled':''}>💎 ${fmt(c.c)}</button></div>`).join('');
 }
 function resetPiggy(){
  const back=PG.deposits.reduce((a,d)=>a+(Number(d.amt)||0),0);
@@ -2337,6 +2387,11 @@ const pgDepositBtn=$('#pgDeposit');if(pgDepositBtn)pgDepositBtn.onclick=pgDeposi
 const pgAll=$('#pgAll');if(pgAll)pgAll.onclick=()=>{const a=$('#pgAmt');if(a)a.value=String(Math.floor(S.mysr*100)/100);snd.ui()};
 const pgListEl=$('#pgList');if(pgListEl)pgListEl.onclick=e=>{const b=e.target.closest('[data-pgclaim]');if(b)pgClaim(b.dataset.pgclaim)};
 const pgSkinsEl=$('#pgSkins');if(pgSkinsEl)pgSkinsEl.onclick=e=>{const b=e.target.closest('[data-pgequip]');if(b)pgEquip(+b.dataset.pgequip)};
+const pgCasesEl=$('#pgCases');if(pgCasesEl)pgCasesEl.onclick=e=>{const b=e.target.closest('[data-pgcase]');if(b)pigOpenCase(+b.dataset.pgcase)};
+const pgCaseResEl=$('#pgCaseRes');if(pgCaseResEl)pgCaseResEl.onclick=e=>{
+ if(e.target.closest('[data-pgclose]')){pgCaseResEl.hidden=true;return}
+ const b=e.target.closest('[data-pgagain]');if(b)pigOpenCase(+b.dataset.pgagain);
+};
 const setm=$('#setm'),ss=$('#ssound'),sth=$('#stheme'),ssk=$('#sskip'),spart=$('#spart'),scalm=$('#scalm'),rs=$('#rs'),cursorm=$('#cursorm');
 const syncSet=()=>{ss.checked=!S.mute;sth.checked=isDark();ssk.checked=!!S.skip;spart.checked=S.part!==0;scalm.checked=!!S.calm;document.body.classList.toggle('calm',!!S.calm)};
 const closeSet=()=>setm.classList.remove('on');
