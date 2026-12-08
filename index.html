@@ -79,6 +79,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 /* Полноэкранный слой «Свинка-копилка» — тот же стиль, что у главного кликера */
 .pgscreen{position:fixed;inset:0;z-index:105;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);opacity:0;visibility:hidden;transform:translateY(16px) scale(.985);transition:opacity .24s var(--ease),transform .24s var(--ease),visibility .24s;padding-top:calc(6px + env(safe-area-inset-top,0px));touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .pgscreen.on{opacity:1;visibility:visible;transform:none}
+/* Окно кейсов свинки должно быть поверх самого раздела, а не под ним */
+#pgcm{z-index:130}
 .pgtop{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:6px 14px 10px;background:linear-gradient(var(--bg) 72%,transparent)}
 .pgtop .tt{position:static;flex:none;width:40px;height:40px;font-size:19px}
 .pgtop b{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -91,6 +93,11 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .pigstage{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .piggy{width:min(62vw,270px);aspect-ratio:1;border-radius:50%;border:8px solid var(--card);background:linear-gradient(160deg,#ffd9e8,#ff9ec4);display:flex;align-items:center;justify-content:center;font-size:clamp(80px,22vw,150px);line-height:1;box-shadow:0 0 0 4px #ff9ec4,0 12px 30px rgba(0,0,0,.2);user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer}
 .piggy:active{animation:pigtap .18s ease-out}
+.pigminibox{display:flex;flex-direction:column;align-items:center;gap:6px;margin:14px 0 2px}
+.piggy.pigmini{width:104px;height:104px;border-width:6px;font-size:58px;box-shadow:0 0 0 3px #ff9ec4,0 8px 22px rgba(0,0,0,.2)}
+.pigministats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:11.5px;font-weight:800}
+.pigministats span{background:rgba(127,127,127,.13);border-radius:99px;padding:5px 10px}
+@media(max-width:520px){.piggy.pigmini{width:88px;height:88px;font-size:48px}}
 .piggy img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;display:block;pointer-events:none;border-radius:50%}
 .pboostcard{display:flex;align-items:center;gap:10px;width:100%;max-width:340px;text-align:left;background:rgba(127,127,127,.12);border-radius:14px;padding:8px 10px;border:2px solid var(--c,var(--acc))}
 .pboostcard img{width:52px;height:52px;object-fit:cover;object-position:50% 38%;border-radius:12px;flex:none}
@@ -676,6 +683,10 @@ button,input,select,textarea{border-radius:12px}
 <div class="stats"><span>уровень Муси: <b id="ml">1</b></span><span>за клик: <b id="cv">1</b></span><span>в секунду: <b id="ps">0</b></span><span>крит: <b id="cr">0%</b></span><span>бонус образов: <b id="mu">×1.0</b></span><span>🦴 навыки: ур. <b id="sklvl">1</b> · <b id="skpts">0</b> очков</span><span>🔥 сжигание: <b id="burnmul">×1.0</b></span><span>🐟 души: <b id="souls">0</b></span><span>🖼 NFT: <b id="nftFish">+0%</b> 🐟 · <b id="nftMine2">+0%</b> ⛏</span></div>
 <p class="ttl" id="ttl">Котёнок</p>
 <div class="bar"><i id="pb"></i></div>
+<div class="pigminibox">
+ <button class="piggy pigmini" id="pigMain" aria-label="Тапнуть свинку-копилку">🐷</button>
+ <div class="pigministats"><span>🐷 тап: <b id="pgTapMini">0.10</b> $MYCR</span><span>💎 баланс: <b id="pgBalMini">0.00</b></span></div>
+</div>
 <div class="combo" id="combo" hidden><span class="cico">🔥</span><b id="comboN">0</b><span class="cmul" id="comboMul">×1.0</span><i class="cbar"><em id="comboBar"></em></i></div>
 <div class="antib" id="antib" hidden>⛔ Обнаружен автокликер · клики заблокированы ещё <b id="antibT">60</b> с</div>
 <button class="mb" id="mb" aria-label="Погладить Мусю"><img id="mi" alt="Муся"></button>
@@ -1659,7 +1670,7 @@ function pigTap(e){
  const got=Math.round(PIG_TAP*pigBoost('tap',1)*1000)/1000;
  S.mysr=Math.round((S.mysr+got)*100)/100;PG.earned=Math.round((PG.earned+got)*1000)/1000;
  bump('mycr',got);
- const el=$('#pigmb');if(el)el.animate([{transform:'scale(1)'},{transform:'scale(.92) rotate(-5deg)'},{transform:'scale(1)'}],{duration:150});
+ ['#pigmb','#pigMain'].forEach(sel=>{const el=$(sel);if(el)el.animate([{transform:'scale(1)'},{transform:'scale(.92) rotate(-5deg)'},{transform:'scale(1)'}],{duration:150})});
  const x=e&&e.clientX||innerWidth/2,y=e&&e.clientY||innerHeight/2;
  fx(x,y-20,'+'+fm(got)+' $MYCR',false,18);burst(x,y,6,['💎','✨','🐷']);
  snd.tap(0,false);save();savePG();upd();updTrade();renderPiggy();
@@ -1705,6 +1716,8 @@ function renderPiggy(){
  const tapV=pigBoost('tap',1),multV=pigBoost('mult',1);
  const tap=$('#pgTap');if(tap)tap.textContent='×'+tapV;
  const mult=$('#pgMult');if(mult)mult.textContent='×'+multV.toFixed(2);
+ const tapMini=$('#pgTapMini');if(tapMini)tapMini.textContent=(Math.round(PIG_TAP*tapV*100)/100).toFixed(2);
+ const balMini=$('#pgBalMini');if(balMini)balMini.textContent=fm(S.mysr);
  const line=$('#pgSkinLine');if(line)line.textContent=s?('Буст: '+s.n+' · '+pigBonusText(PG.skin)):'Буст не выбран · базовые параметры';
  const boostCard=$('#pgBoostCard');
  if(boostCard){
@@ -2576,6 +2589,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&pgScreen&&pgScreen.classList
 const pgTabs=pgScreen?pgScreen.querySelector('.pgtabs'):null;
 if(pgTabs)pgTabs.onclick=e=>{const b=e.target.closest('[data-pt]');if(b){pgSetTab(b.dataset.pt);snd.ui()}};
 const pigmb=$('#pigmb');if(pigmb)pigmb.addEventListener('pointerdown',e=>{pigTap(e)});
+const pigMain=$('#pigMain');if(pigMain)pigMain.addEventListener('pointerdown',e=>{pigTap(e)});
 const pgDepositBtn=$('#pgDeposit');if(pgDepositBtn)pgDepositBtn.onclick=pgDeposit;
 const pgAll=$('#pgAll');if(pgAll)pgAll.onclick=()=>{const a=$('#pgAmt');if(a)a.value=String(Math.floor(S.mysr*100)/100);snd.ui()};
 const pgListEl=$('#pgList');if(pgListEl)pgListEl.onclick=e=>{const b=e.target.closest('[data-pgclaim]');if(b)pgClaim(b.dataset.pgclaim)};
