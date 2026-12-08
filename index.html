@@ -631,6 +631,9 @@ button,input,select,textarea{border-radius:12px}
 .accpill{font-size:10px;font-weight:900;padding:4px 9px;border-radius:99px;background:rgba(46,204,113,.18);color:#2ecc71;white-space:nowrap}
 #acSync{width:100%;white-space:nowrap;font-size:13px;padding:10px 8px;border-radius:12px;border:1px solid rgba(255,255,255,.45);background:linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,0)),var(--acc);color:#241200;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.16)}
 #acSync:disabled{opacity:.75}
+.acsyncbtns{display:flex;gap:8px;justify-content:center;margin:6px 0}
+.acsyncbtns button{width:44px;height:44px;min-width:0;flex:none;padding:0;border-radius:12px;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center}
+.acsyncbtns #acSync{width:44px;font-size:20px;padding:0;border-radius:12px}
 #syncStatus{font-size:11px;color:var(--mute);text-align:center;min-height:1.2em;margin:4px 0 0}
 .spin{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid rgba(36,18,0,.25);border-top-color:#241200;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -3002,7 +3005,7 @@ function renderAcc(){
   return;
  }
  const have=allSkins(),last=Number(localStorage.getItem(SYNCATK)||0);
- box.innerHTML=`<div class="pblock"><div class="acchead"><div class="accav">🐱</div><div class="accmeta"><b>${esc(ACC.login)}</b><small>${esc(censorNick(ACC.nick||''))} · ID ${esc(ACC.playerId||ACC.id)}</small></div><span class="accpill">● в аккаунте</span></div><p class="sub">Прогресс хранится на сервере и подтягивается на любом устройстве.</p><button id="acSync" type="button">🔄 Загрузить с сервера</button><div class="accline"><button class="alt" id="acUpload" type="button">⬆ Отправить на сервер</button></div><p id="syncStatus">${last?'Последняя синхронизация: '+new Date(last).toLocaleString('ru-RU'):'Ещё не синхронизировалось'}</p><div class="accline"><button class="alt" id="acLogout">Выйти из аккаунта</button></div></div>
+ box.innerHTML=`<div class="pblock"><div class="acchead"><div class="accav">🐱</div><div class="accmeta"><b>${esc(ACC.login)}</b><small>${esc(censorNick(ACC.nick||''))} · ID ${esc(ACC.playerId||ACC.id)}</small></div><span class="accpill">● в аккаунте</span></div><p class="sub">Прогресс хранится на сервере и подтягивается на любом устройстве.</p><div class="acsyncbtns"><button id="acSync" type="button" title="Загрузить с сервера" aria-label="Загрузить с сервера">⬇️</button><button class="alt" id="acUpload" type="button" title="Отправить на сервер" aria-label="Отправить на сервер">⬆️</button></div><p id="syncStatus">${last?'Последняя синхронизация: '+new Date(last).toLocaleString('ru-RU'):'Ещё не синхронизировалось'}</p><div class="accline"><button class="alt" id="acLogout">Выйти из аккаунта</button></div></div>
  
   <div class="pblock"><h4>🔗 Реферальная программа</h4>
    <p class="sub">Поделись ссылкой с другом. Он получит бонус после 10 кликов, а ты — награду. Ссылка постоянная, привязка — только один раз.</p>
@@ -3033,11 +3036,11 @@ async function applyRewardFromServer(){
 async function accSyncNow(){
  const btn=$('#acSync'),st=$('#syncStatus');
  if(btn&&btn.disabled)return;
- if(btn){btn.disabled=true;btn.innerHTML='<span class="spin"></span> Загрузка…'}
+ if(btn){btn.disabled=true;btn.textContent='⏳'}
  if(st)st.textContent='Получаем прогресс с сервера…';
  const r=await accReq('load');
  if(!r.ok){
-  if(btn){btn.disabled=false;btn.textContent='🔄 Загрузить с сервера'}
+  if(btn){btn.disabled=false;btn.textContent='⬇️'}
   if(String(r.error).includes('войти')){showRelogin('Сессия истекла — войдите ещё раз');return}
   if(st)st.textContent='Ошибка: '+(r.error||'нет связи');toast('Не удалось загрузить');return
  }
@@ -3050,11 +3053,11 @@ async function accSyncNow(){
 async function accUploadNow(){
  const btn=$('#acUpload'),st=$('#syncStatus');
  if(!btn||btn.disabled)return;
- btn.disabled=true;btn.innerHTML='<span class="spin"></span> Отправка…';
+ btn.disabled=true;btn.textContent='⏳';
  if(st)st.textContent='Отправляем прогресс на сервер…';
  accReady=1;accManualUpload=1;
  await accSave();
- btn.disabled=false;btn.textContent='⬆ Отправить на сервер';
+ btn.disabled=false;btn.textContent='⬆️';
  if(st)st.textContent='Прогресс отправлен: '+new Date().toLocaleTimeString('ru-RU');
  toast('⬆ Прогресс отправлен на сервер');
 }
