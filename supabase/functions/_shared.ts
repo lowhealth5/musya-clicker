@@ -183,6 +183,10 @@ export function applyGameReward(st: any, r: any): any {
   st[K_MAIN] = st[K_MAIN] && typeof st[K_MAIN] === 'object' ? st[K_MAIN] : {};
   st[K_CASES] = st[K_CASES] && typeof st[K_CASES] === 'object' ? st[K_CASES] : {};
   const main = st[K_MAIN], cases = st[K_CASES];
+  const pigState = (): any => {
+    if (!st['musya-piggy-v1'] || typeof st['musya-piggy-v1'] !== 'object' || Array.isArray(st['musya-piggy-v1'])) st['musya-piggy-v1'] = {};
+    return st['musya-piggy-v1'];
+  };
   const n = Number(r?.amount); const amount = Math.max(1, Math.floor(isFinite(n) ? n : 0));
   switch (r?.kind) {
     case 'fish': main.c = (Number(main.c) || 0) + amount; main.t = (Number(main.t) || 0) + amount; break;
@@ -208,13 +212,31 @@ export function applyGameReward(st: any, r: any): any {
       if (!cases.lv[i]) cases.lv[i] = 1;
       break;
     }
-    case 'pigskin': {
+    case 'pigskin':
+    case 'pigequip': {
       /* Образы только для раздела «Свинка-копилка»: в основной коллекции не появляются. */
       const i = Math.max(0, Math.min(11, Math.floor(Number(r.item) || 0)));
-      const pig = st['musya-piggy-v1'] && typeof st['musya-piggy-v1'] === 'object' ? st['musya-piggy-v1'] : (st['musya-piggy-v1'] = {});
+      const pig = pigState();
       const list = Array.isArray(pig.skins) ? pig.skins : [];
       if (!list.includes(i)) list.push(i);
       pig.skins = list;
+      if (r.kind === 'pigequip') pig.skin = i;
+      break;
+    }
+    case 'pigcoin': {
+      /* Монеты свинки идут в общий баланс $MYCR и в её счётчик накоплений. */
+      const val = Math.max(0, Math.round((Number(r?.amount) || 0) * 100) / 100);
+      main.mysr = Math.round(((Number(main.mysr) || 0) + val) * 100) / 100;
+      const pig = pigState();
+      pig.earned = Math.round(((Number(pig.earned) || 0) + val) * 100) / 100;
+      break;
+    }
+    case 'pigcase': {
+      const pig = pigState();
+      if (!pig.cases || typeof pig.cases !== 'object' || Array.isArray(pig.cases)) pig.cases = {};
+      const gifts = Array.isArray(pig.cases.gifts) ? pig.cases.gifts : [];
+      gifts.push({ i: Math.max(0, Math.min(2, Math.floor(Number(r.item) || 0))), n: amount, from: String(r.from || 'Администратор').slice(0, 40) });
+      pig.cases.gifts = gifts;
       break;
     }
     case 'achievement': {

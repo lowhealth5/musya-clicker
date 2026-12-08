@@ -17,14 +17,15 @@ const confirmAdmin = (v: any): boolean => v === true || v === '1' || v === 'true
 /* Награда промокода — те же типы, что и в блоке «Награды». */
 function cleanPromoReward(raw: any): any | null {
   const r = raw || {}, kind = String(r.kind || '');
-  if (!['fish', 'mycr', 'shard', 'soul', 'case', 'item', 'skin', 'nft', 'pigskin', 'boost', 'achievement'].includes(kind)) return null;
+  if (!['fish', 'mycr', 'shard', 'soul', 'case', 'item', 'skin', 'nft', 'pigskin', 'pigequip', 'pigcoin', 'pigcase', 'boost', 'achievement'].includes(kind)) return null;
   const out: any = { kind, amount: Math.max(1, Math.min(MAX_REWARD, Math.floor(n(r.amount) || 1))) };
   if (kind === 'case') {
     out.caseKind = r.caseKind === 'crypto' ? 'crypto' : 'fish';
     out.caseIndex = Math.max(0, Math.min(9, Math.floor(n(r.caseIndex))));
   }
   if (kind === 'item' || kind === 'skin') out.item = Math.max(0, Math.min(26, Math.floor(n(r.item))));
-  if (kind === 'pigskin') out.item = Math.max(0, Math.min(11, Math.floor(n(r.item))));
+  if (kind === 'pigskin' || kind === 'pigequip') out.item = Math.max(0, Math.min(11, Math.floor(n(r.item))));
+  if (kind === 'pigcase') out.item = Math.max(0, Math.min(2, Math.floor(n(r.item))));
   if (kind === 'boost') out.boost = String(r.boost || 'B1').slice(0, 8);
   if (kind === 'achievement') out.achievement = String(r.achievement || 'cl1').slice(0, 32);
   return out;
@@ -225,7 +226,7 @@ Deno.serve(async (req: Request) => {
       const t = await targetOf(String(b.id || ''));
       if (!t) return json({ error: 'Игрок не найден' }, 404, h);
       const reward = b.reward;
-      if (!reward || !['fish', 'mycr', 'shard', 'soul', 'item', 'skin', 'nft', 'pigskin', 'case', 'achievement', 'boost'].includes(reward.kind)) return json({ error: 'Неизвестная награда' }, 400, h);
+      if (!reward || !['fish', 'mycr', 'shard', 'soul', 'item', 'skin', 'nft', 'pigskin', 'pigequip', 'pigcoin', 'pigcase', 'case', 'achievement', 'boost'].includes(reward.kind)) return json({ error: 'Неизвестная награда' }, 400, h);
       if (n(reward.amount) > MAX_REWARD) return json({ error: 'Слишком большое количество' }, 400, h);
       applyGameReward(t.state, reward);
       await saveTarget(t, t.state);
@@ -448,7 +449,7 @@ Deno.serve(async (req: Request) => {
       const a = await accountById(String(b.id || ''));
       if (!a) return json({ error: 'Аккаунт не найден' }, 404, h);
       const reward = b.reward;
-      if (!reward || !['fish', 'mycr', 'shard', 'soul', 'item', 'skin', 'nft', 'pigskin', 'case'].includes(reward.kind)) return json({ error: 'Неверная награда' }, 400, h);
+      if (!reward || !['fish', 'mycr', 'shard', 'soul', 'item', 'skin', 'nft', 'pigskin', 'pigequip', 'pigcoin', 'pigcase', 'case'].includes(reward.kind)) return json({ error: 'Неверная награда' }, 400, h);
       if (n(reward.amount) < 1 || n(reward.amount) > MAX_REWARD) return json({ error: 'Неверное количество' }, 400, h);
       const rows = await dbJson('/rest/v1/gifts', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
