@@ -278,19 +278,26 @@ button{border-color:var(--adm-acc)}
   </section>
 
   <section class="view" id="v-promos" hidden>
-   <div class="card"><h2>🎟 Создать промокод</h2><div class="row">
+   <div class="card"><h2 id="pFormTitle">🎟 Создать промокод</h2><div class="row">
     <div><label>Код</label><input id="pCode" placeholder="MUSYA2026" maxlength="24"></div>
-    <div><label>Награда</label><select id="pKind"><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">🎨 Образ</option></select></div>
-    <div><label>Количество</label><input id="pAmount" type="number" min="1" value="1000"></div>
-    <div><label>Лимит使用</label><input id="pUses" type="number" min="1" value="10"></div>
-   </div><div class="row">
-    <div><label>Срок действия</label><input id="pExp" type="datetime-local"></div>
-    <div><label>Кейс</label><select id="pCase"></select></div>
-    <div><label>Образ</label><select id="pItem"></select></div>
-    <div><label>Только аккаунт (ID)</label><input id="pTarget" placeholder="необязательно"></div>
-    <button id="pCreate">Создать</button>
-   </div><p class="msg" id="pMsg"></p></div>
-   <div class="card"><h2>Все промокоды</h2><table><thead><tr><th>Код</th><th>Награда</th><th>Использований</th><th>До</th><th>Доступ</th><th>Статус</th><th></th></tr></thead><tbody id="promoRows"></tbody></table></div>
+    <div><label>Тип награды</label><select id="pKind"><option value="" selected>Тип награды не выбран</option><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">📦 Предмет из коллекции</option><option value="skin">🎨 Образ Муси</option><option value="boost">⚡ Буст</option><option value="achievement">🏆 Достижение</option></select></div>
+    <div id="pAmountWrap" hidden><label>Количество</label><input id="pAmount" type="number" min="1" value="1000"></div>
+    <div id="pCaseWrap" hidden><label>Кейс</label><select id="pCase"></select></div>
+    <div id="pItemWrap" hidden><label>Предмет</label><select id="pItem"></select></div>
+    <div id="pSkinWrap" hidden><label>Образ Муси</label><select id="pSkin"></select></div>
+    <div id="pBoostWrap" hidden><label>Буст</label><select id="pBoost"></select></div>
+    <div id="pAchWrap" hidden><label>Достижение</label><select id="pAch"></select></div>
+   </div>
+   <p class="msg" id="pNoType" style="padding:9px;border:1px dashed rgba(255,209,102,.45);border-radius:10px;text-align:center">Тип награды не выбран</p>
+   <p class="msg" id="pEmpty" hidden style="padding:9px;border:1px dashed #ff9f1c;border-radius:10px;text-align:center">Список для этого типа пуст — обратись к разработчику.</p>
+   <div class="row">
+    <div><label>Лимит использований</label><input id="pUses" type="number" min="1" value="10"></div>
+    <div><small class="uc-note" id="pUsedHint"></small><label>Срок действия</label><input id="pExp" type="datetime-local"></div>
+    <div><label>Доступ</label><select id="pTarget"><option value="">Все игроки</option></select></div>
+   </div>
+   <div class="accline"><button id="pCreate" disabled>Создать</button><button id="pSave" hidden disabled>Сохранить промокод</button><button class="alt" id="pCancel" hidden>Отмена</button></div>
+   <p class="msg" id="pMsg"></p></div>
+   <div class="card"><h2>Все промокоды</h2><table><thead><tr><th>Код</th><th>Награда</th><th>Использований</th><th>До</th><th>Доступ</th><th>Статус</th><th>Действия</th></tr></thead><tbody id="promoRows"></tbody></table></div>
   </section>
 
   <section class="view" id="v-announce" hidden>
@@ -682,6 +689,11 @@ function histText(x){
  if(a==='ban_account'||a==='ban')return 'Админ заблокировал аккаунт';
  if(a==='unban_account'||a==='unban')return 'Админ разблокировал аккаунт';
  if(a==='delete_account'||a==='delete')return 'Админ удалил аккаунт';
+ if(a==='promo_create')return `Админ создал промокод ${x.target||''}`;
+ if(a==='promo_enable')return `Админ включил промокод ${x.target||''}`;
+ if(a==='promo_disable')return `Админ отключил промокод ${x.target||''}`;
+ if(a==='promo_update')return `Админ изменил промокод ${x.target||d.from||''}`;
+ if(a==='promo_delete')return `Админ удалил промокод ${x.target||''}`;
  if(a==='set_nick')return `Админ сменил ник с “${d.from||''}” на “${d.to||''}”`;
  if(a==='set_password')return 'Админ сменил пароль';
  if(a==='warn')return `Админ предупредил: ${d.message||''}`;
@@ -796,16 +808,86 @@ function renderGifts(){
  $('#giftRows').innerHTML=gifts.map(g=>`<tr><td>${dt(g.created_at)}</td><td>${esc(g.sender_name||name(g.sender_id))}</td><td>${esc(name(g.receiver_id))}</td><td>${esc(rewardText(g.reward))}</td><td>${esc(g.message)}</td><td>${esc(g.status)}</td></tr>`).join('')||'<tr><td colspan="6">Подарков пока нет</td></tr>';
 }
 /* ===== Промокоды ===== */
-async function loadPromos(){const r=await req('promo_list');if(r.ok){promos=r.list||[];renderPromos()}}
+let promoEdit=null,promoOptsReady=0;
+function initPromoOptions(){
+ if(promoOptsReady)return;promoOptsReady=1;
+ $('#pCase').innerHTML=caseOpts;
+ $('#pItem').innerHTML=opts(ITEMS);
+ $('#pSkin').innerHTML=opts(SKINS.map(([n,r])=>[SKINS.findIndex(s=>s[0]===n),`${n} · ${SKN[r]}`]));
+ $('#pBoost').innerHTML=opts(BOOSTS);
+ $('#pAch').innerHTML=opts(ACHS);
+}
+function syncPromoFields(reset){
+ initPromoOptions();
+ const k=$('#pKind').value,map={case:'pCaseWrap',item:'pItemWrap',skin:'pSkinWrap',boost:'pBoostWrap',achievement:'pAchWrap'};
+ ['pAmountWrap','pCaseWrap','pItemWrap','pSkinWrap','pBoostWrap','pAchWrap'].forEach(id=>{const el=$('#'+id);if(el)el.hidden=true});
+ if(['fish','mycr','shard','soul','case','item'].includes(k))$('#pAmountWrap').hidden=false;
+ if(map[k])$('#'+map[k]).hidden=false;
+ if(reset){
+  $('#pAmount').value=k==='mycr'?'100':'1000';
+  ['#pCase','#pItem','#pSkin','#pBoost','#pAch'].forEach(s=>{const el=$(s);if(el&&el.options.length)el.selectedIndex=0});
+ }
+ $('#pNoType').hidden=!!k;
+ const sel=map[k],listSel=sel?$('#'+sel.replace('Wrap','').replace(/^p/, '#p')):null;
+ const listEmpty=!!sel&&(!listSel||!listSel.options.length||!listSel.value);
+ $('#pEmpty').hidden=!listEmpty;
+ const needAmount=['fish','mycr','shard','soul','case','item'].includes(k);
+ const valid=!!k&&(!needAmount||Number($('#pAmount').value)>0)&&!listEmpty;
+ $('#pCreate').disabled=!valid;$('#pSave').disabled=!valid;
+}
+function resetPromoForm(){
+ promoEdit=null;
+ $('#pFormTitle').textContent='🎟 Создать промокод';
+ $('#pCode').value='';$('#pKind').value='';$('#pUses').value='10';$('#pExp').value='';$('#pUsedHint').textContent='';
+ $('#pTarget').innerHTML='<option value="">Все игроки</option>';
+ $('#pCreate').hidden=false;$('#pSave').hidden=true;$('#pCancel').hidden=true;
+ syncPromoFields(true);
+}
+function startPromoEdit(p){
+ promoEdit=p.id;initPromoOptions();
+ $('#pFormTitle').textContent='✏️ Изменить промокод · '+p.code;
+ $('#pCode').value=p.code;$('#pKind').value=p.reward&&p.reward.kind||'';
+ syncPromoFields(false);
+ const r=p.reward||{};
+ if(r.amount)$('#pAmount').value=r.amount;
+ if(r.kind==='case'){const v=(r.caseKind==='crypto'?'c':'f')+(+r.caseIndex||0);if([...$('#pCase').options].some(o=>o.value===v))$('#pCase').value=v}
+ if(r.kind==='item'||r.kind==='skin'){const s=r.kind==='skin'?'#pSkin':'#pItem';if([...$(s).options].some(o=>+o.value===+r.item))$(s).value=String(r.item)}
+ if(r.kind==='boost'&&[...$('#pBoost').options].some(o=>o.value===r.boost))$('#pBoost').value=r.boost;
+ if(r.kind==='achievement'&&[...$('#pAch').options].some(o=>o.value===r.achievement))$('#pAch').value=r.achievement;
+ $('#pUses').value=p.max_uses;$('#pUsedHint').textContent=`Уже использовано: ${p.uses||0}`;
+ $('#pExp').value=p.expires_at?new Date(p.expires_at).toISOString().slice(0,16):'';
+ $('#pTarget').innerHTML='<option value="">Все игроки</option>'+users.map(a=>`<option value="${esc(a.id)}">${esc(a.nick||a.login)}</option>`).join('');
+ $('#pTarget').value=p.target_account||'';
+ $('#pCreate').hidden=true;$('#pSave').hidden=false;$('#pCancel').hidden=false;
+ syncPromoFields(false);
+}
+async function loadPromos(){const r=await req('promo_list');if(r.ok){promos=r.list||[];initPromoOptions();renderPromos()}}
 function renderPromos(){
  const name=id=>{const a=users.find(x=>x.id===id);return a?(a.nick||a.login):'все'};
- $('#promoRows').innerHTML=promos.map(p=>`<tr><td><b>${esc(p.code)}</b></td><td>${esc(rewardText(p.reward))}</td><td>${fmt(p.uses)} / ${fmt(p.max_uses)}</td><td>${p.expires_at?dt(p.expires_at):'∞'}</td><td>${p.target_account?esc(name(p.target_account)):'все'}</td><td>${p.enabled?'<span class="tag">активен</span>':'<span class="tag ban">отключён</span>'}</td><td><button class="alt" data-poff="${esc(p.id)}" ${p.enabled?'':'disabled'}>Отключить</button></td></tr>`).join('')||'<tr><td colspan="7">Промокодов пока нет</td></tr>';
+ $('#promoRows').innerHTML=promos.map(p=>`<tr><td><b>${esc(p.code)}</b></td><td>${esc(rewardText(p.reward))}</td><td>${fmt(p.uses)} / ${fmt(p.max_uses)}</td><td>${p.expires_at?dt(p.expires_at):'∞'}</td><td>${p.target_account?esc(name(p.target_account)):'все'}</td><td>${p.enabled?'<span class="tag">активен</span>':'<span class="tag ban">отключён</span>'}</td><td class="acts"><button class="alt" data-pon="${esc(p.id)}" ${p.enabled?'disabled':''}>Включить</button><button class="alt" data-poff="${esc(p.id)}" ${p.enabled?'':'disabled'}>Отключить</button><button class="alt" data-pedit="${esc(p.id)}">Изменить</button><button class="danger" data-pdel="${esc(p.id)}">Удалить</button></td></tr>`).join('')||'<tr><td colspan="7">Промокодов пока нет</td></tr>';
 }
-$('#promoRows').onclick=async e=>{const b=e.target.closest('[data-poff]');if(!b)return;await req('promo_disable',{id:b.dataset.poff});$('#pMsg').textContent='Промокод отключён';await loadPromos()};
+$('#promoRows').onclick=async e=>{
+ const b=e.target.closest('[data-pon],[data-poff],[data-pedit],[data-pdel]');if(!b)return;
+ const d=b.dataset;
+ if(d.pedit){const p=promos.find(x=>x.id===d.pedit);if(p)startPromoEdit(p);return}
+ if(d.pdel){
+  const p=promos.find(x=>x.id===d.pdel);
+  if(!confirm(`Удалить промокод ${p?p.code:''} и его историю использований? Это нельзя отменить.`))return;
+  const r=await req('promo_delete',{id:d.pdel,confirm:true});$('#pMsg').textContent=r.ok?'Промокод удалён':(r.error||'Ошибка');if(r.ok){if(promoEdit===d.pdel)resetPromoForm();await loadPromos()}return;
+ }
+ const action=d.pon?'promo_enable':'promo_disable';
+ const r=await req(action,{id:d.pon||d.poff});$('#pMsg').textContent=r.ok?(d.pon?'Промокод включён':'Промокод отключён'):(r.error||'Ошибка');await loadPromos();
+};
+$('#pKind').onchange=()=>syncPromoFields(true);
+['#pAmount','#pCase','#pItem','#pSkin','#pBoost','#pAch','#pUses'].forEach(s=>{const el=$(s);if(el)el.oninput=()=>syncPromoFields(false)});
+$('#pCancel').onclick=()=>{resetPromoForm();$('#pMsg').textContent=''};
+const promoBody=()=>({code:$('#pCode').value,reward:rewardFrom($('#pKind'),$('#pAmount').value,'#pCase','#pItem','#pAch','#pBoost','#pSkin'),maxUses:Number($('#pUses').value)||1,expiresAt:$('#pExp').value?new Date($('#pExp').value).toISOString():null,targetAccount:$('#pTarget').value.trim()||null});
 $('#pCreate').onclick=async()=>{
- const reward=rewardFrom($('#pKind'), $('#pAmount').value);
- const body={code:$('#pCode').value,reward,maxUses:Number($('#pUses').value)||1,expiresAt:$('#pExp').value?new Date($('#pExp').value).toISOString():null,targetAccount:$('#pTarget').value.trim()||null};
- const r=await req('promo_create',body);$('#pMsg').textContent=r.ok?'Промокод создан':(r.error||'Ошибка');if(r.ok){$('#pCode').value='';await loadPromos()}
+ const r=await req('promo_create',promoBody());$('#pMsg').textContent=r.ok?'Промокод создан':(r.error||'Ошибка');if(r.ok){resetPromoForm();await loadPromos()}
+};
+$('#pSave').onclick=async()=>{
+ if(!promoEdit)return;
+ const r=await req('promo_update',{id:promoEdit,...promoBody()});$('#pMsg').textContent=r.ok?'Промокод сохранён':(r.error||'Ошибка');if(r.ok){resetPromoForm();await loadPromos()}
 };
 /* ===== Объявления ===== */
 async function loadAnns(){const r=await req('announce_list');if(r.ok){anns=r.list||[];renderAnns()}}

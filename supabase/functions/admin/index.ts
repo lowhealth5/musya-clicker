@@ -11,6 +11,20 @@ function sessionCookie(req: Request, value: string): string {
 }
 const n = (v: any): number => { const x = Number(v); return isFinite(x) ? x : 0; };
 const confirmAdmin = (v: any): boolean => v === true || v === '1' || v === 'true';
+/* Награда промокода — те же типы, что и в блоке «Награды». */
+function cleanPromoReward(raw: any): any | null {
+  const r = raw || {}, kind = String(r.kind || '');
+  if (!['fish', 'mycr', 'shard', 'soul', 'case', 'item', 'skin', 'boost', 'achievement'].includes(kind)) return null;
+  const out: any = { kind, amount: Math.max(1, Math.min(1e9, Math.floor(n(r.amount) || 1))) };
+  if (kind === 'case') {
+    out.caseKind = r.caseKind === 'crypto' ? 'crypto' : 'fish';
+    out.caseIndex = Math.max(0, Math.min(9, Math.floor(n(r.caseIndex))));
+  }
+  if (kind === 'item' || kind === 'skin') out.item = Math.max(0, Math.min(26, Math.floor(n(r.item))));
+  if (kind === 'boost') out.boost = String(r.boost || 'B1').slice(0, 8);
+  if (kind === 'achievement') out.achievement = String(r.achievement || 'cl1').slice(0, 32);
+  return out;
+}
 const patch = (path: string, body: any) => dbFetch(path, { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify(body) });
 const post = (path: string, body: any, prefer = 'return=minimal') => dbFetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Prefer': prefer }, body: JSON.stringify(body) });
 const del = (path: string) => dbFetch(path, { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } });
@@ -448,16 +462,17 @@ Deno.serve(async (req: Request) => {
     if (action === 'promo_create') {
       const code = String(b.code || '').trim().toUpperCase();
       if (!/^[A-Z0-9_-]{3,24}$/.test(code)) return json({ error: 'Код: 3–24 латинских буквы, цифры, _ или -' }, 400, h);
-      if (!b.reward || !['fish', 'mycr', 'shard', 'soul', 'item', 'case'].includes(b.reward.kind)) return json({ error: 'Неверная награда' }, 400, h);
+      const reward = cleanPromoReward(b.reward);
+      if (!reward) return json({ error: 'Неверная награда' }, 400, h);
       const exists = await dbOne(`/rest/v1/promo_codes?code=eq.${encVal(code)}&select=id`);
       if (exists) return json({ error: 'Такой код уже есть' }, 409, h);
       let expires = null;
       if (b.expiresAt) { const d = new Date(b.expiresAt); if (isNaN(d.getTime())) return json({ error: 'Неверная дата' }, 400, h); expires = d.toISOString(); }
       await post('/rest/v1/promo_codes', {
-        code, reward: b.reward, max_uses: Math.max(1, Math.min(100000, Math.floor(n(b.maxUses) || 1))),
+        code, reward, max_uses: Math.max(1, Math.min(100000, Math.floor(n(b.maxUses) || 1))),
         uses: 0, expires_at: expires, target_account: b.targetAccount || null, enabled: true, created_by: 'admin'
       });
-      await logAdmin('promo_create', code, { reward: b.reward, maxUses: b.maxUses, expiresAt: expires, targetAccount: b.targetAccount || null });
+      await logAdmin('promo_create', code, { reward, maxUses: b.maxUses, expiresAt: expires, targetAccount: b.targetAccount || null });
       return json({ ok: true }, 200, h);
     }
 
@@ -466,9 +481,42 @@ Deno.serve(async (req: Request) => {
       return json({ ok: true, list }, 200, h);
     }
 
-    if (action === 'promo_disable') {
-      await patch(`/rest/v1/promo_codes?id=eq.${encVal(String(b.id))}`, { enabled: false });
-      await logAdmin('promo_disable', String(b.id), {});
+    if (action === 'promo_disable' || action === 'promo_enable') {
+      const p = await dbOne(`/rest/v1/promo_codes?id=eq.${encVal(String(b.id))}&select=id,code,enabled`);
+      if (!p) return json({ error: 'Промокод не найден' }, 404, h);
+      const enabled = action === 'promo_enable';
+      await patch(`/rest/v1/promo_codes?id=eq.${encVal(String(b.id))}`, { enabled });
+      await logAdmin(enabled ? 'promo_enable' : 'promo_disable', p.code, {});
+      return json({ ok: true, enabled }, 200, h);
+    }
+
+    if (action === 'promo_update') {
+      const p = await dbOne(`/rest/v1/promo_codes?id=eq.${encVal(String(b.id))}&select=*`);
+      if (!p) return json({ error: 'Промокод не найден' }, 404, h);
+      const code = String(b.code || '').trim().toUpperCase();
+      if (!/^[A-Z0-9_-]{3,24}$/.test(code)) return json({ error: 'Код: 3–24 латинских буквы, цифры, _ или -' }, 400, h);
+      const dup = await dbOne(`/rest/v1/promo_codes?code=eq.${encVal(code)}&select=id`);
+      if (dup && dup.id !== p.id) return json({ error: 'Такой код уже занят' }, 409, h);
+      const reward = cleanPromoReward(b.reward);
+      if (!reward) return json({ error: 'Неверная награда' }, 400, h);
+      const maxUses = Math.max(1, Math.min(100000, Math.floor(n(b.maxUses) || 1)));
+      if (maxUses < n(p.uses)) return json({ error: `Лимит не может быть меньше уже использованных (${n(p.uses)})` }, 400, h);
+      let expires = null;
+      if (b.expiresAt) { const d = new Date(b.expiresAt); if (isNaN(d.getTime())) return json({ error: 'Неверная дата' }, 400, h); expires = d.toISOString(); }
+      await patch(`/rest/v1/promo_codes?id=eq.${encVal(String(b.id))}`, {
+        code, reward, max_uses: maxUses, expires_at: expires, target_account: b.targetAccount || null
+      });
+      await logAdmin('promo_update', code, { from: p.code, reward, maxUses, expiresAt: expires, targetAccount: b.targetAccount || null, used: n(p.uses) });
+      return json({ ok: true }, 200, h);
+    }
+
+    if (action === 'promo_delete') {
+      const p = await dbOne(`/rest/v1/promo_codes?id=eq.${encVal(String(b.id))}&select=id,code`);
+      if (!p) return json({ error: 'Промокод не найден' }, 404, h);
+      if (!confirmAdmin(b.confirm)) return json({ error: 'Подтвердите удаление' }, 400, h);
+      await del('/rest/v1/promo_uses?code_id=eq.' + encVal(p.id));
+      await del(`/rest/v1/promo_codes?id=eq.${encVal(p.id)}`);
+      await logAdmin('promo_delete', p.code, {});
       return json({ ok: true }, 200, h);
     }
 
