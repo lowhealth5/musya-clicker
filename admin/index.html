@@ -296,7 +296,7 @@ button{border-color:var(--adm-acc)}
     <div><small class="uc-note" id="pUsedHint"></small><label>Срок действия</label><input id="pExp" type="datetime-local"></div>
     <div><label>Доступ</label><select id="pTarget"><option value="">Все игроки</option></select></div>
    </div>
-   <div class="accline"><button id="pCreate" disabled>Создать</button><button id="pSave" hidden disabled>Сохранить промокод</button><button class="alt" id="pCancel" hidden>Отмена</button></div>
+   <div class="accline"><button id="pCreate" disabled>Создать</button><button id="pSave" hidden disabled>Сохранить промокод</button><button class="alt" id="pCancel" hidden>Отмена</button></div><p class="msg" id="pValidHint">Укажите код и выберите тип награды</p>
    <p class="msg" id="pMsg"></p></div>
    <div class="card"><h2>Все промокоды</h2><table><thead><tr><th>Код</th><th>Награда</th><th>Использований</th><th>До</th><th>Доступ</th><th>Статус</th><th>Действия</th></tr></thead><tbody id="promoRows"></tbody></table></div>
   </section>
@@ -845,8 +845,14 @@ function syncPromoFields(reset){
  const needAmount=['fish','mycr','shard','soul','case','item'].includes(k);
  const rawCode=$('#pCode').value,codeOk=promoCodeOk(rawCode),hint=$('#pCodeHint');
  if(hint)hint.textContent=rawCode.trim()&&!codeOk?'Некорректный код: только русские/латинские буквы, цифры, - и _, от 3 до 24 символов':'3–24 символа: русские или латинские буквы, цифры, - и _. Регистр не важен.';
- const valid=codeOk&&!!k&&(!needAmount||Number($('#pAmount').value)>0)&&!listEmpty;
+ const missing=[];
+ if(!codeOk)missing.push('код (3–24 символа)');
+ if(!k)missing.push('тип награды');
+ if(listEmpty)missing.push('награду');
+ if(needAmount&&!(Number($('#pAmount').value)>0))missing.push('количество');
+ const valid=!missing.length;
  $('#pCreate').disabled=!valid;$('#pSave').disabled=!valid;
+ const vh=$('#pValidHint');if(vh)vh.textContent=valid?'Все обязательные поля заполнены':'Заполните: '+missing.join(', ');
 }
 function resetPromoForm(){
  promoEdit=null;
@@ -893,7 +899,7 @@ $('#promoRows').onclick=async e=>{
  const r=await req(action,{id:d.pon||d.poff});$('#pMsg').textContent=r.ok?(d.pon?'Промокод включён':'Промокод отключён'):(r.error||'Ошибка');await loadPromos();
 };
 $('#pKind').onchange=()=>syncPromoFields(true);
-['#pCode','#pAmount','#pCase','#pItem','#pSkin','#pNft','#pBoost','#pAch','#pUses'].forEach(s=>{const el=$(s);if(el)el.oninput=()=>syncPromoFields(false)});
+['#pCode','#pAmount','#pCase','#pItem','#pSkin','#pNft','#pBoost','#pAch','#pUses','#pExp','#pTarget'].forEach(s=>{const el=$(s);if(el){el.oninput=()=>syncPromoFields(false);el.onchange=()=>syncPromoFields(false)}});
 $('#pCancel').onclick=()=>{resetPromoForm();$('#pMsg').textContent=''};
 const promoBody=()=>({code:$('#pCode').value,reward:rewardFrom($('#pKind'),$('#pAmount').value,'#pCase','#pItem','#pAch','#pBoost','#pSkin','#pNft'),maxUses:Number($('#pUses').value)||1,expiresAt:$('#pExp').value?new Date($('#pExp').value).toISOString():null,targetAccount:$('#pTarget').value.trim()||null});
 $('#pCreate').onclick=async()=>{
