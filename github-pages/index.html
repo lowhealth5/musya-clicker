@@ -71,6 +71,29 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .wtopbtn:active{transform:translateY(3px) scale(.97)}
 .wtopbtn.locked{animation:cglow 3s ease-in-out infinite;filter:saturate(.8)}
 .wtopbtn.locked::after{content:'🔒';font-size:12px;line-height:1}
+/* Две крупные кнопки разделов слева: криптовалюта и свинка-копилка */
+.wtoprow{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:40;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px)}
+.wtoprow .wtopbtn{position:static;left:auto;right:auto}
+.pigtopbtn{background:linear-gradient(135deg,#ff9ec4,var(--acc));box-shadow:0 5px 0 rgba(0,0,0,.18),0 0 22px #ff9ec4,inset 0 1px 3px rgba(255,255,255,.45)}
+@keyframes pigtap{50%{transform:scale(.93) rotate(-4deg)}}
+.pigstage{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.piggy{width:min(62vw,270px);aspect-ratio:1;border-radius:50%;border:8px solid var(--card);background:linear-gradient(160deg,#ffd9e8,#ff9ec4);display:flex;align-items:center;justify-content:center;font-size:clamp(80px,22vw,150px);line-height:1;box-shadow:0 0 0 4px #ff9ec4,0 12px 30px rgba(0,0,0,.2);user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer}
+.piggy:active{animation:pigtap .18s ease-out}
+.pigstats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.pigstats span{background:rgba(127,127,127,.13);border-radius:99px;padding:6px 11px;font-size:12px;font-weight:800}
+.pigdep{display:flex;align-items:center;gap:8px;background:rgba(127,127,127,.1);border-radius:12px;padding:9px;margin-top:8px}
+.pigdep.ready{outline:2px solid var(--ok)}
+.pigdep .t{flex:1;min-width:0}
+.pigdep b{display:block;font-size:12.5px}
+.pigdep small{display:block;color:var(--mute);font-size:10.5px}
+.pigdep .buy{min-width:84px;font-size:11px;padding:8px}
+.pigskins{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.pigskin{background:var(--card);border-radius:16px;padding:10px 7px;text-align:center;box-shadow:var(--sh);border:2px solid transparent}
+.pigskin.sel{border-color:var(--ok)}
+.pigskin.lock{filter:grayscale(.8) brightness(.65)}
+.pigskin .e{font-size:36px;line-height:1.1}
+.pigskin b{display:block;font-size:11px;margin:4px 0 2px}
+.pigskin small{display:block;color:var(--mute);font-size:10px;min-height:26px}
 @keyframes cglow{50%{box-shadow:0 5px 0 rgba(0,0,0,.18),0 0 40px var(--acc),inset 0 1px 3px rgba(255,255,255,.45)}}
 @media(max-width:400px){.wtopbtn{height:50px;padding:0 14px 0 12px;font-size:20px;gap:6px}.wtopbtn .lbl{font-size:13px}}
 .wlock{background:var(--card);border-radius:24px;padding:28px 20px;box-shadow:var(--sh);text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
@@ -90,7 +113,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 @media(max-width:520px){
  .wsubtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  .wsubtabs button{width:100%;min-width:0;font-size:11.5px;padding:8px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .wpre button,.side button,.seg button,.stake-plans button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ .wpre button,.side button,.seg button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
  .wb{gap:8px;padding:8px;min-width:0;max-width:100%;overflow:hidden}.wb .e{width:28px;font-size:20px;flex:none}
  .wb .t{min-width:0;overflow:hidden}.wb .t small{overflow-wrap:anywhere}
  .wb .buy{flex:0 1 84px;width:84px;min-width:0;max-width:84px;font-size:11px;padding:8px 4px;white-space:nowrap}
@@ -387,7 +410,7 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 .sreset{grid-column:1/-1;border:2px solid #ff7b7b;background:transparent;color:#ff7b7b;border-radius:14px;padding:10px;font:inherit;font-weight:800}
 @media(max-width:700px){.stree{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.stree{grid-template-columns:1fr}.tabs button[data-t="sk"]{font-size:10px}}
-/* ===== Майнер, стейкинг, сжигание ===== */
+/* ===== Майнер, сжигание ===== */
 .mups{display:grid;gap:8px}
 .mup{display:flex;align-items:center;gap:10px;background:rgba(127,127,127,.1);border-radius:14px;padding:9px}
 .mup .e{font-size:24px;width:30px;text-align:center;flex:none}
@@ -395,12 +418,6 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 .mup b{display:block;font-size:12.5px}
 .mup small{display:block;color:var(--mute);font-size:10.5px}
 .mup .buy{min-width:84px;font-size:11px;padding:8px}
-.stake{display:flex;align-items:center;gap:8px;background:rgba(127,127,127,.1);border-radius:12px;padding:8px;margin-top:8px}
-.stake .t{flex:1;min-width:0}
-.stake b{display:block;font-size:12px}
-.stake small{display:block;color:var(--mute);font-size:10px}
-.stake .buy{min-width:80px;font-size:11px;padding:7px}
-.stake.ready{outline:2px solid var(--ok)}
 .burn{display:flex;align-items:center;gap:10px;background:rgba(127,127,127,.1);border-radius:14px;padding:9px;margin-top:8px}
 .burn .t{flex:1;min-width:0}
 .burn b{display:block;font-size:12.5px}
@@ -435,9 +452,6 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 .tupresult p{margin:0;color:var(--mute);font-size:12px}
 .skhead #tupopen{width:100%;margin-top:8px}
 @keyframes tupin{0%{transform:scale(.2) rotate(-25deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
-.stake-plans{margin:8px 0}
-.stake-plans button{min-width:0;flex:1 1 calc(25% - 6px);font-size:10.5px;line-height:1.2;padding:7px 3px;white-space:normal}
-@media(max-width:420px){.stake-plans button{flex-basis:calc(50% - 6px)}}
 .wtopbtn{transition:height .25s,padding .25s,font-size .25s}
 .wtopbtn.compact{height:44px;padding:0 12px;font-size:17px}
 .wtopbtn.compact .lbl{display:none}
@@ -550,7 +564,7 @@ button,.buy{transition:transform .18s var(--ease),box-shadow .2s,filter .2s,back
 #tab-pf{padding-top:6px}
 #tab-pf>.pblock{border:2px solid var(--acc);border-color:color-mix(in srgb,var(--acc) 70%,transparent);box-shadow:0 0 18px var(--acc),var(--sh);box-shadow:0 0 18px color-mix(in srgb,var(--acc) 22%,transparent),var(--sh)}
 @keyframes tabpop{0%{transform:scale(.88)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
-.up,.pblock,.sc,.tcard,.setbox,.cset,.mine,.stake,.burn,.noti{transition:transform .25s var(--ease),box-shadow .25s,border-color .25s}
+.up,.pblock,.sc,.tcard,.setbox,.cset,.mine,.burn,.noti{transition:transform .25s var(--ease),box-shadow .25s,border-color .25s}
 .up:hover,.sc:hover,.tcard:hover,.noti:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.2)}
 .setm{backdrop-filter:blur(7px);transition:opacity .25s}
 .setbox{border:1px solid rgba(255,255,255,.16);animation:popIn .3s var(--ease)}
@@ -591,6 +605,8 @@ button,input,select,textarea{border-radius:12px}
  .topbtns{gap:5px;right:8px;max-width:calc(100% - 66px);flex-wrap:wrap;justify-content:flex-end}.topbtns .tt{width:38px;height:38px;font-size:16px}
  .wtopbtn{left:10px;width:42px;height:42px;padding:0;border-radius:50%;justify-content:center;gap:0;font-size:18px}
  .wtopbtn .lbl,.wtopbtn::after{display:none!important}
+ .wtoprow{gap:4px;left:8px;max-width:calc(100% - 16px)}
+ .wtoprow .wtopbtn{width:38px;height:38px;font-size:16px}
  .accform select{font-size:16px}
  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:6px;border-radius:18px;overflow:hidden}
  .tabs button{width:100%;min-width:0;font-size:10.5px;padding:8px 2px;line-height:1.05;min-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -621,7 +637,10 @@ button,input,select,textarea{border-radius:12px}
  <button class="tt" id="tt" aria-label="Сменить тему" title="Сменить тему">🌙</button>
  <button class="tt" id="lbbtn" aria-label="Таблица лидеров" title="Таблица лидеров">🏆</button>
 </div>
-<button class="tt wtopbtn" id="wtop" aria-label="Криптовалюта">💎<span class="lbl">$MYCR</span></button>
+<div class="wtoprow">
+ <button class="tt wtopbtn" id="wtop" aria-label="Криптовалюта">💎<span class="lbl">$MYCR</span></button>
+ <button class="tt wtopbtn pigtopbtn" id="pgtop" aria-label="Свинка-копилка">🐷<span class="lbl">Свинка</span></button>
+</div>
 <div class="app">
 <p class="coins">🐟 <span id="c">0</span></p>
 <div class="stats"><span>уровень Муси: <b id="ml">1</b></span><span>за клик: <b id="cv">1</b></span><span>в секунду: <b id="ps">0</b></span><span>крит: <b id="cr">0%</b></span><span>бонус образов: <b id="mu">×1.0</b></span><span>🦴 навыки: ур. <b id="sklvl">1</b> · <b id="skpts">0</b> очков</span><span>🔥 сжигание: <b id="burnmul">×1.0</b></span><span>🐟 души: <b id="souls">0</b></span><span>🖼 NFT: <b id="nftFish">+0%</b> 🐟 · <b id="nftMine2">+0%</b> ⛏</span></div>
@@ -632,7 +651,7 @@ button,input,select,textarea{border-radius:12px}
 <button class="mb" id="mb" aria-label="Погладить Мусю"><img id="mi" alt="Муся"></button>
 <p class="sbd" id="sbd"></p>
 <p class="hint">Тапай по Мусе — она платит рыбками</p>
-<div class="tabs"><button class="on" data-t="c">Клик</button><button data-t="p">Доход</button><button data-t="m">Бусты</button><button data-t="k">Кейсы</button><button data-t="s">Образы</button><button data-t="a">Достижения</button><button data-t="sk">Навыки</button><button data-t="pf">📊 Статистика</button><button data-t="x" id="tabx" style="display:none" aria-hidden="true"></button></div>
+<div class="tabs"><button class="on" data-t="c">Клик</button><button data-t="p">Доход</button><button data-t="m">Бусты</button><button data-t="k">Кейсы</button><button data-t="s">Образы</button><button data-t="a">Достижения</button><button data-t="sk">Навыки</button><button data-t="pf">📊 Статистика</button><button data-t="x" id="tabx" style="display:none" aria-hidden="true"></button><button data-t="pg" id="pgtabx" style="display:none" aria-hidden="true"></button></div>
 <button class="buyall" id="buyAll" hidden>🛒 Скупить улучшения <small id="buyAllInfo">весь баланс</small></button>
 <div class="list" id="tab-c"></div>
 <div class="list" id="tab-p" hidden></div>
@@ -642,7 +661,35 @@ button,input,select,textarea{border-radius:12px}
 <div class="list achlist" id="tab-a" hidden></div>
 <div class="list prof" id="tab-pf" hidden></div>
 <div class="list" id="tab-sk" hidden></div>
-<div class="list" id="tab-x" hidden><div class="wlock" id="wlock"><div class="ic">🔒</div><b>Криптовалюта пока закрыта</b><small>Собери все образы Муси, чтобы открыть кошелёк $MYCR. Собрано: <span id="wleft">0 / 0</span>.</small><div class="bar" style="max-width:240px;margin:0"><i id="wprog" style="width:0"></i></div><button class="buy" id="wgo">Перейти к образам</button></div><div id="wmain" hidden><div class="wsubtabs" id="wsubtabs"><button class="on" data-wt="wallet">Кошелёк</button><button data-wt="trade">Трейдинг</button><button data-wt="cases">Кейсы</button><button data-wt="mining">Майнинг</button></div><div class="wallet" id="wwallet"><div class="wtop"><span class="coin" id="wcoin">💎</span><div><b>$MYCR</b><small>MysyaCoin · игровая валюта</small></div><span class="wbal" id="wbal">0.00</span></div><div class="wrate" id="wrate"></div><p class="mhint" id="mHint"></p><div class="wboosts" id="wboosts"></div></div><div class="trade" id="wtrade" hidden><div class="tcard tmain"><div class="thead"><div><b>$MYCR / 🐟</b><small>цена за 1 $MYCR</small></div><div><div class="mprice" id="mprice">—</div><div class="mchg" id="mchg">—</div></div></div><canvas id="tchart" width="600" height="220"></canvas><p class="note">Покупай дешевле — продавай дороже. Комиссия <b id="tfee">5%</b> с каждой сделки.</p></div><div class="tcard"><div class="thead"><b>Торговля</b><button class="buy" id="mboostBtn" style="min-width:0;padding:6px 10px" title="Ускорить рынок">⚡</button></div><div class="wrow"><input id="wamt" type="number" min="0.01" step="0.01" value="10" inputmode="decimal" aria-label="Количество $MYCR"></div><div class="wbtns"><button class="buy" id="wbuy">Купить</button><button class="buy alt" id="wsell">Продать</button></div><div class="wpre" id="wpre"></div><div class="wcalc" id="wcalc"></div></div><div class="tcard"><div class="thead"><b>Балансы</b></div><div class="prow"><span>🐟 Рыбки</span><b id="tbalFish">0</b></div><div class="prow"><span>💎 $MYCR</span><b id="tbalMycr">0.00</b></div><p class="note" id="capit"></p></div><div class="tcard"><div class="thead"><b>Последние сделки</b></div><div class="tradelist" id="tradelist"></div></div></div><div class="list" id="wcrypto" hidden></div><div class="list" id="wmining" hidden><div class="pblock"><h4>⛏ Муся-майнер</h4><p class="sub">Монеты капают автоматически, пока открыт кошелёк</p><div class="mine" id="mine"><div class="mhead"><div><b>Скорость майнинга</b><small id="mineRate">—</small></div><span class="mhash" id="mineHash">—</span></div><div class="mbar"><i id="mineProg"></i></div><div class="mfoot"><span id="mineNext">—</span><b id="mineTotal">0.00 $MYCR</b></div></div><div class="mups" id="mgups"></div><p class="sub" id="nftMineLine">🖼 NFT к майнингу: +0% (лимит +200%)</p></div><div class="pblock"><h4>🔒 Стейкинг</h4><p class="sub" id="stakeInfo">Заморозь $MYCR на срок — получишь монеты с процентом</p><div class="wrow"><input id="stakeAmt" type="number" min="1" step="0.01" value="10" inputmode="decimal" aria-label="Сумма стейка"></div><div class="bctl stake-plans" id="stakePlans"><button class="buy" data-stake="h1">1 час · 5%</button><button class="buy" data-stake="d1">24 часа · 20%</button><button class="buy" data-stake="d7">7 дней · 60%</button><button class="buy" data-stake="d30">30 дней · 150%</button></div><div id="stakeList"></div></div><div class="pblock"><h4>🔥 Сжигание $MYCR</h4><p class="sub" id="burnInfo">Сожги монеты ради постоянного бонуса</p><div id="burnList"></div></div></div></div></div>
+<div class="list" id="tab-x" hidden><div class="wlock" id="wlock"><div class="ic">🔒</div><b>Криптовалюта пока закрыта</b><small>Собери все образы Муси, чтобы открыть кошелёк $MYCR. Собрано: <span id="wleft">0 / 0</span>.</small><div class="bar" style="max-width:240px;margin:0"><i id="wprog" style="width:0"></i></div><button class="buy" id="wgo">Перейти к образам</button></div><div id="wmain" hidden><div class="wsubtabs" id="wsubtabs"><button class="on" data-wt="wallet">Кошелёк</button><button data-wt="trade">Трейдинг</button><button data-wt="cases">Кейсы</button><button data-wt="mining">Майнинг</button></div><div class="wallet" id="wwallet"><div class="wtop"><span class="coin" id="wcoin">💎</span><div><b>$MYCR</b><small>MysyaCoin · игровая валюта</small></div><span class="wbal" id="wbal">0.00</span></div><div class="wrate" id="wrate"></div><p class="mhint" id="mHint"></p><div class="wboosts" id="wboosts"></div></div><div class="trade" id="wtrade" hidden><div class="tcard tmain"><div class="thead"><div><b>$MYCR / 🐟</b><small>цена за 1 $MYCR</small></div><div><div class="mprice" id="mprice">—</div><div class="mchg" id="mchg">—</div></div></div><canvas id="tchart" width="600" height="220"></canvas><p class="note">Покупай дешевле — продавай дороже. Комиссия <b id="tfee">5%</b> с каждой сделки.</p></div><div class="tcard"><div class="thead"><b>Торговля</b><button class="buy" id="mboostBtn" style="min-width:0;padding:6px 10px" title="Ускорить рынок">⚡</button></div><div class="wrow"><input id="wamt" type="number" min="0.01" step="0.01" value="10" inputmode="decimal" aria-label="Количество $MYCR"></div><div class="wbtns"><button class="buy" id="wbuy">Купить</button><button class="buy alt" id="wsell">Продать</button></div><div class="wpre" id="wpre"></div><div class="wcalc" id="wcalc"></div></div><div class="tcard"><div class="thead"><b>Балансы</b></div><div class="prow"><span>🐟 Рыбки</span><b id="tbalFish">0</b></div><div class="prow"><span>💎 $MYCR</span><b id="tbalMycr">0.00</b></div><p class="note" id="capit"></p></div><div class="tcard"><div class="thead"><b>Последние сделки</b></div><div class="tradelist" id="tradelist"></div></div></div><div class="list" id="wcrypto" hidden></div><div class="list" id="wmining" hidden><div class="pblock"><h4>⛏ Муся-майнер</h4><p class="sub">Монеты капают автоматически, пока открыт кошелёк</p><div class="mine" id="mine"><div class="mhead"><div><b>Скорость майнинга</b><small id="mineRate">—</small></div><span class="mhash" id="mineHash">—</span></div><div class="mbar"><i id="mineProg"></i></div><div class="mfoot"><span id="mineNext">—</span><b id="mineTotal">0.00 $MYCR</b></div></div><div class="mups" id="mgups"></div><p class="sub" id="nftMineLine">🖼 NFT к майнингу: +0% (лимит +200%)</p></div><div class="pblock"><h4>🔥 Сжигание $MYCR</h4><p class="sub" id="burnInfo">Сожги монеты ради постоянного бонуса</p><div id="burnList"></div></div></div></div></div>
+</div>
+<div class="list" id="tab-pg" hidden>
+ <div class="pblock pigstage">
+  <b style="font-size:18px">🐷 Свинка-копилка</b>
+  <p class="sub">Тапай по свинье — каждый тап приносит <b>0,1 $MYCR</b>. Монеты сразу попадают в общий баланс.</p>
+  <button class="piggy" id="pigmb" aria-label="Погладить свинку">🐷</button>
+  <div class="pigstats">
+   <span>💎 Баланс: <b id="pgBal">0.00</b></span>
+   <span>🐷 Тапами накоплено: <b id="pgEarned">0.00</b> $MYCR</span>
+   <span>⚡ Бонус тапа: <b id="pgTap">×1</b></span>
+   <span>📈 Множитель вложений: <b id="pgMult">×1.00</b></span>
+  </div>
+  <p class="sub" id="pgSkinLine">Образ: Поросёнок</p>
+ </div>
+ <div class="pblock"><h4>💰 Вложить в свинку</h4>
+  <p class="sub">Монеты отлёживаются 12 часов и возвращаются с прибылью. Можно одновременно держать до 3 вложений. Пока монеты вложены, они недоступны в других разделах.</p>
+  <div class="wrow"><input id="pgAmt" type="number" min="1" step="0.01" value="10" inputmode="decimal" aria-label="Количество $MYCR для вложения"></div>
+  <div class="accline"><button class="buy" id="pgDeposit">Вложить</button><button class="alt" id="pgAll">Всё</button></div>
+  <div id="pgList"></div>
+ </div>
+ <div class="pblock"><h4>🎨 Образы свинки</h4>
+  <p class="sub">Только для этого раздела: влияют на тапы и множитель вложений. На обычный кликер не действуют.</p>
+  <div class="pigskins" id="pgSkins"></div>
+ </div>
+ <div class="pblock" id="pgCasesWrap"><h4>🎁 Кейсы свинки <small style="opacity:.7">(скоро)</small></h4>
+  <p class="sub"> Здесь появятся кейсы с образами свинки. Покупаться будут только за $MYCR. Структура уже подготовлена.</p>
+  <div id="pgCases"></div>
+ </div>
 </div>
 <div class="cm" id="mgm"><div class="cbox"><h3>⛏ Пока тебя не было…</h3><p class="note" id="mgtxt"></p><button class="buy" id="mgok">Забрать</button></div></div>
 <div class="cm" id="tupm"><div class="cbox"><h3>🔁 Трейд-ап коллекции</h3><div class="tupsteps" id="tupsteps"></div><div class="tupgrid" id="tupgrid"></div><div class="tupprev" id="tupprev"></div><div class="paytabs" id="tupactions"><button class="ccancel" id="tupclear">Снять всё</button><button class="buy" id="tupgo" disabled>Трейд-ап</button><button class="ccancel" id="tupcancel">Отмена</button></div><div class="tupresult" id="tupres" hidden><img id="tupimg" alt=""><b id="tupname"></b><p id="tuptext"></p><button class="buy" id="tupok">Забрать</button></div></div></div>
@@ -710,7 +757,6 @@ const resetCount=()=>Math.max(0,Math.min(RESET_CAP,Math.floor(Number(S.rc)||0)))
 const resetBonus=()=>resetCount()*.05;
 const buyBonus=()=>(skVal('ex2')?1.05:1)*(1+resetBonus());
 const sellBonus=()=>skVal('ex3')?1.1:1;
-const stakeSpeed=()=>skVal('ex4')?.5:1;
 const SKN=[
 {id:'cl1',b:'cl',p:'',n:'Острые лапки',d:'+15% к силе клика',c:1,lv:1},
 {id:'cl2',b:'cl',p:'cl1',n:'Критический коготь',d:'+3% к шансу крита',c:2,lv:2},
@@ -727,7 +773,6 @@ const SKN=[
 {id:'ex1',b:'ex',p:'',n:'Низкая комиссия',d:'−1% комиссия биржи',c:1,lv:1},
 {id:'ex2',b:'ex',p:'ex1',n:'Оптовик',d:'−1% комиссия, +5% $MYCR при покупке',c:3,lv:3},
 {id:'ex3',b:'ex',p:'ex2',n:'Охотник за профитом',d:'+10% рыбок при продаже',c:3,lv:4},
-{id:'ex4',b:'ex',p:'ex3',n:'Быстрый стейк',d:'−50% время восстановления буста',c:5,lv:5}
 ];
 const SKBR=[{k:'cl',n:'🖱️ Клик'},{k:'pa',n:'💤 Пассив'},{k:'lu',n:'🍀 Удача'},{k:'ex',n:'📈 Биржа'}];
 function renderSkills(){
@@ -1480,52 +1525,120 @@ function resetMining(){
  try{localStorage.removeItem(MGKEY)}catch(e){}
  MG={last:0,total:0,up:{}};saveMG();updMine();
 }
-/* ===== Стейкинг $MYCR ===== */
-const STKEY='musya-staking-v1';
-let STK={pools:[]};
-try{const st=JSON.parse(localStorage.getItem(STKEY));if(st&&typeof st==='object')STK=Object.assign(STK,st)}catch(e){}
-STK.pools=Array.isArray(STK.pools)?STK.pools:[];
-const saveST=()=>{try{localStorage.setItem(STKEY,JSON.stringify(STK))}catch(e){}};
-const SPLANS=[{id:'h1',ms:36e5,rate:.05},{id:'d1',ms:864e5,rate:.2},{id:'d7',ms:7*864e5,rate:.6},{id:'d30',ms:30*864e5,rate:1.5}];
-function doStake(id){
- const p=SPLANS.find(x=>x.id===id);if(!p)return;
- const amt=Math.floor((parseFloat($('#stakeAmt').value)||0)*100)/100;
- if(amt<1){toast('Минимальный стейк — 1 $MYCR');snd.tick();return}
- if(S.mysr<amt){toast('Не хватает $MYCR для стейка');snd.tick();return}
- S.mysr=Math.round((S.mysr-amt)*100)/100;
- const now=Date.now();
- STK.pools.push({id:now+Math.random(),amt,start:now,until:now+p.ms,rate:p.rate});
- save();saveST();snd.buy();toast('🔒 Заморожено '+fm(amt)+' $MYCR · '+Math.round(p.rate*100)+'%');
- renderMining();upd();
-}
-function claimStake(id){
- const s=STK.pools.find(x=>String(x.id)===String(id));if(!s||Date.now()<s.until)return;
- const got=Math.round(s.amt*(1+s.rate)*100)/100;
- S.mysr=Math.round((S.mysr+got)*100)/100;bump('mycr',got);
- STK.pools=STK.pools.filter(x=>String(x.id)!==String(id));
- save();saveST();snd.buy();coinFx('+'+fm(got)+' $MYCR');toast('🔓 Забрано '+fm(got)+' $MYCR');
- renderMining();upd();
-}
-function stakeLeft(s){return Math.max(0,s.until-Date.now())}
-function stakeTimeText(ms){const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),c=Math.floor(ms%6e4/1e3);return h?h+'ч '+String(m).padStart(2,'0')+'м':m+'м '+String(c).padStart(2,'0')+'с'}
-function updStakeTimers(){
- document.querySelectorAll('#stakeList [data-stake-time]').forEach(el=>{
-  const s=STK.pools.find(x=>String(x.id)===String(el.dataset.stakeTime));if(!s)return;
-  const ms=stakeLeft(s);el.textContent=ms>0?stakeTimeText(ms):'Разморожено!';
-  const box=el.closest('.stake'),btn=box?.querySelector('[data-claim]');
-  if(btn)btn.disabled=ms>0;if(box)box.classList.toggle('ready',ms<=0);
+/* ===== Свинка-копилка: отдельный мини-кликер и вложения ===== */
+const PGKEY='musya-piggy-v1';
+const PIGS=[
+ {n:'Поросёнок',e:'🐷',tap:1,mult:1,d:'Базовый образ'},
+ {n:'Розовая свинка',e:'🩷',tap:1.25,mult:1.05,d:'+25% тап · +5% вложение'},
+ {n:'Свинка-копилка',e:'🐖',tap:1.5,mult:1.15,d:'+50% тап · +15% вложение'},
+ {n:'Золотая свинка',e:'👑',tap:2,mult:1.3,d:'+100% тап · +30% вложение'},
+ {n:'Космическая свинка',e:'🚀',tap:3,mult:1.5,d:'+200% тап · +50% вложение'}
+];
+const PIG_TAP=.1,PIG_MS=12*36e5,PIG_RATE=.2,PIG_MAX=3;
+let PG={earned:0,deposits:[],skin:0,skins:[0],cases:{},migrated:0};
+try{const p=JSON.parse(localStorage.getItem(PGKEY));if(p&&typeof p==='object')PG=Object.assign(PG,p)}catch(e){}
+PG.deposits=Array.isArray(PG.deposits)?PG.deposits.filter(d=>d&&typeof d==='object'):[];
+PG.skins=Array.isArray(PG.skins)?[...new Set(PG.skins.filter(i=>Number.isInteger(i)&&i>=0&&i<PIGS.length))]:[0];
+if(!PG.skins.length)PG.skins=[0];
+if(!PG.skins.includes(PG.skin))PG.skin=PG.skins[0];
+PG.cases=PG.cases&&typeof PG.cases==='object'&&!Array.isArray(PG.cases)?PG.cases:{};
+if(typeof PG.earned!=='number'||!isFinite(PG.earned))PG.earned=0;
+const savePG=()=>{try{localStorage.setItem(PGKEY,JSON.stringify(PG))}catch(e){}};
+/* Старые заморозки больше не нужны: возвращаем игроку монеты с обещанным процентом. */
+if(!PG.migrated){
+ let old=null;try{old=JSON.parse(localStorage.getItem('musya-staking-v1')||'null')}catch(e){}
+ let refund=0;
+ (old&&Array.isArray(old.pools)?old.pools:[]).forEach(s=>{
+  const a=Number(s&&s.amt)||0,r=Number(s&&s.rate)||0;
+  if(a>0)refund+=a*(1+Math.max(0,r));
  });
+ if(refund>0){
+  S.mysr=Math.round((S.mysr+refund)*100)/100;bump('mycr',refund);save();
+  try{setTimeout(()=>toast('🐷 Старые вложения возвращены: +'+fm(refund)+' $MYCR'),800)}catch(e){}
+ }
+ try{localStorage.removeItem('musya-staking-v1')}catch(e){}
+ PG.migrated=1;savePG();
 }
-function renderStaking(){
- const list=$('#stakeList');if(!list)return;
- const locked=STK.pools.reduce((a,s)=>a+s.amt,0);
- const info=$('#stakeInfo');if(info)info.textContent=`Заморожено ${fm(locked)} $MYCR · стейков: ${STK.pools.length}. Чем дольше срок — тем выше процент.`;
- list.innerHTML=STK.pools.length?STK.pools.map(s=>{
-  const ready=stakeLeft(s)<=0;
-  return `<div class="stake${ready?' ready':''}"><div class="t"><b>${fm(s.amt)} $MYCR · +${Math.round(s.rate*100)}%</b><small data-stake-time="${s.id}">${ready?'Разморожено!':stakeTimeText(stakeLeft(s))}</small></div><button class="buy" data-claim="${s.id}"${ready?'':' disabled'}>${ready?'Забрать':'🔒'}</button></div>`;
- }).join(''):'<p class="note">Активных стейков нет</p>';
+const pigSkin=()=>PIGS[PG.skin]||PIGS[0];
+function pigTap(e){
+ if(!allowClick())return;
+ const s=pigSkin(),got=Math.round(PIG_TAP*s.tap*1000)/1000;
+ S.mysr=Math.round((S.mysr+got)*100)/100;PG.earned=Math.round((PG.earned+got)*1000)/1000;
+ bump('mycr',got);
+ const el=$('#pigmb');if(el)el.animate([{transform:'scale(1)'},{transform:'scale(.92) rotate(-5deg)'},{transform:'scale(1)'}],{duration:150});
+ const x=e&&e.clientX||innerWidth/2,y=e&&e.clientY||innerHeight/2;
+ fx(x,y-20,'+'+fm(got)+' $MYCR',false,18);burst(x,y,6,['💎','✨','🐷']);
+ snd.tap(0,false);save();savePG();upd();updTrade();renderPiggy();
 }
-function resetStaking(){try{localStorage.removeItem(STKEY)}catch(e){}STK={pools:[]};saveST()}
+function pgTimeText(ms){
+ const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),c=Math.floor(ms%6e4/1e3);
+ return h?h+'ч '+String(m).padStart(2,'0')+'м':m+'м '+String(c).padStart(2,'0')+'с';
+}
+function pgDeposit(){
+ const a=Math.floor((parseFloat($('#pgAmt').value)||0)*100)/100;
+ if(a<1){toast('Минимальное вложение — 1 $MYCR');snd.tick();return}
+ if(PG.deposits.length>=PIG_MAX){toast('Одновременно можно держать не больше 3 вложений');snd.tick();return}
+ if(a>S.mysr){toast('Не хватает $MYCR');snd.tick();return}
+ const mult=pigSkin().mult,rate=Math.round(PIG_RATE*mult*10000)/10000,now=Date.now();
+ PG.deposits.push({id:String(now)+Math.random().toString(36).slice(2),amt:a,start:now,until:now+PIG_MS,rate,mult});
+ S.mysr=Math.round((S.mysr-a)*100)/100;
+ save();savePG();snd.buy();toast('🐷 Вложено '+fm(a)+' $MYCR на 12 часов');
+ upd();updTrade();renderPiggy();
+}
+function pgClaim(id){
+ const d=PG.deposits.find(x=>String(x.id)===String(id));
+ if(!d||Date.now()<d.until)return;
+ const got=Math.round(d.amt*(1+d.rate)*100)/100;
+ S.mysr=Math.round((S.mysr+got)*100)/100;PG.deposits=PG.deposits.filter(x=>String(x.id)!==String(id));
+ bump('mycr',got);save();savePG();snd.win(4);coinFx('+'+fm(got)+' $MYCR');toast('🐷 Забрано '+fm(got)+' $MYCR');
+ upd();updTrade();renderPiggy();
+}
+function pgEquip(i){
+ if(!PG.skins.includes(i)||i<0||i>=PIGS.length)return;
+ PG.skin=i;savePG();snd.ui();toast('Образ свинки: '+PIGS[i].n);renderPiggy();
+}
+function renderPiggy(){
+ const s=pigSkin(),bal=$('#pgBal');if(bal)bal.textContent=fm(S.mysr);
+ const earn=$('#pgEarned');if(earn)earn.textContent=fm(PG.earned);
+ const tap=$('#pgTap');if(tap)tap.textContent='×'+s.tap;
+ const mult=$('#pgMult');if(mult)mult.textContent='×'+s.mult.toFixed(2);
+ const line=$('#pgSkinLine');if(line)line.textContent='Образ: '+s.n+' · '+s.d;
+ const mb=$('#pigmb');if(mb)mb.textContent=s.e;
+ const list=$('#pgList');
+ if(list){
+  const locked=PG.deposits.reduce((a,d)=>a+(Number(d.amt)||0),0);
+  list.innerHTML='<p class="note">Вложено: '+fm(locked)+' $MYCR · вложений '+PG.deposits.length+' из '+PIG_MAX+'</p>'+
+   (PG.deposits.length?PG.deposits.map(d=>{
+    const left=Math.max(0,d.until-Date.now()),ready=left<=0;
+    return `<div class="pigdep${ready?' ready':''}"><div class="t"><b>${fm(d.amt)} $MYCR · +${Math.round((d.rate||0)*100)}%</b><small data-pgtime="${d.id}">${ready?'Созрело!':pgTimeText(left)}</small></div><button class="buy" data-pgclaim="${d.id}"${ready?'':' disabled'}>${ready?'Забрать':'🔒'}</button></div>`;
+   }).join(''):'<p class="note">Активных вложений нет</p>');
+ }
+ const skins=$('#pgSkins');
+ if(skins){
+  skins.innerHTML=PIGS.map((x,i)=>{const own=PG.skins.includes(i);
+   return `<div class="pigskin${PG.skin===i?' sel':''}${own?'':' lock'}"><div class="e">${x.e}</div><b>${esc(x.n)}</b><small>${esc(x.d)}</small>${own?`<button class="buy" data-pgequip="${i}"${PG.skin===i?' disabled':''}>${PG.skin===i?'Надето':'Надеть'}</button>`:'<small>не получен</small>'}</div>`;
+  }).join('');
+ }
+ const cases=$('#pgCases');if(cases&&!cases.innerHTML)cases.innerHTML='<p class="note">Кейсы свинки появятся в будущем обновлении. Покупаться будут только за $MYCR.</p>';
+}
+function resetPiggy(){
+ const back=PG.deposits.reduce((a,d)=>a+(Number(d.amt)||0),0);
+ PG={earned:0,deposits:[],skin:0,skins:[0],cases:{},migrated:1};savePG();
+ if(back>0){S.mysr=Math.round((S.mysr+back)*100)/100;save()}
+ renderPiggy();
+}
+function updPiggyTimers(){
+ let matured=0;
+ document.querySelectorAll('#pgList [data-pgtime]').forEach(el=>{
+  const d=PG.deposits.find(x=>String(x.id)===String(el.dataset.pgtime));if(!d)return;
+  const left=Math.max(0,d.until-Date.now());
+  el.textContent=left>0?pgTimeText(left):'Созрело!';
+  const box=el.closest('.pigdep'),btn=box&&box.querySelector('[data-pgclaim]');
+  if(btn)btn.disabled=left>0;if(box)box.classList.toggle('ready',left<=0);
+ });
+ PG.deposits.forEach(d=>{if(d.until<=Date.now()&&!d.notified){d.notified=1;matured++}});
+ if(matured){savePG();toast('🐷 Вложение созрело — забери монеты с прибылью!');renderPiggy()}
+}
 /* ===== Сжигание $MYCR ради постоянных бонусов ===== */
 const BNKEY='musya-burn-v1';
 let BN={total:0,lv:{click:0,pass:0}};
@@ -1562,12 +1675,10 @@ function renderMining(){
   const l=MG.up[u.id]||0,max=l>=u.max,c=mupCost(u),sym=u.pay==='fish'?'🐟':'💎';
   return `<div class="mup"><div class="e">${u.e}</div><div class="t"><b>${u.n} · ур. ${l}/${u.max}</b><small>${u.d}</small></div><button class="buy" data-mup="${u.id}"${max?' disabled':''}>${max?'Макс.':sym+' '+fmt(c)}</button></div>`;
  }).join('');
- renderStaking();renderBurn();updMine();
+ renderBurn();updMine();
 }
 $('#wmining').onclick=e=>{
  const m=e.target.closest('[data-mup]');if(m){buyMup(m.dataset.mup);return}
- const s=e.target.closest('[data-stake]');if(s){doStake(s.dataset.stake);return}
- const c=e.target.closest('[data-claim]');if(c){claimStake(c.dataset.claim);return}
  const b=e.target.closest('[data-burn]');if(b){doBurn(b.dataset.burn);return}
 };
 $('#mgok').onclick=()=>{$('#mgm').classList.remove('on');snd.ui()};
@@ -1654,7 +1765,7 @@ function resetMarket(){
  MK={p:[],price:1,orders:[],pos:{amt:0,avg:0},sl:0,tp:0,alert:null,stats:{trades:0,pnl:0,best:0,worst:0},eq:[],log:[],boostUntil:0,boostReady:0,view:'line',tf:1,sma:false,smaP:20,rsi:false,rsiP:14};
  seedMarket();updTrade();drawChart();
 }
-$('#mboostBtn').onclick=()=>{const now=Date.now();if(now<MK.boostUntil||now<(MK.boostReady||0))return;if(S.c<BOOST_COST){toast('Не хватает рыбок');snd.tick();return}S.c-=BOOST_COST;bump('fishSpent',BOOST_COST);MK.boostUntil=now+60000;MK.boostReady=now+60000+120000*stakeSpeed();save();saveM();upd();updTrade();toast('Рынок ускорен на 60 секунд');snd.buy()};
+$('#mboostBtn').onclick=()=>{const now=Date.now();if(now<MK.boostUntil||now<(MK.boostReady||0))return;if(S.c<BOOST_COST){toast('Не хватает рыбок');snd.tick();return}S.c-=BOOST_COST;bump('fishSpent',BOOST_COST);MK.boostUntil=now+60000;MK.boostReady=now+60000+120000;save();saveM();upd();updTrade();toast('Рынок ускорен на 60 секунд');snd.buy()};
 addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(drawChart,150)});
 
 const btn=id=>document.querySelector(`[data-id="${id}"]`);
@@ -2217,9 +2328,15 @@ $('#cagain').onclick=()=>{
 };
 
 const tabs=document.querySelectorAll('.tabs button');
-tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>{const on=x===b;x.classList.toggle('on',on);$('#tab-'+x.dataset.t).hidden=!on});syncBuyAll();if(b.dataset.t==='a'){renderAch();checkAch()}if(b.dataset.t==='pf'){renderProfile();updDaily()}if(b.dataset.t==='sk')renderSkills();});
+tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>{const on=x===b;x.classList.toggle('on',on);$('#tab-'+x.dataset.t).hidden=!on});syncBuyAll();if(b.dataset.t==='a'){renderAch();checkAch()}if(b.dataset.t==='pf'){renderProfile();updDaily()}if(b.dataset.t==='sk')renderSkills();if(b.dataset.t==='pg')renderPiggy();});
 syncBuyAll();
 $('#wtop').onclick=()=>{const b=$('#tabx');b.click();$('#tab-x').scrollIntoView({behavior:'smooth',block:'start'});if(!allSkins())toast('Собери все образы Муси, чтобы открыть $MYCR');snd.ui()};
+$('#pgtop').onclick=()=>{$('#pgtabx').click();$('#tab-pg').scrollIntoView({behavior:'smooth',block:'start'});renderPiggy();snd.ui()};
+const pigmb=$('#pigmb');if(pigmb)pigmb.addEventListener('pointerdown',e=>{pigTap(e)});
+const pgDepositBtn=$('#pgDeposit');if(pgDepositBtn)pgDepositBtn.onclick=pgDeposit;
+const pgAll=$('#pgAll');if(pgAll)pgAll.onclick=()=>{const a=$('#pgAmt');if(a)a.value=String(Math.floor(S.mysr*100)/100);snd.ui()};
+const pgListEl=$('#pgList');if(pgListEl)pgListEl.onclick=e=>{const b=e.target.closest('[data-pgclaim]');if(b)pgClaim(b.dataset.pgclaim)};
+const pgSkinsEl=$('#pgSkins');if(pgSkinsEl)pgSkinsEl.onclick=e=>{const b=e.target.closest('[data-pgequip]');if(b)pgEquip(+b.dataset.pgequip)};
 const setm=$('#setm'),ss=$('#ssound'),sth=$('#stheme'),ssk=$('#sskip'),spart=$('#spart'),scalm=$('#scalm'),rs=$('#rs'),cursorm=$('#cursorm');
 const syncSet=()=>{ss.checked=!S.mute;sth.checked=isDark();ssk.checked=!!S.skip;spart.checked=S.part!==0;scalm.checked=!!S.calm;document.body.classList.toggle('calm',!!S.calm)};
 const closeSet=()=>setm.classList.remove('on');
@@ -2234,7 +2351,7 @@ spart.onchange=()=>{S.part=spart.checked?1:0;save();snd.ui()};
 scalm.onchange=()=>{S.calm=scalm.checked?1:0;document.body.classList.toggle('calm',!!S.calm);save();snd.ui()};
 rs.onclick=()=>{if(rs.dataset.s){clearTimeout(rs.h);try{localStorage.removeItem(KEY)}catch(e){}
  S={c:0,t:0,u:{},m:[],s:[0],sel:0,mute:S.mute,op:0,skip:S.skip,part:S.part,calm:S.calm,theme:S.theme,mysr:0,cb:[],at:Date.now()};
- save();rs.textContent='Сбросить прогресс';delete rs.dataset.s;closeSet();resetCases();resetMining();resetStaking();resetBurn();resetAch();resetProfile();resetSkills();combo=0;comboLast=0;drawCombo();skin();renderSk();upd();resetMarket();toast('Прогресс сброшен');snd.buy();
+ save();rs.textContent='Сбросить прогресс';delete rs.dataset.s;closeSet();resetCases();resetMining();resetPiggy();resetBurn();resetAch();resetProfile();resetSkills();combo=0;comboLast=0;drawCombo();skin();renderSk();upd();resetMarket();toast('Прогресс сброшен');snd.buy();
  }else{rs.dataset.s=1;rs.textContent='Точно сбросить? Нажми ещё раз';rs.h=setTimeout(()=>{delete rs.dataset.s;rs.textContent='Сбросить прогресс'},3000)}};
 const cm=$('#customm');
 const toHex=c=>{const d=document.createElement('div');d.style.color=c;document.body.append(d);const v=getComputedStyle(d).color;d.remove();const m=v.match(/\d+/g);return m?'#'+m.slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join(''):'#ffffff'};
@@ -2273,7 +2390,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.tagName==='IMG')e.preven
 document.querySelectorAll('img').forEach(i=>{i.draggable=false});
 /* ===== Аккаунты, синхронизация, уведомления, подарки, промокоды ===== */
 const ACCK='musya-account-v1',GUESTK='musya-guest-save-v1',SYNCATK='musya-acc-syncat-v1',SESSIONK='musya-session-v1',NOMERGEK='musya-no-guest-merge-v1',LOGIN_PENDING='musya-login-pending-v1';
-const SAVE_KEYS=[KEY,CKEY,MKEY,AKEY,DKEY,BKEY,CTKEY,MGKEY,STKEY,BNKEY,SKKEY,PKEY];
+const SAVE_KEYS=[KEY,CKEY,MKEY,AKEY,DKEY,BKEY,CTKEY,MGKEY,PGKEY,BNKEY,SKKEY,PKEY];
 let ACC=null;try{ACC=JSON.parse(localStorage.getItem(ACCK)||'null')}catch(e){}
 /* Битый кэш аккаунта не должен блокировать запуск: чистим только его,
    сам прогресс из localStorage и данные на сервере остаются нетронутыми. */
@@ -2352,12 +2469,15 @@ const applyRemoteState=o=>{
 /* Подставляем серверный снимок прямо в уже загруженную игру — без перезагрузки страницы */
 function applyServerStateLive(r){
  const st=sanitizeRemoteState(r&&r.state);
- [[KEY,S],[CKEY,CS],[MKEY,MK],[AKEY,AX],[DKEY,DQ],[BKEY,BD],[CTKEY,CT],[MGKEY,MG],[STKEY,STK],[BNKEY,BN],[SKKEY,SKL],[PKEY,PL]].forEach(([k,target])=>{if(st[k]&&target)Object.assign(target,st[k])});
+ [[KEY,S],[CKEY,CS],[MKEY,MK],[AKEY,AX],[DKEY,DQ],[BKEY,BD],[CTKEY,CT],[MGKEY,MG],[PGKEY,PG],[BNKEY,BN],[SKKEY,SKL],[PKEY,PL]].forEach(([k,target])=>{if(st[k]&&target)Object.assign(target,st[k])});
+ if(!Array.isArray(PG.deposits))PG.deposits=[];
+ if(!Array.isArray(PG.skins)||!PG.skins.length)PG.skins=[0];
+ if(!PG.skins.includes(PG.skin))PG.skin=PG.skins[0];
  applyRemoteState(st);
  try{localStorage.setItem(SYNCATK,r.updated_at?String(Date.parse(r.updated_at)||Date.now()):String(Date.now()))}catch(e){}
  S.at=Date.now();save();
  lastSyncLevel=mlvl();
- [skin,upd,updTrade,drawChart,renderTrades,renderStaking,renderBurn,renderSk,renderAch,
+ [skin,upd,updTrade,drawChart,renderTrades,renderPiggy,renderBurn,renderSk,renderAch,
   renderCases,renderFishCases,syncCaseList,syncFishCases,renderMining,showMiningOffline,
   renderProfile,updDaily,renderAcc,renderGifts,renderNotifModal,renderWalletBoosts,wpreview].forEach(f=>{try{f()}catch(e){}});
 }
@@ -2703,7 +2823,7 @@ async function saveBeforeLogout(){
 }
 async function accLogout(){
  if(!ACC||loggingOut)return;
- const ok=confirm('Выйти из аккаунта?\n\nПрогресс на этом устройстве будет полностью очищен: рыбки, $MYCR, уровень, навыки, достижения, коллекция, кейсы, майнер, стейки, уведомления и статистика.\n\nДанные на сервере не удалятся — при повторном входе в этот аккаунт прогресс восстановится целиком.');
+ const ok=confirm('Выйти из аккаунта?\n\nПрогресс на этом устройстве будет полностью очищен: рыбки, $MYCR, уровень, навыки, достижения, коллекция, кейсы, майнер, свинка-копилка, уведомления и статистика.\n\nДанные на сервере не удалятся — при повторном входе в этот аккаунт прогресс восстановится целиком.');
  if(!ok)return;
  if(!apiBase()){toast('Нет связи с сервером — выход отменён');return}
  loggingOut=1;
@@ -2717,7 +2837,7 @@ async function accLogout(){
  const out=await accReq('logout');
  if(!out||!out.ok){loggingOut=0;toast('Не удалось выйти — попробуй ещё раз');if(btn){btn.disabled=false;btn.textContent='Выйти из аккаунта'}if(st)st.textContent='Ошибка выхода';return}
  /* Чистый гость: удаляем весь кэш аккаунта, оставляя только настройки устройства. */
- SAVE_KEYS.concat([GUESTK,SYNCATK,ACCK,SESSIONK,NSEENK,GPOPK,PKEY,'musya-reward-seen','accAppliedSig']).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+ SAVE_KEYS.concat([GUESTK,SYNCATK,ACCK,SESSIONK,NSEENK,GPOPK,PKEY,'musya-staking-v1','musya-reward-seen','accAppliedSig']).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
  const fresh=freshState(0,0);fresh[PKEY]={id:'',nick:'Гость'};
  NOTIFS=[];UNREAD=0;notifsInit=0;GIFTS_CACHE=[];ACC=null;
  /* Обновляем и localStorage, и уже загруженную игру: иначе pagehide запишет
@@ -2737,21 +2857,21 @@ function freshState(mycr,count){
  st[DKEY]=DQDEF();st[BKEY]={rows:[],sort:'fish'};
  st[CTKEY]={generatedAt:0,nextAt:0,items:[]};
  st[MGKEY]={last:0,total:0,up:{}};
- st[STKEY]={pools:[]};
+ st[PGKEY]={earned:0,deposits:[],skin:0,skins:[0],cases:{},migrated:1};
  st[BNKEY]={total:0,lv:{click:0,pass:0}};
  st[SKKEY]={nodes:{},spent:0};
  st[PKEY]={id:PL.id,nick:PL.nick};
  return st;
 }
 async function resetProgress(){
- const keptMycr=Math.max(0,Number(S.mysr)||0)+(STK.pools||[]).reduce((a,s)=>a+(Number(s.amt)||0),0);
+ const keptMycr=Math.max(0,Number(S.mysr)||0)+(PG.deposits||[]).reduce((a,s)=>a+(Number(s.amt)||0),0);
  const next=resetCount()+1;
- if(!confirm(`Обнулить прогресс? Рыбки, уровни, навыки, кейсы, достижения, коллекция, стейки и майнер сбросятся.\n\n$MYCR (${fm(keptMycr)}) сохранится. За обнуление ты получишь +5% к покупке $MYCR (всего +${Math.round(Math.min(RESET_CAP,next)*5)}%).`))return;
+ if(!confirm(`Обнулить прогресс? Рыбки, уровни, навыки, кейсы, достижения, коллекция, вложения свинки и майнер сбросятся.\n\n$MYCR (${fm(keptMycr)}) сохранится. За обнуление ты получишь +5% к покупке $MYCR (всего +${Math.round(Math.min(RESET_CAP,next)*5)}%).`))return;
  const st=freshState(keptMycr,next);
  const r=ACC&&apiBase()?await accReq('reset',{state:st}):{ok:true,state:st};
  if(!r.ok){toast(r.error||'Не удалось обнулить прогресс');return}
  applyServerStateLive(r);
- [save,saveCS,saveM,saveAX,saveDQ,saveBD,saveCT,saveMG,saveST,saveBN,saveSKL].forEach(f=>{try{f()}catch(e){}});
+ [save,saveCS,saveM,saveAX,saveDQ,saveBD,saveCT,saveMG,savePG,saveBN,saveSKL].forEach(f=>{try{f()}catch(e){}});
  if(ACC&&apiBase())await accSave();
  await syncSave(true);
  const stEl=$('#syncStatus');if(stEl)stEl.textContent='Обнулено и синхронизировано: '+new Date().toLocaleTimeString('ru-RU');
@@ -2810,7 +2930,7 @@ $('#notmBody').onclick=async e=>{
  if(rd){const id=rd.dataset.nread;await accReq('notif_read',{id});drop(id);toast('Уведомление прочитано')}
 };
 function startGame(){
- applyTheme();skin();upd();
+ applyTheme();skin();upd();renderPiggy();updPiggyTimers();
  try{
   if(sessionStorage.getItem('musya-logout-toast')){toast('Вы вышли из аккаунта. Прогресс сохранён на сервере');sessionStorage.removeItem('musya-logout-toast')}
   if(sessionStorage.getItem('musya-restore-toast')){toast('Прогресс восстановлен');sessionStorage.removeItem('musya-restore-toast')}
@@ -2819,14 +2939,14 @@ function startGame(){
  ensureMarket();fetchGlobalMarket();updTrade();drawChart();
  mineTick();showMiningOffline();checkAch();checkDaily();updDaily();renderSkills();renderMining();syncInit();
  setInterval(()=>{if(!loggingOut)syncSave()},30000);renderAcc();refreshNotifs(true);setInterval(()=>{if(!loggingOut)refreshNotifs(true)},20000);
- const syncWtop=()=>$('#wtop').classList.toggle('compact',scrollY>80);
+ const syncWtop=()=>{const c=scrollY>80;$('#wtop').classList.toggle('compact',c);$('#pgtop').classList.toggle('compact',c)};
  addEventListener('scroll',syncWtop,{passive:true});syncWtop();
  setInterval(()=>{if(loggingOut)return;const a=ps()/10;if(a){S.c+=a;S.t+=a;upd()}},100);
  setInterval(marketTick,2500);
  setInterval(mineTick,1000);
- setInterval(()=>{syncAntiBan();if(!document.hidden){AX.st.play++;if(AX.st.play%5===0)saveAX()}comboCheck();checkAch();checkDaily();updStakeTimers();refreshLiveProgress();if(!$('#tab-pf').hidden)updDaily()},1000);
+ setInterval(()=>{syncAntiBan();if(!document.hidden){AX.st.play++;if(AX.st.play%5===0)saveAX()}comboCheck();checkAch();checkDaily();updPiggyTimers();refreshLiveProgress();if(!$('#tab-pf').hidden)updDaily()},1000);
  setInterval(()=>{if(!loggingOut)save()},5000);
- addEventListener('pagehide',()=>{if(loggingOut)return;save();saveM();saveCS();saveMG();saveAX();saveDQ();saveBD();saveSKL();saveMG();saveST();saveBN();saveCT();syncSave()});
+ addEventListener('pagehide',()=>{if(loggingOut)return;save();saveM();saveCS();saveMG();saveAX();saveDQ();saveBD();saveSKL();saveMG();savePG();saveBN();saveCT();syncSave()});
  document.addEventListener('visibilitychange',()=>{if(loggingOut||!document.hidden)return;save();saveM();saveCS();saveMG();saveAX();saveDQ();saveBD()});
 }
 /* Сначала полностью тянем прогресс из базы, обновляем кэш и только потом рисуем игру.

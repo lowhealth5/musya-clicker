@@ -17,13 +17,14 @@ const confirmAdmin = (v: any): boolean => v === true || v === '1' || v === 'true
 /* Награда промокода — те же типы, что и в блоке «Награды». */
 function cleanPromoReward(raw: any): any | null {
   const r = raw || {}, kind = String(r.kind || '');
-  if (!['fish', 'mycr', 'shard', 'soul', 'case', 'item', 'skin', 'nft', 'boost', 'achievement'].includes(kind)) return null;
+  if (!['fish', 'mycr', 'shard', 'soul', 'case', 'item', 'skin', 'nft', 'pigskin', 'boost', 'achievement'].includes(kind)) return null;
   const out: any = { kind, amount: Math.max(1, Math.min(MAX_REWARD, Math.floor(n(r.amount) || 1))) };
   if (kind === 'case') {
     out.caseKind = r.caseKind === 'crypto' ? 'crypto' : 'fish';
     out.caseIndex = Math.max(0, Math.min(9, Math.floor(n(r.caseIndex))));
   }
   if (kind === 'item' || kind === 'skin') out.item = Math.max(0, Math.min(26, Math.floor(n(r.item))));
+  if (kind === 'pigskin') out.item = Math.max(0, Math.min(4, Math.floor(n(r.item))));
   if (kind === 'boost') out.boost = String(r.boost || 'B1').slice(0, 8);
   if (kind === 'achievement') out.achievement = String(r.achievement || 'cl1').slice(0, 32);
   return out;
@@ -224,7 +225,7 @@ Deno.serve(async (req: Request) => {
       const t = await targetOf(String(b.id || ''));
       if (!t) return json({ error: 'Игрок не найден' }, 404, h);
       const reward = b.reward;
-      if (!reward || !['fish', 'mycr', 'shard', 'soul', 'item', 'skin', 'nft', 'case', 'achievement', 'boost'].includes(reward.kind)) return json({ error: 'Неизвестная награда' }, 400, h);
+      if (!reward || !['fish', 'mycr', 'shard', 'soul', 'item', 'skin', 'nft', 'pigskin', 'case', 'achievement', 'boost'].includes(reward.kind)) return json({ error: 'Неизвестная награда' }, 400, h);
       if (n(reward.amount) > MAX_REWARD) return json({ error: 'Слишком большое количество' }, 400, h);
       applyGameReward(t.state, reward);
       await saveTarget(t, t.state);
@@ -267,7 +268,7 @@ Deno.serve(async (req: Request) => {
       const t = await targetOf(String(b.id || ''));
       if (!t) return json({ error: 'Игрок не найден' }, 404, h);
       const sys = String(b.system || '');
-      const allowed = ['cases', 'skills', 'collection', 'achievements', 'board', 'daily', 'mining', 'staking', 'burn', 'market', 'contracts', 'all'];
+      const allowed = ['cases', 'skills', 'collection', 'achievements', 'board', 'daily', 'mining', 'staking', 'piggy', 'burn', 'market', 'contracts', 'all'];
       if (!allowed.includes(sys)) return json({ error: 'Неизвестная система' }, 400, h);
       const st = t.state;
       st['musya-clicker'] = st['musya-clicker'] && typeof st['musya-clicker'] === 'object' ? st['musya-clicker'] : {};
@@ -288,7 +289,8 @@ Deno.serve(async (req: Request) => {
       else if (sys === 'board') st['musya-board-v1'] = { rows: [], sort: 'fish' };
       else if (sys === 'daily') st['musya-daily-v1'] = { day: '', tasks: [], done: [], base: {}, streak: 0, lastDone: '', maxCombo: 0 };
       else if (sys === 'mining') st['musya-mining-v1'] = { last: 0, total: 0, up: {} };
-      else if (sys === 'staking') st['musya-staking-v1'] = { pools: [] };
+      else if (sys === 'staking') delete st['musya-staking-v1'];
+      else if (sys === 'piggy') st['musya-piggy-v1'] = { earned: 0, deposits: [], skin: 0, skins: [0], cases: {}, migrated: 1 };
       else if (sys === 'burn') st['musya-burn-v1'] = { total: 0, lv: { click: 0, pass: 0 } };
       else if (sys === 'market') st['musya-market-v1'] = { p: [], price: 1, orders: [], pos: { amt: 0, avg: 0 }, stats: { trades: 0, pnl: 0, best: 0, worst: 0 }, eq: [], log: [] };
       else if (sys === 'contracts') st['musya-contracts-v1'] = { generatedAt: 0, nextAt: 0, items: [] };
@@ -446,7 +448,7 @@ Deno.serve(async (req: Request) => {
       const a = await accountById(String(b.id || ''));
       if (!a) return json({ error: 'Аккаунт не найден' }, 404, h);
       const reward = b.reward;
-      if (!reward || !['fish', 'mycr', 'shard', 'soul', 'item', 'skin', 'nft', 'case'].includes(reward.kind)) return json({ error: 'Неверная награда' }, 400, h);
+      if (!reward || !['fish', 'mycr', 'shard', 'soul', 'item', 'skin', 'nft', 'pigskin', 'case'].includes(reward.kind)) return json({ error: 'Неверная награда' }, 400, h);
       if (n(reward.amount) < 1 || n(reward.amount) > MAX_REWARD) return json({ error: 'Неверное количество' }, 400, h);
       const rows = await dbJson('/rest/v1/gifts', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
