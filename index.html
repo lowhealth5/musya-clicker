@@ -603,7 +603,7 @@ button,input,select,textarea{border-radius:12px}
 <button class="tt wtopbtn" id="wtop" aria-label="Криптовалюта">💎<span class="lbl">$MYCR</span></button>
 <div class="app">
 <p class="coins">🐟 <span id="c">0</span></p>
-<div class="stats"><span>уровень Муси: <b id="ml">1</b></span><span>за клик: <b id="cv">1</b></span><span>в секунду: <b id="ps">0</b></span><span>крит: <b id="cr">0%</b></span><span>бонус образов: <b id="mu">×1.0</b></span><span>🦴 навыки: ур. <b id="sklvl">1</b> · <b id="skpts">0</b> очков</span><span>🔥 сжигание: <b id="burnmul">×1.0</b></span><span>🐟 души: <b id="souls">0</b></span></div>
+<div class="stats"><span>уровень Муси: <b id="ml">1</b></span><span>за клик: <b id="cv">1</b></span><span>в секунду: <b id="ps">0</b></span><span>крит: <b id="cr">0%</b></span><span>бонус образов: <b id="mu">×1.0</b></span><span>🦴 навыки: ур. <b id="sklvl">1</b> · <b id="skpts">0</b> очков</span><span>🔥 сжигание: <b id="burnmul">×1.0</b></span><span>🐟 души: <b id="souls">0</b></span><span>🖼 NFT: <b id="nftFish">+0%</b> 🐟 · <b id="nftMine2">+0%</b> ⛏</span></div>
 <p class="ttl" id="ttl">Котёнок</p>
 <div class="bar"><i id="pb"></i></div>
 <div class="combo" id="combo" hidden><span class="cico">🔥</span><b id="comboN">0</b><span class="cmul" id="comboMul">×1.0</span><i class="cbar"><em id="comboBar"></em></i></div>
@@ -621,7 +621,7 @@ button,input,select,textarea{border-radius:12px}
 <div class="list achlist" id="tab-a" hidden></div>
 <div class="list prof" id="tab-pf" hidden></div>
 <div class="list" id="tab-sk" hidden></div>
-<div class="list" id="tab-x" hidden><div class="wlock" id="wlock"><div class="ic">🔒</div><b>Криптовалюта пока закрыта</b><small>Собери все образы Муси, чтобы открыть кошелёк $MYCR. Собрано: <span id="wleft">0 / 0</span>.</small><div class="bar" style="max-width:240px;margin:0"><i id="wprog" style="width:0"></i></div><button class="buy" id="wgo">Перейти к образам</button></div><div id="wmain" hidden><div class="wsubtabs" id="wsubtabs"><button class="on" data-wt="wallet">Кошелёк</button><button data-wt="trade">Трейдинг</button><button data-wt="cases">Кейсы</button><button data-wt="mining">Майнинг</button></div><div class="wallet" id="wwallet"><div class="wtop"><span class="coin" id="wcoin">💎</span><div><b>$MYCR</b><small>MysyaCoin · игровая валюта</small></div><span class="wbal" id="wbal">0.00</span></div><div class="wrate" id="wrate"></div><p class="mhint" id="mHint"></p><div class="wboosts" id="wboosts"></div></div><div class="trade" id="wtrade" hidden><div class="tcard tmain"><div class="thead"><div><b>$MYCR / 🐟</b><small>цена за 1 $MYCR</small></div><div><div class="mprice" id="mprice">—</div><div class="mchg" id="mchg">—</div></div></div><canvas id="tchart" width="600" height="220"></canvas><p class="note">Покупай дешевле — продавай дороже. Комиссия <b id="tfee">5%</b> с каждой сделки.</p></div><div class="tcard"><div class="thead"><b>Торговля</b><button class="buy" id="mboostBtn" style="min-width:0;padding:6px 10px" title="Ускорить рынок">⚡</button></div><div class="wrow"><input id="wamt" type="number" min="0.01" step="0.01" value="10" inputmode="decimal" aria-label="Количество $MYCR"></div><div class="wbtns"><button class="buy" id="wbuy">Купить</button><button class="buy alt" id="wsell">Продать</button></div><div class="wpre" id="wpre"></div><div class="wcalc" id="wcalc"></div></div><div class="tcard"><div class="thead"><b>Балансы</b></div><div class="prow"><span>🐟 Рыбки</span><b id="tbalFish">0</b></div><div class="prow"><span>💎 $MYCR</span><b id="tbalMycr">0.00</b></div><p class="note" id="capit"></p></div><div class="tcard"><div class="thead"><b>Последние сделки</b></div><div class="tradelist" id="tradelist"></div></div></div><div class="list" id="wcrypto" hidden></div><div class="list" id="wmining" hidden><div class="pblock"><h4>⛏ Муся-майнер</h4><p class="sub">Монеты капают автоматически, пока открыт кошелёк</p><div class="mine" id="mine"><div class="mhead"><div><b>Скорость майнинга</b><small id="mineRate">—</small></div><span class="mhash" id="mineHash">—</span></div><div class="mbar"><i id="mineProg"></i></div><div class="mfoot"><span id="mineNext">—</span><b id="mineTotal">0.00 $MYCR</b></div></div><div class="mups" id="mgups"></div></div><div class="pblock"><h4>🔒 Стейкинг</h4><p class="sub" id="stakeInfo">Заморозь $MYCR на срок — получишь монеты с процентом</p><div class="wrow"><input id="stakeAmt" type="number" min="1" step="0.01" value="10" inputmode="decimal" aria-label="Сумма стейка"></div><div class="bctl stake-plans" id="stakePlans"><button class="buy" data-stake="h1">1 час · 5%</button><button class="buy" data-stake="d1">24 часа · 20%</button><button class="buy" data-stake="d7">7 дней · 60%</button><button class="buy" data-stake="d30">30 дней · 150%</button></div><div id="stakeList"></div></div><div class="pblock"><h4>🔥 Сжигание $MYCR</h4><p class="sub" id="burnInfo">Сожги монеты ради постоянного бонуса</p><div id="burnList"></div></div></div></div></div>
+<div class="list" id="tab-x" hidden><div class="wlock" id="wlock"><div class="ic">🔒</div><b>Криптовалюта пока закрыта</b><small>Собери все образы Муси, чтобы открыть кошелёк $MYCR. Собрано: <span id="wleft">0 / 0</span>.</small><div class="bar" style="max-width:240px;margin:0"><i id="wprog" style="width:0"></i></div><button class="buy" id="wgo">Перейти к образам</button></div><div id="wmain" hidden><div class="wsubtabs" id="wsubtabs"><button class="on" data-wt="wallet">Кошелёк</button><button data-wt="trade">Трейдинг</button><button data-wt="cases">Кейсы</button><button data-wt="mining">Майнинг</button></div><div class="wallet" id="wwallet"><div class="wtop"><span class="coin" id="wcoin">💎</span><div><b>$MYCR</b><small>MysyaCoin · игровая валюта</small></div><span class="wbal" id="wbal">0.00</span></div><div class="wrate" id="wrate"></div><p class="mhint" id="mHint"></p><div class="wboosts" id="wboosts"></div></div><div class="trade" id="wtrade" hidden><div class="tcard tmain"><div class="thead"><div><b>$MYCR / 🐟</b><small>цена за 1 $MYCR</small></div><div><div class="mprice" id="mprice">—</div><div class="mchg" id="mchg">—</div></div></div><canvas id="tchart" width="600" height="220"></canvas><p class="note">Покупай дешевле — продавай дороже. Комиссия <b id="tfee">5%</b> с каждой сделки.</p></div><div class="tcard"><div class="thead"><b>Торговля</b><button class="buy" id="mboostBtn" style="min-width:0;padding:6px 10px" title="Ускорить рынок">⚡</button></div><div class="wrow"><input id="wamt" type="number" min="0.01" step="0.01" value="10" inputmode="decimal" aria-label="Количество $MYCR"></div><div class="wbtns"><button class="buy" id="wbuy">Купить</button><button class="buy alt" id="wsell">Продать</button></div><div class="wpre" id="wpre"></div><div class="wcalc" id="wcalc"></div></div><div class="tcard"><div class="thead"><b>Балансы</b></div><div class="prow"><span>🐟 Рыбки</span><b id="tbalFish">0</b></div><div class="prow"><span>💎 $MYCR</span><b id="tbalMycr">0.00</b></div><p class="note" id="capit"></p></div><div class="tcard"><div class="thead"><b>Последние сделки</b></div><div class="tradelist" id="tradelist"></div></div></div><div class="list" id="wcrypto" hidden></div><div class="list" id="wmining" hidden><div class="pblock"><h4>⛏ Муся-майнер</h4><p class="sub">Монеты капают автоматически, пока открыт кошелёк</p><div class="mine" id="mine"><div class="mhead"><div><b>Скорость майнинга</b><small id="mineRate">—</small></div><span class="mhash" id="mineHash">—</span></div><div class="mbar"><i id="mineProg"></i></div><div class="mfoot"><span id="mineNext">—</span><b id="mineTotal">0.00 $MYCR</b></div></div><div class="mups" id="mgups"></div><p class="sub" id="nftMineLine">🖼 NFT к майнингу: +0% (лимит +200%)</p></div><div class="pblock"><h4>🔒 Стейкинг</h4><p class="sub" id="stakeInfo">Заморозь $MYCR на срок — получишь монеты с процентом</p><div class="wrow"><input id="stakeAmt" type="number" min="1" step="0.01" value="10" inputmode="decimal" aria-label="Сумма стейка"></div><div class="bctl stake-plans" id="stakePlans"><button class="buy" data-stake="h1">1 час · 5%</button><button class="buy" data-stake="d1">24 часа · 20%</button><button class="buy" data-stake="d7">7 дней · 60%</button><button class="buy" data-stake="d30">30 дней · 150%</button></div><div id="stakeList"></div></div><div class="pblock"><h4>🔥 Сжигание $MYCR</h4><p class="sub" id="burnInfo">Сожги монеты ради постоянного бонуса</p><div id="burnList"></div></div></div></div></div>
 </div>
 <div class="cm" id="mgm"><div class="cbox"><h3>⛏ Пока тебя не было…</h3><p class="note" id="mgtxt"></p><button class="buy" id="mgok">Забрать</button></div></div>
 <div class="cm" id="tupm"><div class="cbox"><h3>🔁 Трейд-ап коллекции</h3><div class="tupsteps" id="tupsteps"></div><div class="tupgrid" id="tupgrid"></div><div class="tupprev" id="tupprev"></div><div class="paytabs" id="tupactions"><button class="ccancel" id="tupclear">Снять всё</button><button class="buy" id="tupgo" disabled>Трейд-ап</button><button class="ccancel" id="tupcancel">Отмена</button></div><div class="tupresult" id="tupres" hidden><img id="tupimg" alt=""><b id="tupname"></b><p id="tuptext"></p><button class="buy" id="tupok">Забрать</button></div></div></div>
@@ -772,7 +772,7 @@ const BO=[
 /* Крипто-бусты покупаются за $MYCR и действуют навсегда */
 const CB=[{id:'cf',e:'🐟💎',n:'Крипто-рыбка',d:'+10% к силе клика',t:'c',p:5},{id:'cm',e:'🥣💎',n:'Блокчейн-миска',d:'+10% к пассивному доходу',t:'p',p:8}];
 UPS.forEach(u=>u.req=REQ[u.id]||1);BO.forEach(b=>b.req=REQ[b.id]||1);
-const PIX=i=>i<100?IMGS[i]:NEW[i-100];const pos=s=>s.p||'50% 30%';
+const PIX=i=>i>=NFT0&&i<NFT0+NFT_LEN?`nft/${NFT[i-NFT0].file}.png`:i<100?IMGS[i]:NEW[i-100];const pos=s=>s.p||'50% 30%';
 const RAR=[
 {n:'Классическая',col:'#9aa7ba',acc:'#ff9a2e',oa:'#2b1604',b:.05,tint:'transparent',em:[],pt:0},
 {n:'Необычная',col:'#3fcf7a',acc:'#2fcf75',oa:'#05260f',b:.15,tint:'rgba(47,207,117,.16)',em:['🍃','🍀'],pt:2},
@@ -786,6 +786,37 @@ const SK=[
 {i:104,n:'Зелёные глаза',r:2,p:'50% 35%'},{i:105,n:'Плед в ёлочку',r:1,p:'50% 45%'},{i:106,n:'Уютный угол',r:1,p:'50% 45%'},{i:107,n:'Строгая посадка',r:2,p:'50% 30%'},
 {i:108,n:'Рыжая полоса',r:2,p:'50% 40%'},{i:109,n:'У батареи',r:1,p:'50% 45%'},{i:110,n:'Вид сверху',r:3,p:'50% 40%'},{i:111,n:'Королева пола',r:1,p:'50% 50%'},{i:112,n:'Сонный взгляд',r:0,p:'50% 35%'},
 {i:113,n:'Муся на зарядке',r:5,p:'50% 48%'}];
+
+/* NFT-образы только для крипто-кейсов. Индексы 27..41 не пересекаются с обычными скинами. */
+const NFT=[
+ {file:'nftmusya1_1',n:'Муся NFT #1',r:4,f:90,m:16,d:'Кристаллы и ледяной подоконник'},
+ {file:'nftmusya1_2',n:'Муся NFT #2',r:4,f:85,m:15,d:'Кибер-муся на платформе'},
+ {file:'nftmusya1_3',n:'Муся NFT #3',r:5,f:110,m:20,d:'Сон на облаке'},
+ {file:'nftmusya1_4',n:'Муся NFT #4',r:3,f:70,m:12,d:'Муся на старинной подушке'},
+ {file:'nftmusya1_5',n:'Муся NFT #5',r:4,f:95,m:17,d:'Неоновый город'},
+ {file:'nftmusya1_6',n:'Муся NFT #6',r:5,f:115,m:20,d:'Косметика и свет'},
+ {file:'nftmusya1_7',n:'Муся NFT #7',r:3,f:75,m:13,d:'У батареи'},
+ {file:'nftmusya1_8',n:'Муся NFT #8',r:4,f:90,m:16,d:'Ледяная клавиатура'},
+ {file:'nftmusya1_9',n:'Муся NFT #9',r:5,f:120,m:20,d:'Витраж'},
+ {file:'nftmusya1_10',n:'Муся NFT #10',r:3,f:70,m:12,d:'Космическое окно'},
+ {file:'nftmusya1_11',n:'Муся NFT #11',r:4,f:100,m:18,d:'Кристаллическая пещера'},
+ {file:'nftmusya1_12',n:'Муся NFT #12',r:5,f:115,m:19,d:'Светящиеся цветы'},
+ {file:'nftmusya2_1',n:'Муся NFT #13',r:5,f:130,m:22,d:'Портрет 001'},
+ {file:'nftmusya2_2',n:'Муся NFT #14',r:5,f:140,m:24,d:'Три Муси 002'},
+ {file:'nftmusya2_3',n:'Муся NFT #15',r:5,f:135,m:22,d:'Портрет 003'}
+];
+const NFT0=27,NFT_LEN=NFT.length,SKAll=SK.concat(NFT.map((x,i)=>({i:NFT0+i,n:x.n,r:x.r,file:x.file})));
+const isNft=i=>i>=NFT0&&i<NFT0+NFT_LEN,nftNum=i=>i-NFT0;
+const nftOwned=()=>Array.isArray(S.nft)?S.nft:[];
+const nftStar=i=>Math.max(1,Math.min(5,CS.lv['n'+nftNum(i)]||1));
+const nftStarMul=i=>1+(nftStar(i)-1)*.2;
+const nftFishRaw=()=>nftOwned().reduce((a,i)=>a+(NFT[i]?.f||0)*nftStarMul(NFT0+i),0);
+const nftMineRaw=()=>nftOwned().reduce((a,i)=>a+(NFT[i]?.m||0)*nftStarMul(NFT0+i),0);
+const nftFishBonus=()=>Math.min(1000,nftFishRaw());
+const nftMineBonus=()=>Math.min(200,nftMineRaw());
+const ownSkin=i=>isNft(i)?nftOwned().includes(nftNum(i)):S.s.includes(i);
+const giveSkin=i=>{const k=isNft(i)?nftNum(i):i;if(isNft(i)){if(!S.nft.includes(k))S.nft.push(k)}else if(!S.s.includes(k))S.s.push(k)};
+const skinLvKey=i=>isNft(i)?'n'+nftNum(i):i;
 /* Четыре кейса за $MYCR: чем дороже, тем выше шанс редких образов */
 /* Старые кейсы за рыбок — как раньше, дубликат возвращает 25% цены. */
 const CASES=[
@@ -801,18 +832,18 @@ const CASES=[
 {n:'Кейс Муси-бога',e:'👑🔥',c:1e15,w:[0,0,18,55,25.5,1.5]}];
 /* Кейсы за $MYCR — живут в крипто-разделе на отдельной вкладке. */
 const CCASES=[
-{n:'Рыбный кейс',e:'🐟',c:100,w:[70,24,5.2,.7,.1,0]},
-{n:'Кейс Муси',e:'🐱',c:1e3,w:[48,32,15,4.2,.75,.05]},
-{n:'Золотой кейс',e:'🏆',c:1e4,w:[24,32,28,12,3.6,.4]},
-{n:'Блокчейн-кейс',e:'⛓️',c:1e5,w:[8,20,36,24,10,2]}];
+{n:'Рыбный кейс',e:'🐟',c:100,w:[70,24,5.2,.7,.1,0],nft:.02},
+{n:'Кейс Муси',e:'🐱',c:1e3,w:[48,32,15,4.2,.75,.05],nft:.08},
+{n:'Золотой кейс',e:'🏆',c:1e4,w:[24,32,28,12,3.6,.4],nft:.25},
+{n:'Блокчейн-кейс',e:'⛓️',c:1e5,w:[8,20,36,24,10,2],nft:.6}];
 const TT=[[0,'Котёнок'],[500,'Мурлыка'],[5e3,'Домашний лев'],[5e4,'Королева подоконника'],[5e5,'Повелительница дивана'],[5e6,'Хозяйка всего дома'],[5e8,'Легенда мира кошек']];
 const LV=[0,50,200,800,3e3,1e4,4e4,1.5e5,6e5,2.5e6,1e7,4e7,1.5e8,6e8,2.5e9,1e10,4e10,1.5e11,6e11,2.5e12,1e13,4e13,1.5e14,6e14,2.5e15,1e16];
 const mlvl=()=>{let l=1;for(let i=1;i<LV.length;i++){if(S.t>=LV[i])l=i+1;else break}return l};
 const KEY='musya-clicker';
-let S={c:0,t:0,u:{},m:[],s:[0],sel:0,mute:0,op:0,skip:0,part:1,calm:0,theme:{},mysr:0,cb:[],at:Date.now()};
+let S={c:0,t:0,u:{},m:[],s:[0],nft:[],sel:0,mute:0,op:0,skip:0,part:1,calm:0,theme:{},mysr:0,cb:[],at:Date.now()};
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&typeof r.c==='number')S=Object.assign(S,r)}catch(e){}
 if(!Array.isArray(S.m))S.m=[];if(!S.u||typeof S.u!=='object')S.u={};
-S.s=Array.isArray(S.s)?[...new Set(S.s)].filter(j=>j>=0&&j<SK.length):[0];if(!S.s.length)S.s=[0];if(!S.s.includes(S.sel))S.sel=S.s[0];
+S.s=Array.isArray(S.s)?[...new Set(S.s)].filter(j=>j>=0&&j<SK.length):[0];if(!S.s.length)S.s=[0];S.nft=Array.isArray(S.nft)?[...new Set(S.nft)].filter(j=>j>=0&&j<NFT_LEN):[];const ownedAll=[...S.s,...S.nft.map(j=>NFT0+j)];if(!ownedAll.includes(S.sel))S.sel=ownedAll[0]||0;
 if(typeof S.mysr!=='number'||!isFinite(S.mysr))S.mysr=0;if(!Array.isArray(S.cb))S.cb=[];
 /* ===== Кейсы: осколки, уровни предметов и «Удача Муси» =====
    Новые данные живут в отдельном ключе и не ломают старые сохранения. */
@@ -882,7 +913,8 @@ let combo=0,comboLast=0;
 const COMBO_WINDOW=1400,COMBO_STEP=4,COMBO_CAP=12;
 const comboTier=()=>Math.min(COMBO_CAP,Math.floor(combo/COMBO_STEP));
 const comboMul=()=>(1+comboTier()*.1)*comboSkill();
-const cv=()=>(1+sum('c'))*mult()*bm('c')*cb('c')*comboMul()*clickSkill()*burnMulClick(),ps=()=>sum('p')*mult()*bm('p')*cb('p')*passSkill()*burnMulPass(),crit=()=>UPS.filter(u=>u.k==='x').reduce((a,u)=>a+u.v*lv(u),0)+critSkill();
+const nftFishMul=()=>1+nftFishBonus()/100,nftMineMul=()=>1+nftMineBonus()/100;
+const cv=()=>(1+sum('c'))*mult()*nftFishMul()*bm('c')*cb('c')*comboMul()*clickSkill()*burnMulClick(),ps=()=>sum('p')*mult()*nftFishMul()*bm('p')*cb('p')*passSkill()*burnMulPass(),crit=()=>UPS.filter(u=>u.k==='x').reduce((a,u)=>a+u.v*lv(u),0)+critSkill();
 function drawCombo(){
  const el=$('#combo');if(!el)return;
  el.hidden=combo<1;
@@ -1361,7 +1393,7 @@ function mupCost(u){return u.pay==='fish'?Math.ceil(u.base*RATE*Math.pow(u.g,MG.
 function mineRate(){
  const up=MG.up,base=1+mlvl()*.35+S.s.length*.15+colStars()*.08;
  const flat=(up.paws||0)*.5+(up.gears||0)*1;
- const mult=1+(up.night||0)*.15+(up.chip||0)*.25;
+ const mult=(1+(up.night||0)*.15+(up.chip||0)*.25)*nftMineMul();
  return Math.max(1,Math.round((base+flat)*mult*100)/100);
 }
 const offMineHours=()=>24*(1+(MG.up.night||0)*.2);
@@ -1383,6 +1415,7 @@ function updMine(){
  const left=36e5-rem,mm=Math.floor(left/6e4),ss=Math.floor(left%6e4/1000);
  set('#mineNext',MG.last?`Следующая выплата через ${mm}:${String(ss).padStart(2,'0')}`:'Майнинг запустится после открытия $MYCR');
  set('#mineTotal',fm(MG.total)+' $MYCR');
+ set('#nftMineLine',`🖼 NFT к майнингу: +${Math.round(nftMineBonus())}% (лимит +200%)`);
 }
 let miningOffline=0;
 function mineTick(){
@@ -1594,7 +1627,7 @@ const put=(el,t)=>{if(el.textContent!==t)el.textContent=t};
 const mb=$('#mb'),mi=$('#mi');
 function renderSk(){
  const totalStars=Object.keys(CS.lv).reduce((a,k)=>a+((CS.lv[k]||1)-1),0);
- const head=`<div class="skhead"><b>Коллекция Муси</b><small>Собрано: ${S.s.length}/${SK.length} · бонус ×${mult().toFixed(2)} · звёзд: ${totalStars}</small><div class="skstats"><span>🪙 <b>${fmt(Math.floor(CS.shards))}</b> осколков</span><span>🍀 Удача: <b>${CS.pity}</b></span><span>⭐ Уровни: <b>${totalStars}</b></span></div><button class="buy" id="tupopen">🔁 Трейд-ап предметов</button></div>`;
+ const head=`<div class="skhead"><b>Коллекция Муси</b><small>Собрано: ${S.s.length}/${SK.length} · бонус ×${mult().toFixed(2)} · звёзд: ${totalStars}</small><div class="skstats"><span>🪙 <b>${fmt(Math.floor(CS.shards))}</b> осколков</span><span>🍀 Удача: <b>${CS.pity}</b></span><span>⭐ Уровни: <b>${totalStars}</b></span><span>🖼 NFT: <b>${nftOwned().length}/${NFT_LEN}</b> · +${Math.round(nftFishBonus())}% 🐟 / +${Math.round(nftMineBonus())}% ⛏</span></div><button class="buy" id="tupopen">🔁 Трейд-ап предметов</button></div>`;
  $('#tab-s').innerHTML=head+SK.map((s,k)=>{
   const own=S.s.includes(k),r=RAR[s.r],star=Math.max(1,Math.min(5,CS.lv[k]||1)),cp=CS.cp[k]||0;
   const stars=own?`<div class="stars">${'★'.repeat(star)}${'☆'.repeat(5-star)}</div>`:'';
@@ -1609,9 +1642,18 @@ function renderSk(){
    acts=`<button class="buy" data-craft="${k}"${CS.shards<CRAFT[s.r]?' disabled':''}>Скрафтить · ${fmt(CRAFT[s.r])} 🪙</button><small>Или выпадает из кейсов</small>`;
   }
   return `<div class="sc${own?'':' lock'}${S.sel===k?' sel':''}" style="--c:${r.col}"><img src="${PIX(s.i)}" alt="" style="object-position:${pos(s)}${own?'':';filter:grayscale(1) brightness(.5)'}"><span class="rb">${r.n}</span><b>${own?s.n:'???'}</b>${stars}${acts}</div>`;
- }).join('');
+ }).join('')+`<div class="skhead" style="grid-column:1/-1"><b>🖼 NFT-образы Муси</b><small>Только из крипто-кейсов. Бонусы суммируются и ограничены: +1000% к рыбкам, +200% к майнингу. Сейчас +${Math.round(nftFishBonus())}% / +${Math.round(nftMineBonus())}%.</small></div>`+NFT.map((x,i)=>{
+   const idx=NFT0+i,own=nftOwned().includes(i),r=RAR[x.r],star=nftStar(idx),cp=CS.cp['n'+i]||0;
+   let acts='';
+   if(own){
+    acts=`<button class="buy" data-nftsel="${idx}"${S.sel===idx?' disabled':''}>${S.sel===idx?'Выбран':'Поставить'}</button>`;
+    if(star<5)acts+=`<button class="buy upbtn" data-nftcopy="${idx}"${CS.shards<CRAFT[x.r]?' disabled':''}>Копия ${cp}/${STAR_NEED} · ${fmt(CRAFT[x.r])} 🪙</button>`;
+    acts+=`<small>+${Math.round(x.f*nftStarMul(idx))}% 🐟 · +${Math.round(x.m*nftStarMul(idx))}% ⛏ · ★${star}</small><small>${x.d}</small>`;
+   }else acts=`<small>Выпадает только в крипто-кейсах</small><small>${x.d}</small>`;
+   return `<div class="sc${own?'':' lock'}${S.sel===idx?' sel':''}" style="--c:${r.col}"><img src="${PIX(idx)}" alt=""><span class="rb">${r.n}</span><b>${own?x.n:'???'}</b><div class="stars">${own?'★'.repeat(star)+'☆'.repeat(5-star):'☆☆☆☆☆'}</div>${acts}</div>`;
+  }).join('');
 }
-const skin=()=>{const s=SK[S.sel],r=RAR[s.r],st=root.style;mi.src=PIX(s.i);mi.style.objectPosition=pos(s);st.setProperty('--acc',r.acc);st.setProperty('--oa',r.oa);st.setProperty('--tint',r.tint);document.body.className='r'+s.r;$('#sbd').innerHTML=`<span style="color:${r.col}">●</span> ${s.n} · ${r.n}`;publishTheme()};
+const skin=()=>{const s=SKAll[S.sel],r=RAR[s.r],st=root.style;mi.src=PIX(s.i);mi.style.objectPosition=pos(s);st.setProperty('--acc',r.acc);st.setProperty('--oa',r.oa);st.setProperty('--tint',r.tint);document.body.className='r'+s.r;$('#sbd').innerHTML=`<span style="color:${r.col}">●</span> ${s.n} · ${r.n}`;publishTheme()};
 
 /* ===== Защита от автокликеров ===== */
 let ANTI_BAN=0;try{ANTI_BAN=Number(localStorage.getItem(ABKEY))||0}catch(e){}
@@ -1675,7 +1717,7 @@ function refreshLiveProgress(){
 
 }
 function upd(){
-const k=R.k;put(k.c,fmt(S.c));put(k.cv,fmt(cv()));put(k.ps,fmt(ps()));put(k.mu,'×'+mult().toFixed(1));put(k.cr,Math.round(crit()*100)+'%');put(k.ml,String(mlvl()));put($('#sklvl'),String(skLvl()));put($('#skpts'),fmt(skAvail()));put($('#burnmul'),'×'+burnMulClick().toFixed(1));put($('#souls'),fmt(S.souls||0));
+const k=R.k;put(k.c,fmt(S.c));put(k.cv,fmt(cv()));put(k.ps,fmt(ps()));put(k.mu,'×'+mult().toFixed(1));put(k.cr,Math.round(crit()*100)+'%');put(k.ml,String(mlvl()));put($('#sklvl'),String(skLvl()));put($('#skpts'),fmt(skAvail()));put($('#burnmul'),'×'+burnMulClick().toFixed(1));put($('#souls'),fmt(S.souls||0));put($('#nftFish'),'+'+Math.round(nftFishBonus())+'%');put($('#nftMine2'),'+'+Math.round(nftMineBonus())+'%');
 let q=0;TT.forEach((t,i)=>{if(S.t>=t[0])q=i});put(k.ttl,TT[q][1]);
 const nx=TT[q+1];R.pb.style.width=(nx?Math.min(100,(S.t-TT[q][0])/(nx[0]-TT[q][0])*100):100)+'%';
 const L=mlvl();
@@ -1749,16 +1791,16 @@ function craftItem(j){
  renderCases();upd();renderSk();
 }
 function buyCopy(j){
- if(!S.s.includes(j))return;
- const r=SK[j].r,c=CRAFT[r],star=CS.lv[j]||1;
+ if(!ownSkin(j))return;
+ const key=skinLvKey(j),info=SKAll[j],r=info.r,c=CRAFT[r],star=CS.lv[key]||1;
  if(star>=5){toast('Уже максимальный уровень ★5');return}
  if(CS.shards<c){toast('Не хватает Рыбных осколков');snd.tick();return}
- CS.shards-=c;CS.cp[j]=(CS.cp[j]||0)+1;
+ CS.shards-=c;CS.cp[key]=(CS.cp[key]||0)+1;
  let lvUp=0;
- if(CS.cp[j]>=STAR_NEED){CS.cp[j]-=STAR_NEED;CS.lv[j]=star+1;lvUp=1}
+ if(CS.cp[key]>=STAR_NEED){CS.cp[key]-=STAR_NEED;CS.lv[key]=star+1;lvUp=1}
  save();saveCS();snd.buy();
- toast(lvUp?`★${CS.lv[j]}! ${SK[j].n} стал сильнее`:`Копия ${CS.cp[j]}/${STAR_NEED} для «${SK[j].n}»`);
- upd();renderSk();
+ toast(lvUp?`★${CS.lv[key]}! ${info.n} стал сильнее`:`Копия ${CS.cp[key]}/${STAR_NEED} для «${info.n}»`);
+ upd();renderSk();updMine();
 }
 /* ===== Трейд-ап предметов коллекции ===== */
 const TUPM=$('#tupm'),TUPNEED=r=>r===3?2:3;
@@ -1820,7 +1862,7 @@ function doTradeUp(){
   if(missing.length){resultIdx=pick(missing);S.s.push(resultIdx);CS.lv[resultIdx]=1;CS.cp[resultIdx]=0;text=`Мифический арканум: ${SK[resultIdx].n}`}
   else{S.mysr=Math.round((S.mysr+50)*100)/100;CS.shards+=500;bump('mycr',50);bump('shards',500);text='Все арканы уже есть — +50 $MYCR и +500 🪙'}
  }
- if(!S.s.includes(S.sel)){S.sel=S.s[0];skin()}
+ if(![...S.s,...S.nft.map(j=>NFT0+j)].includes(S.sel)){S.sel=S.s[0]||NFT0+S.nft[0];skin()}
  save();saveCS();upd();renderSk();renderCases();renderProfile();
  ['#tupsteps','#tupgrid','#tupprev','#tupactions'].forEach(s=>$(s).hidden=true);
  const res=$('#tupres');res.hidden=false;
@@ -1849,6 +1891,8 @@ $('#tab-s').onclick=e=>{
  if(e.target.closest('#tupopen')){tupOpen();return}
  const c=e.target.closest('[data-craft]');if(c){craftItem(+c.dataset.craft);return}
  const u=e.target.closest('[data-copy]');if(u){buyCopy(+u.dataset.copy);return}
+ const ns=e.target.closest('[data-nftsel]');if(ns){const j=+ns.dataset.nftsel;if(!ownSkin(j))return;S.sel=j;snd.ui();skin();save();renderSk();return}
+ const nc=e.target.closest('[data-nftcopy]');if(nc){buyCopy(+nc.dataset.nftcopy);return}
  const b=e.target.closest('[data-k]');if(!b)return;const j=+b.dataset.k;if(!S.s.includes(j))return;S.sel=j;snd.ui();skin();save();renderSk();
 };
 $('#tab-k').onclick=e=>{const b=e.target.closest('[data-case]');if(b)openModal(+b.dataset.case,false)};
@@ -1861,8 +1905,10 @@ function roll(c,batch,crypto){batch=batch||1;const w=c.w.slice();if(w[4])w[4]/=1
  for(let r=3;r<=5;r++)if(w[r])w[r]*=luckRare();
  if(w[3])w[3]*=luckLeg();
  /* «Удача Муси» работает только в кейсах за $MYCR */
- if(crypto)w[3]*=1+Math.min(CS.pity,30)*.06;
- let x=Math.random()*w.reduce((a,b)=>a+b,0),r=0;for(;r<w.length-1;r++){x-=w[r];if(x<0)break}return pick(SK.map((s,i)=>i).filter(i=>SK[i].r===r))}
+ if(crypto){w[3]*=1+Math.min(CS.pity,30)*.06;w[6]=Math.max(0,(c.nft||0))/(1+(batch-1)*.5)}
+ let x=Math.random()*w.reduce((a,b)=>a+b,0),r=0;for(;r<w.length-1;r++){x-=w[r];if(x<0)break}
+ if(r===6)return NFT0+Math.floor(Math.random()*NFT_LEN);
+ return pick(SKAll.map((s,i)=>i).filter(i=>!isNft(i)&&SKAll[i].r===r))}
 /* --- Мобильный зум в окне кейсов -------------------------------------------
    Safari зумирует страницу при фокусе на поле <16px — поле уже 16px,
    а при закрытии окна снимаем фокус, чтобы масштаб не «залипал».
@@ -1994,20 +2040,20 @@ function bindEnd(best){$('#cw').hidden=false;$('#cw').textContent='⭐ Выбр�
 const RS=['Класс','Необ','Ред','Лег','Аркана','Секрет'];
 function makeList(res){
  const top=res.slice().sort((a,b)=>SK[b.w].r-SK[a.w].r),show=top.slice(0,120);
- $('#clist').innerHTML=show.map(o=>{const r=RAR[SK[o.w].r],tag=cKind==='fish'?(o.had?'дубль':RS[SK[o.w].r]):(!o.had?RS[SK[o.w].r]:(o.shards?'+'+fmt(o.shards)+' 🪙':(o.leveled?'★'+o.newLv:'копия')));return `<div style="--c:${r.col}"><img src="${PIX(SK[o.w].i)}" alt="" style="object-position:${pos(SK[o.w])}"><i>${tag}</i></div>`}).join('')+(top.length>show.length?`<p class="note">и ещё ${top.length-show.length}</p>`:'');
+ $('#clist').innerHTML=show.map(o=>{const r=RAR[SKAll[o.w].r],tag=cKind==='fish'?(o.had?'дубль':RS[SKAll[o.w].r]):(!o.had?RS[SKAll[o.w].r]:(o.shards?'+'+fmt(o.shards)+' 🪙':(o.leveled?'★'+o.newLv:'копия')));return `<div style="--c:${r.col}"><img src="${PIX(SKAll[o.w].i)}" alt="" style="object-position:${pos(SKAll[o.w])}"><i>${tag}</i></div>`}).join('')+(top.length>show.length?`<p class="note">и ещё ${top.length-show.length}</p>`:'');
 }
 function bestMusya(res){
- const rolled=res&&res.reduce((a,o)=>SK[o.w].r>SK[a.w].r?o:a,res[0]);
+ const rolled=res&&res.reduce((a,o)=>SKAll[o.w].r>SK[a.w].r?o:a,res[0]);
  if(rolled&&S.s.includes(rolled.w))return rolled.w;
  return S.s.slice().sort((a,b)=>SK[b].r-SK[a].r||((CS.lv[b]||1)-(CS.lv[a]||1)))[0]||S.s[0];
 }
 function finish(res,n){
  resetCaseZoom();
- const best=res.reduce((a,o)=>SK[o.w].r>SK[a.w].r?o:a,res[0]),br=RAR[SK[best.w].r];
- $('#cri').src=PIX(SK[best.w].i);$('#cri').style.objectPosition=pos(SK[best.w]);$('#cres').style.setProperty('--c',br.col);
+ const best=res.reduce((a,o)=>SKAll[o.w].r>SK[a.w].r?o:a,res[0]),br=RAR[SKAll[best.w].r];
+ $('#cri').src=PIX(SKAll[best.w].i);$('#cri').style.objectPosition=pos(SKAll[best.w]);$('#cres').style.setProperty('--c',br.col);
  if(cKind==='fish'){
   let news=0,refund=0;res.forEach(o=>{if(o.had)refund+=o.dup;else news++});
-  if(n===1){const o=res[0],s=SK[o.w],r=RAR[s.r];$('#crn').innerHTML=`<span style="color:${r.col}">${r.n}</span>: ${s.n}`;$('#crt').textContent=o.had?`Дубликат: +${fmt(o.dup)} 🐟`:`Новый образ! +${Math.round(r.b*100)}% к рыбкам навсегда`}
+  if(n===1){const o=res[0],s=SKAll[o.w],r=RAR[s.r];$('#crn').innerHTML=`<span style="color:${r.col}">${r.n}</span>: ${s.n}`;$('#crt').textContent=o.had?`Дубликат: +${fmt(o.dup)} 🐟`:`Новый образ! +${Math.round(r.b*100)}% к рыбкам навсегда`}
   else{$('#crn').innerHTML=`<span style="color:${br.col}">${n} кейсов</span>`;$('#crt').textContent=`Новых образов: ${news} · дублей: ${n-news} · возврат +${fmt(refund)} 🐟`;makeList(res)}
   $('#cw').hidden=false;$('#cw').textContent='⭐ Выбрать лучшую';
   $('#cw').onclick=()=>{const pick=bestMusya(res);if(pick!==undefined){S.sel=pick;skin();save();toast('Выбрана: '+SK[pick].n)}end()};$('#cc').onclick=end;
@@ -2015,12 +2061,12 @@ function finish(res,n){
  }
  let news=0,totalSh=0,levels=0;res.forEach(o=>{if(o.had){totalSh+=o.shards;if(o.leveled)levels++}else news++});
  if(n===1){
-  const o=res[0],s=SK[o.w],r=RAR[s.r];
+  const o=res[0],s=SKAll[o.w],r=RAR[s.r];
   $('#crn').innerHTML=`<span style="color:${r.col}">${r.n}</span>: ${s.n}`;
-  if(!o.had)$('#crt').textContent=`Новый образ! +${Math.round(r.b*100)}% к рыбкам · ★1`;
+  if(!o.had)$('#crt').textContent=isNft(o.w)?`Новый NFT! +${NFT[nftNum(o.w)].f}% к рыбкам · +${NFT[nftNum(o.w)].m}% к майнингу · ★1`:`Новый образ! +${Math.round(r.b*100)}% к рыбкам · ★1`;
   else if(o.shards)$('#crt').innerHTML=`Дубликат! <b style="color:#ffd166">+${fmt(o.shards)} 🪙 Рыбных осколков</b>`;
   else if(o.leveled)$('#crt').innerHTML=`Дубликат! 3 копии → <b style="color:#ffc83a">★${o.newLv}</b>`;
-  else $('#crt').innerHTML=`Дубликат! Копия ${CS.cp[o.w]||0}/${STAR_NEED} до ★${(CS.lv[o.w]||1)+1}`;
+  else $('#crt').innerHTML=`Дубликат! Копия ${CS.cp[skinLvKey(o.w)]||0}/${STAR_NEED} до ★${(CS.lv[skinLvKey(o.w)]||1)+1}`;
  }else{
   $('#crn').innerHTML=`<span style="color:${br.col}">${n} кейсов</span>`;
   $('#crt').textContent=`Новых: ${news} · дублей: ${n-news} · 🪙 +${fmt(totalSh)}${levels?' · ★ +'+levels:''}`;
@@ -2032,7 +2078,7 @@ function finish(res,n){
  $('#crow').hidden=false;$('#cres').hidden=false;busy=0;syncModalStats();
 }
 function playSpin(res,n,c){
- const skip=cskip.checked,top=Math.max(...res.map(o=>SK[o.w].r));
+ const skip=cskip.checked,top=Math.max(...res.map(o=>SKAll[o.w].r));
  if(skip){snd.win(top);finish(res,n);return}
  if(n===1){
    const win=res[0].w,IX=42,done={v:0};$('#cvp').hidden=false;$('#ch').textContent=c.n;
@@ -2046,7 +2092,7 @@ function playSpin(res,n,c){
   let last=-1;(function f(){if(done.v)return;const m=new DOMMatrix(getComputedStyle(st).transform).m41,k=Math.floor((vw/2-m-iw/2)/iw);if(k!==last){last=k;snd.tick()}requestAnimationFrame(f)})();
   setTimeout(()=>{done.v=1;$('#cvp').hidden=true;snd.win(SK[win].r);finish(res,1)},5000);return}
  let i=0;$('#cres').hidden=false;$('#crow').hidden=true;$('#crn').textContent='';$('#crt').textContent='';
- (function step(){const o=res[i],s=SK[o.w],r=RAR[s.r];$('#cri').src=PIX(s.i);$('#cri').style.objectPosition=pos(s);$('#cres').style.setProperty('--c',r.col);$('#crn').innerHTML=`<span style="color:${r.col}">${s.n}</span>`;$('#crt').textContent=`${i+1} / ${n} · ${o.had?'дубль':'новый образ'}`;snd.tick();if(++i<n)setTimeout(step,320);else setTimeout(()=>{snd.win(top);finish(res,n)},400)})();
+ (function step(){const o=res[i],s=SKAll[o.w],r=RAR[s.r];$('#cri').src=PIX(s.i);$('#cri').style.objectPosition=pos(s);$('#cres').style.setProperty('--c',r.col);$('#crn').innerHTML=`<span style="color:${r.col}">${s.n}</span>`;$('#crt').textContent=`${i+1} / ${n} · ${o.had?'дубль':'новый образ'}`;snd.tick();if(++i<n)setTimeout(step,320);else setTimeout(()=>{snd.win(top);finish(res,n)},400)})();
 }
 cgo.onclick=()=>{
  if(busy||curCase<0)return;
@@ -2060,8 +2106,8 @@ cgo.onclick=()=>{
   S.op=(S.op||0)+n;bump('fishCases',n);if(freeMode)consumeGift(n);
   const res=[];
   for(let i=0;i<n;i++){
-   const w=roll(c,n,false),had=S.s.includes(w),dup=had?Math.floor(c.c*.25):0;
-   if(!had){S.s.push(w);CS.lv[w]=1;CS.cp[w]=0}
+   const w=roll(c,n,false),had=ownSkin(w),dup=had?Math.floor(c.c*.25):0;
+   if(!had){giveSkin(w);CS.lv[skinLvKey(w)]=1;CS.cp[skinLvKey(w)]=0}
    res.push({w,had,dup});if(dup){bump('dups');S.c+=dup}
   }
   save();saveCS();renderSk();upd();
@@ -2078,17 +2124,17 @@ cgo.onclick=()=>{
  S.op=(S.op||0)+n;bump('myCases',n);if(freeMode)consumeGift(n);
  const res=[];
  for(let i=0;i<n;i++){
-  const w=roll(c,n,true),r=SK[w].r,had=S.s.includes(w);
-  let shards=0,leveled=0,newLv=CS.lv[w]||1;
-  if(!had){S.s.push(w);CS.lv[w]=1;CS.cp[w]=0;newLv=1}
-  else if(CS.mode==='lvl'&&(CS.lv[w]||1)<5){
-   CS.cp[w]=(CS.cp[w]||0)+1;
-   if(CS.cp[w]>=STAR_NEED){CS.cp[w]-=STAR_NEED;CS.lv[w]=(CS.lv[w]||1)+1;leveled=1;newLv=CS.lv[w]}
+  const w=roll(c,n,true),r=SKAll[w].r,had=ownSkin(w);
+  let shards=0,leveled=0,newLv=CS.lv[skinLvKey(w)]||1;
+  if(!had){giveSkin(w);CS.lv[skinLvKey(w)]=1;CS.cp[skinLvKey(w)]=0;newLv=1}
+  else if(CS.mode==='lvl'&&(CS.lv[skinLvKey(w)]||1)<5){
+   CS.cp[skinLvKey(w)]=(CS.cp[skinLvKey(w)]||0)+1;
+   if(CS.cp[skinLvKey(w)]>=STAR_NEED){CS.cp[skinLvKey(w)]-=STAR_NEED;CS.lv[skinLvKey(w)]=(CS.lv[skinLvKey(w)]||1)+1;leveled=1;newLv=CS.lv[skinLvKey(w)]}
   }else{bump('dups');shards=Math.round(RSH[r]*shardBonus());CS.shards+=shards;bump('shards',shards)}
   if(r>=3)CS.pity=0;else if(had)CS.pity=Math.min(50,CS.pity+1);
   res.push({w,had,shards,leveled,newLv});
  }
- const best=res.reduce((a,o)=>SK[o.w].r>SK[a.w].r?o:a,res[0]);
+ const best=res.reduce((a,o)=>SKAll[o.w].r>SK[a.w].r?o:a,res[0]);
  const totalSh=res.reduce((a,o)=>a+o.shards,0),dups=res.filter(o=>o.had).length,lvUps=res.filter(o=>o.leveled).length;
  CS.hist.unshift({t:Date.now(),c:curCase,w:best.w,dup:dups,sh:totalSh,lv:lvUps});
  CS.hist=CS.hist.slice(0,40);
@@ -2540,7 +2586,7 @@ async function accLogout(){
 function freshState(mycr,count){
  const mk={p:[],price:1,orders:[],pos:{amt:0,avg:0},sl:0,tp:0,alert:null,stats:{trades:0,pnl:0,best:0,worst:0},eq:[],log:[],boostUntil:0,boostReady:0,view:'line',tf:1,sma:false,smaP:20,rsi:false,rsiP:14};
  const st={};
- st[KEY]={c:0,t:0,u:{},m:[],s:[0],sel:0,mute:S.mute,op:0,skip:S.skip,part:S.part,calm:S.calm,theme:S.theme,mysr:Math.max(0,Math.round(Number(mycr)*100)/100),cb:[],souls:0,rc:Math.min(RESET_CAP,Math.max(0,Math.floor(Number(count)||0))),resetAt:Date.now(),at:Date.now()};
+ st[KEY]={c:0,t:0,u:{},m:[],s:[0],nft:[],sel:0,mute:S.mute,op:0,skip:S.skip,part:S.part,calm:S.calm,theme:S.theme,mysr:Math.max(0,Math.round(Number(mycr)*100)/100),cb:[],souls:0,rc:Math.min(RESET_CAP,Math.max(0,Math.floor(Number(count)||0))),resetAt:Date.now(),at:Date.now()};
  st[CKEY]={shards:0,pity:0,mode:'shards',lv:{},cp:{},hist:[],pay:'mycr'};
  st[MKEY]=mk;
  st[AKEY]={st:Object.assign({},AST),got:{}};

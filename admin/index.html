@@ -280,11 +280,12 @@ button{border-color:var(--adm-acc)}
   <section class="view" id="v-promos" hidden>
    <div class="card"><h2 id="pFormTitle">🎟 Создать промокод</h2><div class="row">
     <div><label>Код</label><input id="pCode" placeholder="Рыбка_2026" maxlength="24"><small class="uc-note" id="pCodeHint">3–24 символа: русские или латинские буквы, цифры, - и _. Регистр не важен.</small></div>
-    <div><label>Тип награды</label><select id="pKind"><option value="" selected>Тип награды не выбран</option><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">📦 Предмет из коллекции</option><option value="skin">🎨 Образ Муси</option><option value="boost">⚡ Буст</option><option value="achievement">🏆 Достижение</option></select></div>
+    <div><label>Тип награды</label><select id="pKind"><option value="" selected>Тип награды не выбран</option><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">📦 Предмет из коллекции</option><option value="skin">🎨 Образ Муси</option><option value="nft">🖼 NFT-образ</option><option value="boost">⚡ Буст</option><option value="achievement">🏆 Достижение</option></select></div>
     <div id="pAmountWrap" hidden><label>Количество</label><input id="pAmount" type="number" min="1" value="1000"></div>
     <div id="pCaseWrap" hidden><label>Кейс</label><select id="pCase"></select></div>
     <div id="pItemWrap" hidden><label>Предмет</label><select id="pItem"></select></div>
     <div id="pSkinWrap" hidden><label>Образ Муси</label><select id="pSkin"></select></div>
+    <div id="pNftWrap" hidden><label>NFT-образ</label><select id="pNft"></select></div>
     <div id="pBoostWrap" hidden><label>Буст</label><select id="pBoost"></select></div>
     <div id="pAchWrap" hidden><label>Достижение</label><select id="pAch"></select></div>
    </div>
@@ -396,6 +397,7 @@ const SKN=['Классическая','Необычная','Редкая','Ле�
 const BOOSTS=[['B1','🎀 Бантик — клик ×2'],['B2','🔔 Шлейка с бубенчиком — доход/сек ×2'],['B3','🔊 Громкое мурчание — всё ×1.5'],['B4','🛏️ Лежанка с подогревом — всё ×1.5'],['B5','🐟 Рыбный склад — клик ×3'],['B6','🥇 Золотая миска — доход/сек ×3'],['B7','👑 Корона Муси — всё ×2'],['B8','🏠 Мурчание на весь дом — всё ×3'],['B9','🚀 Кот-астронавт — клик ×5'],['B10','🌊 Рыбный океан — доход/сек ×5'],['B11','🏆 Трон из рыбьих костей — всё ×5'],['B12','🌟 Муся — легенда вселенной — всё ×10']];
 const ACHS=[['cl1','👆 Ласка — 100 кликов'],['cl2','👆 Упорная лапка — 1 000 кликов'],['cl3','👆 Муся-машина — 10 000 кликов'],['cl4','👆 Бесконечные лапки — 100 000 кликов'],['f1','🐟 Рыбный след — 10 000 рыбок'],['f2','🐟 Рыбная река — 1 млн рыбок'],['f3','🐟 Рыбный океан — 1 млрд рыбок'],['kc1','🎁 Первые кейсы — 10 рыбных'],['kc2','🎁 Кейсовый мастер — 100 рыбных'],['cc1','💎 Крипто-кейс — 1 кейс'],['cc2','💎 Crypto whale — 25 кейсов'],['dup1','🔁 Знакомые лица — 10 дубликатов'],['dup2','🔁 Старые друзья — 100 дубликатов'],['sh1','🪙 Копилка осколков — 100'],['sh2','🪙 Сундук осколков — 2 000'],['sk1','🐱 Коллекция — 10 образов'],['sk2','🐱 Полная коллекция — 27 образов'],['st1','⭐ Звёздная Муся — 10 звёзд'],['st2','⭐ Созвездие — 50 звёзд'],['co1','🔥 Быстрые лапки — комбо 200'],['co2','🔥 Огонь Муси — комбо 50'],['mc1','💎 Первые монеты — 10 $MYCR'],['mc2','💎 Монетный двор — 100 $MYCR'],['tr1','📈 Трейдер — 10 сделок'],['tr2','📈 Биржевой акула — 100 сделок'],['tm1','⏱️ Не отходим — 10 минут'],['tm2','⏱️ Долгий вечер — 1 час'],['up1','⚙️ Мастер апгрейдов — 50 уровней'],['ar1','🔮 Арканум — аркана или секрет']];
 const ITEMS=Array.from({length:27},(_,i)=>[i,`${i}: ${SKN[Math.min(5,Math.floor(i/4.5))]} ${i+1}`]);
+const NFTS=[['Муся NFT #1','nftmusya1_1'],['Муся NFT #2','nftmusya1_2'],['Муся NFT #3','nftmusya1_3'],['Муся NFT #4','nftmusya1_4'],['Муся NFT #5','nftmusya1_5'],['Муся NFT #6','nftmusya1_6'],['Муся NFT #7','nftmusya1_7'],['Муся NFT #8','nftmusya1_8'],['Муся NFT #9','nftmusya1_9'],['Муся NFT #10','nftmusya1_10'],['Муся NFT #11','nftmusya1_11'],['Муся NFT #12','nftmusya1_12'],['Муся NFT #13','nftmusya2_1'],['Муся NFT #14','nftmusya2_2'],['Муся NFT #15','nftmusya2_3']];
 const SKINS=[['Классика',0],['Строгая',0],['Королева подоконника',3],['Блаженная',2],['Любопытная',1],['Вальяжная',1],['Наблюдатель',0],['Сонная леди',2],['Подозрительная',1],['Бупни',3],['Клетчатая',3],['Тайный агент',4],['Пурпурная булочка',4],['На синей софе',0],['Синий трон',3],['На розовом пледе',3],['Свернулась клубочком',0],['Зелёные глаза',2],['Плед в ёлочку',1],['Уютный угол',1],['Строгая посадка',2],['Рыжая полоса',2],['У батареи',1],['Вид сверху',3],['Королева пола',1],['Сонный взгляд',0],['Муся на зарядке',5]];
 const opts=list=>list.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 const fmt=n=>{n=Number(n)||0;const s=['','тыс','млн','млрд','трлн','квадр','квинт','секст','септ','окт'];let i=0;while(n>=1000&&i<s.length-1){n/=1000;i++}return (i?n.toFixed(1)+' '+s[i]:String(Math.floor(n)))};
@@ -534,6 +536,7 @@ const statCell=(label,value)=>`<div><small>${label}</small><b>${value}</b></div>
     if(k==='boost')return !empty('#uBoost')&&!!val('#uBoost');
     if(k==='achievement')return !empty('#uAch')&&!!val('#uAch');
     if(k==='skin')return !empty('#uSkin')&&val('#uSkin')!=='';
+     if(k==='nft')return !empty('#uNft')&&val('#uNft')!=='';
     if(k==='case')return !empty('#uCase')&&!!val('#uCase')&&Number($('#gAmount').value)>0;
     if(k==='item')return !empty('#uItem')&&val('#uItem')!==''&&Number($('#gAmount').value)>0;
     return Number($('#gAmount').value)>0;
@@ -574,13 +577,14 @@ function renderEditor(){
     <div class="uc-row"><span>Количество</span><b>±</b><input id="in-level" type="number" min="1" max="26" value="1"><div class="uc-btns" style="grid-template-columns:repeat(3,1fr)"><button class="uc-btn" data-lv="up" title="Повысить">+</button><button class="uc-btn alt" data-lv="down" title="Понизить">−</button><button class="uc-btn alt" data-lv="set" title="Установить">=</button></div></div></section>
     <section class="uc-panel admin-only"><h3>🎁 Награды</h3><p class="uc-note">«Выдать» — сразу на баланс. «Подарок» — игрок примет сам.</p>
      <label class="uc-note" style="margin-bottom:5px">Тип награды</label>
-     <select id="gKind"><option value="" selected>Тип подарка не выбран</option><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">📦 Предмет из коллекции</option><option value="skin">🎨 Образ Муси</option><option value="boost">⚡ Буст</option><option value="achievement">🏆 Достижение</option></select>
+     <select id="gKind"><option value="" selected>Тип подарка не выбран</option><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">📦 Предмет из коллекции</option><option value="skin">🎨 Образ Муси</option><option value="nft">🖼 NFT-образ</option><option value="boost">⚡ Буст</option><option value="achievement">🏆 Достижение</option></select>
      <div id="uNoType" class="uc-note" style="padding:11px;border:1px dashed rgba(255,209,102,.45);border-radius:11px;text-align:center">Тип подарка не выбран</div>
      <div id="uFields" hidden>
       <div class="uc-row" id="uAmountWrap" hidden><span>Количество</span><b>×N</b><input id="gAmount" type="number" min="1" value="1"></div>
       <div class="uc-row" id="uCaseWrap" hidden><select id="uCase">${caseOpts}</select></div>
       <div class="uc-row" id="uItemWrap" hidden><select id="uItem">${opts(ITEMS)}</select></div>
       <div class="uc-row" id="uSkinWrap" hidden><select id="uSkin">${opts(SKINS.map(([n,r])=>[SKINS.findIndex(s=>s[0]===n),`${n} · ${SKN[r]}`]))}</select></div>
+       <div class="uc-row" id="uNftWrap" hidden><select id="uNft">${opts(NFTS.map(([n,f],i)=>[i,`${n} · ${f}`]))}</select></div>
       <div class="uc-row" id="uBoostWrap" hidden><select id="uBoost">${opts(BOOSTS)}</select></div>
       <div class="uc-row" id="uAchWrap" hidden><select id="uAch">${opts(ACHS)}</select></div>
       <div id="uEmptyList" class="uc-note" hidden style="padding:9px;border:1px dashed #ff9f1c;border-radius:10px;text-align:center">Список для этого типа пуст — обратись к разработчику.</div>
@@ -638,7 +642,7 @@ function renderEditor(){
     if(no)no.hidden=!!k;
     if(fields)fields.hidden=!k;
     if(empty)empty.hidden=true;
-    ['uAmountWrap','uCaseWrap','uItemWrap','uSkinWrap','uBoostWrap','uAchWrap'].forEach(id=>{const el=$('#'+id);if(el)el.hidden=true});
+    ['uAmountWrap','uCaseWrap','uItemWrap','uSkinWrap','uNftWrap','uBoostWrap','uAchWrap'].forEach(id=>{const el=$('#'+id);if(el)el.hidden=true});
     if(!k){rewardButtons(true);return}
     const show=id=>{const el=$('#'+id);if(el)el.hidden=false};
     const pick=id=>{const el=$(id);if(el)el.selectedIndex=el.options.length?0:-1};
@@ -646,10 +650,11 @@ function renderEditor(){
     if(k==='case'){show('uAmountWrap');show('uCaseWrap');pick('#uCase')}
     else if(k==='item'){show('uAmountWrap');show('uItemWrap');pick('#uItem')}
     else if(k==='skin'){show('uSkinWrap');pick('#uSkin')}
+     else if(k==='nft'){show('uNftWrap');pick('#uNft')}
     else if(k==='boost'){show('uBoostWrap');pick('#uBoost')}
     else if(k==='achievement'){show('uAchWrap');pick('#uAch')}
     else show('uAmountWrap');
-    const listId=k==='case'?'#uCase':k==='item'?'#uItem':k==='skin'?'#uSkin':k==='boost'?'#uBoost':k==='achievement'?'#uAch':null;
+    const listId=k==='case'?'#uCase':k==='item'?'#uItem':k==='skin'?'#uSkin':k==='nft'?'#uNft':k==='boost'?'#uBoost':k==='achievement'?'#uAch':null;
     if(listId){const el=$(listId);if(el&&!el.options.length&&empty)empty.hidden=false}
     rewardButtons(!rewardFieldsValid());
    };
@@ -667,6 +672,7 @@ function histReward(r){
  if(r.kind==='shard')return `${fmt(a)} осколков`;
  if(r.kind==='soul')return `${fmt(a)} рыбных душ`;
  if(r.kind==='case')return `кейс «${r.caseKind==='crypto'?'крипто':'рыбный'}» №${(+r.caseIndex||0)+1} ×${a}`;
+ if(r.kind==='nft')return `NFT «${(NFTS[+r.item||0]||['#'+r.item])[0]}»`;
  if(r.kind==='item'||r.kind==='skin')return `образ №${(+r.item||0)+1}`;
  if(r.kind==='achievement')return `достижение «${r.achievement||'награда'}»`;
  if(r.kind==='boost')return `буст «${r.boost||'награда'}»`;
@@ -738,7 +744,7 @@ $('#uEditor').onclick=async e=>{
   if(!rewardFieldsValid()){
    panelToast($('#gKind').value?'Заполни обязательные поля подарка':'Сначала выбери тип подарка',true);return;
   }
-  const reward=rewardFrom($('#gKind'),$('#gAmount').value,'#uCase','#uItem','#uAch','#uBoost','#uSkin');
+  const reward=rewardFrom($('#gKind'),$('#gAmount').value,'#uCase','#uItem','#uAch','#uBoost','#uSkin','#uNft');
   if('gift' in b.dataset){
    if(!p.acc){panelToast('Подарок можно отправить только зарегистрированному игроку',true);return}
    const r=await req('gift_create',{id:uSelected,reward,message:'Подарок от администратора'});
@@ -784,11 +790,12 @@ $('#uLevel').onchange=()=>render(true);$('#uFrom').onchange=()=>render(true);$('
 $('#refresh').onclick=()=>loadUsers();
 setInterval(()=>{if(!$('#uAuto').checked||document.hidden||uBusy||$('#panel').hidden)return;loadUsers(true)},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#panel').hidden)loadUsers(true)});
-function rewardFrom(sel,amt,caseSel,itemSel,achSel,boostSel,skinSel){
+function rewardFrom(sel,amt,caseSel,itemSel,achSel,boostSel,skinSel,nftSel){
  const kind=sel.value,amount=Math.max(1,Math.floor(Number(amt)||1)),r={kind,amount};
  if(kind==='case'){const v=$(caseSel||'#gCase').value;r.caseKind=v[0]==='c'?'crypto':'fish';r.caseIndex=+v.slice(1)}
  if(kind==='item')r.item=+$(itemSel||'#uItem').value;
  if(kind==='skin')r.item=+$(skinSel||'#uSkin').value;
+ if(kind==='nft')r.item=+$(nftSel||'#uNft').value;
  if(kind==='achievement')r.achievement=$(achSel||'#uAch').value||'cl1';
  if(kind==='boost')r.boost=$(boostSel||'#uBoost').value||'B1';
  return r;
@@ -799,6 +806,7 @@ function rewardText(x){
  if(!x)return 'награду';
  if(x.kind==='boost'){const b=BOOSTS.find(v=>v[0]===x.boost);return `буст «${b?b[1]:x.boost}»`}
  if(x.kind==='achievement'){const a=ACHS.find(v=>v[0]===x.achievement);return `достижение «${a?a[1]:x.achievement}»`}
+ if(x.kind==='nft'){const n=NFTS[+x.item||0];return `NFT «${n?n[0]:'#'+x.item}»`}
  if(x.kind==='item'||x.kind==='skin'){const it=ITEMS.find(v=>v[0]===+x.item);return `${x.kind==='skin'?'образ':'предмет'} «${it?it[1]:'#'+x.item}»`}
  const m={fish:'🐟 Рыбок',mycr:'💎 $MYCR',shard:'🪙 Осколков',soul:'🐟 Душ',case:'🎁 кейс'};
  return (m[x.kind]||x.kind)+' '+(x.kind==='case'?(x.caseKind==='crypto'?'💎':'🐟')+' #'+(+x.caseIndex+1):fmt(x.amount||1));
@@ -814,6 +822,7 @@ function initPromoOptions(){
  $('#pCase').innerHTML=caseOpts;
  $('#pItem').innerHTML=opts(ITEMS);
  $('#pSkin').innerHTML=opts(SKINS.map(([n,r])=>[SKINS.findIndex(s=>s[0]===n),`${n} · ${SKN[r]}`]));
+ $('#pNft').innerHTML=opts(NFTS.map(([n,f],i)=>[i,`${n} · ${f}`]));
  $('#pBoost').innerHTML=opts(BOOSTS);
  $('#pAch').innerHTML=opts(ACHS);
 }
@@ -821,13 +830,13 @@ const normPromo=v=>String(v==null?'':v).trim().toUpperCase().slice(0,24);
 const promoCodeOk=v=>/^[A-ZА-ЯЁ0-9_-]{3,24}$/.test(normPromo(v));
 function syncPromoFields(reset){
  initPromoOptions();
- const k=$('#pKind').value,map={case:'pCaseWrap',item:'pItemWrap',skin:'pSkinWrap',boost:'pBoostWrap',achievement:'pAchWrap'};
- ['pAmountWrap','pCaseWrap','pItemWrap','pSkinWrap','pBoostWrap','pAchWrap'].forEach(id=>{const el=$('#'+id);if(el)el.hidden=true});
+ const k=$('#pKind').value,map={case:'pCaseWrap',item:'pItemWrap',skin:'pSkinWrap',nft:'pNftWrap',boost:'pBoostWrap',achievement:'pAchWrap'};
+ ['pAmountWrap','pCaseWrap','pItemWrap','pSkinWrap','pNftWrap','pBoostWrap','pAchWrap'].forEach(id=>{const el=$('#'+id);if(el)el.hidden=true});
  if(['fish','mycr','shard','soul','case','item'].includes(k))$('#pAmountWrap').hidden=false;
  if(map[k])$('#'+map[k]).hidden=false;
  if(reset){
   $('#pAmount').value=k==='mycr'?'100':'1000';
-  ['#pCase','#pItem','#pSkin','#pBoost','#pAch'].forEach(s=>{const el=$(s);if(el&&el.options.length)el.selectedIndex=0});
+  ['#pCase','#pItem','#pSkin','#pNft','#pBoost','#pAch'].forEach(s=>{const el=$(s);if(el&&el.options.length)el.selectedIndex=0});
  }
  $('#pNoType').hidden=!!k;
  const sel=map[k],listSel=sel?$('#'+sel.replace('Wrap','').replace(/^p/, '#p')):null;
@@ -856,6 +865,7 @@ function startPromoEdit(p){
  if(r.amount)$('#pAmount').value=r.amount;
  if(r.kind==='case'){const v=(r.caseKind==='crypto'?'c':'f')+(+r.caseIndex||0);if([...$('#pCase').options].some(o=>o.value===v))$('#pCase').value=v}
  if(r.kind==='item'||r.kind==='skin'){const s=r.kind==='skin'?'#pSkin':'#pItem';if([...$(s).options].some(o=>+o.value===+r.item))$(s).value=String(r.item)}
+ if(r.kind==='nft'&&[...$('#pNft').options].some(o=>+o.value===+r.item))$('#pNft').value=String(r.item);
  if(r.kind==='boost'&&[...$('#pBoost').options].some(o=>o.value===r.boost))$('#pBoost').value=r.boost;
  if(r.kind==='achievement'&&[...$('#pAch').options].some(o=>o.value===r.achievement))$('#pAch').value=r.achievement;
  $('#pUses').value=p.max_uses;$('#pUsedHint').textContent=`Уже использовано: ${p.uses||0}`;
@@ -883,9 +893,9 @@ $('#promoRows').onclick=async e=>{
  const r=await req(action,{id:d.pon||d.poff});$('#pMsg').textContent=r.ok?(d.pon?'Промокод включён':'Промокод отключён'):(r.error||'Ошибка');await loadPromos();
 };
 $('#pKind').onchange=()=>syncPromoFields(true);
-['#pCode','#pAmount','#pCase','#pItem','#pSkin','#pBoost','#pAch','#pUses'].forEach(s=>{const el=$(s);if(el)el.oninput=()=>syncPromoFields(false)});
+['#pCode','#pAmount','#pCase','#pItem','#pSkin','#pNft','#pBoost','#pAch','#pUses'].forEach(s=>{const el=$(s);if(el)el.oninput=()=>syncPromoFields(false)});
 $('#pCancel').onclick=()=>{resetPromoForm();$('#pMsg').textContent=''};
-const promoBody=()=>({code:$('#pCode').value,reward:rewardFrom($('#pKind'),$('#pAmount').value,'#pCase','#pItem','#pAch','#pBoost','#pSkin'),maxUses:Number($('#pUses').value)||1,expiresAt:$('#pExp').value?new Date($('#pExp').value).toISOString():null,targetAccount:$('#pTarget').value.trim()||null});
+const promoBody=()=>({code:$('#pCode').value,reward:rewardFrom($('#pKind'),$('#pAmount').value,'#pCase','#pItem','#pAch','#pBoost','#pSkin','#pNft'),maxUses:Number($('#pUses').value)||1,expiresAt:$('#pExp').value?new Date($('#pExp').value).toISOString():null,targetAccount:$('#pTarget').value.trim()||null});
 $('#pCreate').onclick=async()=>{
  const r=await req('promo_create',promoBody());$('#pMsg').textContent=r.ok?'Промокод создан':(r.error||'Ошибка');if(r.ok){resetPromoForm();await loadPromos()}
 };

@@ -168,6 +168,15 @@ export function applyGameReward(st: any, r: any): any {
     case 'mycr': main.mysr = Math.round(((Number(main.mysr) || 0) + amount) * 100) / 100; break;
     case 'shard': cases.shards = (Number(cases.shards) || 0) + amount; break;
     case 'soul': main.souls = (Number(main.souls) || 0) + amount; break;
+    case 'nft': {
+      const i = Math.max(0, Math.min(14, Math.floor(Number(r.item) || 0)));
+      const list = Array.isArray(main.nft) ? main.nft : [];
+      if (!list.includes(i)) list.push(i);
+      main.nft = list;
+      if (!cases.lv || typeof cases.lv !== 'object') cases.lv = {};
+      if (!cases.lv['n' + i]) cases.lv['n' + i] = 1;
+      break;
+    }
     case 'skin':
     case 'item': {
       const i = Math.max(0, Math.min(26, Math.floor(Number(r.item) || 0)));

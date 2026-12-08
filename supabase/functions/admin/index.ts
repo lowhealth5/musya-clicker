@@ -14,7 +14,7 @@ const confirmAdmin = (v: any): boolean => v === true || v === '1' || v === 'true
 /* Награда промокода — те же типы, что и в блоке «Награды». */
 function cleanPromoReward(raw: any): any | null {
   const r = raw || {}, kind = String(r.kind || '');
-  if (!['fish', 'mycr', 'shard', 'soul', 'case', 'item', 'skin', 'boost', 'achievement'].includes(kind)) return null;
+  if (!['fish', 'mycr', 'shard', 'soul', 'case', 'item', 'skin', 'nft', 'boost', 'achievement'].includes(kind)) return null;
   const out: any = { kind, amount: Math.max(1, Math.min(1e9, Math.floor(n(r.amount) || 1))) };
   if (kind === 'case') {
     out.caseKind = r.caseKind === 'crypto' ? 'crypto' : 'fish';
@@ -221,7 +221,7 @@ Deno.serve(async (req: Request) => {
       const t = await targetOf(String(b.id || ''));
       if (!t) return json({ error: 'Игрок не найден' }, 404, h);
       const reward = b.reward;
-      if (!reward || !['fish', 'mycr', 'shard', 'soul', 'item', 'skin', 'case', 'achievement', 'boost'].includes(reward.kind)) return json({ error: 'Неизвестная награда' }, 400, h);
+      if (!reward || !['fish', 'mycr', 'shard', 'soul', 'item', 'skin', 'nft', 'case', 'achievement', 'boost'].includes(reward.kind)) return json({ error: 'Неизвестная награда' }, 400, h);
       if (n(reward.amount) > 1e12) return json({ error: 'Слишком большое количество' }, 400, h);
       applyGameReward(t.state, reward);
       await saveTarget(t, t.state);
@@ -443,7 +443,7 @@ Deno.serve(async (req: Request) => {
       const a = await accountById(String(b.id || ''));
       if (!a) return json({ error: 'Аккаунт не найден' }, 404, h);
       const reward = b.reward;
-      if (!reward || !['fish', 'mycr', 'shard', 'soul', 'item', 'case'].includes(reward.kind)) return json({ error: 'Неверная награда' }, 400, h);
+      if (!reward || !['fish', 'mycr', 'shard', 'soul', 'item', 'skin', 'nft', 'case'].includes(reward.kind)) return json({ error: 'Неверная награда' }, 400, h);
       if (n(reward.amount) < 1 || n(reward.amount) > 1e9) return json({ error: 'Неверное количество' }, 400, h);
       const rows = await dbJson('/rest/v1/gifts', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
