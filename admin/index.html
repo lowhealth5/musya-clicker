@@ -839,7 +839,7 @@ function syncPromoFields(reset){
   ['#pCase','#pItem','#pSkin','#pNft','#pBoost','#pAch'].forEach(s=>{const el=$(s);if(el&&el.options.length)el.selectedIndex=0});
  }
  $('#pNoType').hidden=!!k;
- const sel=map[k],listSel=sel?$('#'+sel.replace('Wrap','').replace(/^p/, '#p')):null;
+ const sel=map[k],listSel=sel?$('#p'+sel.slice(1,-4)):null;
  const listEmpty=!!sel&&(!listSel||!listSel.options.length||!listSel.value);
  $('#pEmpty').hidden=!listEmpty;
  const needAmount=['fish','mycr','shard','soul','case','item'].includes(k);
