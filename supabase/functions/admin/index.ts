@@ -1,4 +1,4 @@
-import { accountCookie, applyGameReward, cors, cookie, dbFetch, dbJson, dbOne, encVal, json, logAdmin, sameSite, secureCookie, sha256, sign, verify } from '../_shared.ts';
+import { accountCookie, applyGameReward, cors, cookie, dbFetch, dbJson, dbOne, encVal, json, logAdmin, normalizePromoCode, sameSite, secureCookie, sha256, sign, validPromoCode, verify } from '../_shared.ts';
 import { censorNick } from '../_profanity.ts';
 
 const NAME = 'musya_admin';
@@ -460,8 +460,8 @@ Deno.serve(async (req: Request) => {
 
     /* ===== Промокоды ===== */
     if (action === 'promo_create') {
-      const code = String(b.code || '').trim().toUpperCase();
-      if (!/^[A-Z0-9_-]{3,24}$/.test(code)) return json({ error: 'Код: 3–24 латинских буквы, цифры, _ или -' }, 400, h);
+      const code = normalizePromoCode(b.code);
+      if (!validPromoCode(code)) return json({ error: 'Код: 3–24 символа — русские или латинские буквы, цифры, _ или -' }, 400, h);
       const reward = cleanPromoReward(b.reward);
       if (!reward) return json({ error: 'Неверная награда' }, 400, h);
       const exists = await dbOne(`/rest/v1/promo_codes?code=eq.${encVal(code)}&select=id`);
@@ -493,8 +493,8 @@ Deno.serve(async (req: Request) => {
     if (action === 'promo_update') {
       const p = await dbOne(`/rest/v1/promo_codes?id=eq.${encVal(String(b.id))}&select=*`);
       if (!p) return json({ error: 'Промокод не найден' }, 404, h);
-      const code = String(b.code || '').trim().toUpperCase();
-      if (!/^[A-Z0-9_-]{3,24}$/.test(code)) return json({ error: 'Код: 3–24 латинских буквы, цифры, _ или -' }, 400, h);
+      const code = normalizePromoCode(b.code);
+      if (!validPromoCode(code)) return json({ error: 'Код: 3–24 символа — русские или латинские буквы, цифры, _ или -' }, 400, h);
       const dup = await dbOne(`/rest/v1/promo_codes?code=eq.${encVal(code)}&select=id`);
       if (dup && dup.id !== p.id) return json({ error: 'Такой код уже занят' }, 409, h);
       const reward = cleanPromoReward(b.reward);

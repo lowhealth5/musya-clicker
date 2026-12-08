@@ -1,4 +1,4 @@
-import { accountCookie, accountSession, applyGameReward, cors, cookie, dbFetch, dbJson, dbOne, encVal, json, sameSite, secureCookie, sha256, sign, verify } from '../_shared.ts';
+import { accountCookie, accountSession, applyGameReward, cors, cookie, dbFetch, dbJson, dbOne, encVal, json, normalizePromoCode, sameSite, secureCookie, sha256, sign, verify } from '../_shared.ts';
 import { censorNick } from '../_profanity.ts';
 
 /* Аккаунты игроков: регистрация, вход, облачный прогресс, уведомления,
@@ -577,9 +577,10 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === 'promo_activate') {
-      const code = String(body.code || '').trim().toUpperCase().slice(0, 40);
-      const p = await dbOne(`/rest/v1/promo_codes?code=eq.${encVal(code)}&select=*`);
-      if (!p || !p.enabled) return json({ error: 'Промокод не найден или отключён' }, 404, h);
+      const code = normalizePromoCode(body.code);
+      const p = code ? await dbOne(`/rest/v1/promo_codes?code=eq.${encVal(code)}&select=*`) : null;
+      if (!p) return json({ error: 'Промокод не найден' }, 404, h);
+      if (!p.enabled) return json({ error: 'Промокод отключён' }, 404, h);
       if (p.expires_at && new Date(p.expires_at).getTime() < Date.now()) return json({ error: 'Срок действия промокода истёк' }, 410, h);
       if (num(p.uses) >= num(p.max_uses)) return json({ error: 'Лимит использований исчерпан' }, 410, h);
       if (p.target_account && p.target_account !== a.id) return json({ error: 'Промокод доступен другому аккаунту' }, 403, h);

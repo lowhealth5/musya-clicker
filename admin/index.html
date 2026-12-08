@@ -279,7 +279,7 @@ button{border-color:var(--adm-acc)}
 
   <section class="view" id="v-promos" hidden>
    <div class="card"><h2 id="pFormTitle">🎟 Создать промокод</h2><div class="row">
-    <div><label>Код</label><input id="pCode" placeholder="MUSYA2026" maxlength="24"></div>
+    <div><label>Код</label><input id="pCode" placeholder="Рыбка_2026" maxlength="24"><small class="uc-note" id="pCodeHint">3–24 символа: русские или латинские буквы, цифры, - и _. Регистр не важен.</small></div>
     <div><label>Тип награды</label><select id="pKind"><option value="" selected>Тип награды не выбран</option><option value="fish">🐟 Рыбки</option><option value="mycr">💎 $MYCR</option><option value="shard">🪙 Осколки</option><option value="soul">🐟 Души</option><option value="case">🎁 Кейс</option><option value="item">📦 Предмет из коллекции</option><option value="skin">🎨 Образ Муси</option><option value="boost">⚡ Буст</option><option value="achievement">🏆 Достижение</option></select></div>
     <div id="pAmountWrap" hidden><label>Количество</label><input id="pAmount" type="number" min="1" value="1000"></div>
     <div id="pCaseWrap" hidden><label>Кейс</label><select id="pCase"></select></div>
@@ -817,6 +817,8 @@ function initPromoOptions(){
  $('#pBoost').innerHTML=opts(BOOSTS);
  $('#pAch').innerHTML=opts(ACHS);
 }
+const normPromo=v=>String(v==null?'':v).trim().toUpperCase().slice(0,24);
+const promoCodeOk=v=>/^[A-ZА-ЯЁ0-9_-]{3,24}$/.test(normPromo(v));
 function syncPromoFields(reset){
  initPromoOptions();
  const k=$('#pKind').value,map={case:'pCaseWrap',item:'pItemWrap',skin:'pSkinWrap',boost:'pBoostWrap',achievement:'pAchWrap'};
@@ -832,7 +834,9 @@ function syncPromoFields(reset){
  const listEmpty=!!sel&&(!listSel||!listSel.options.length||!listSel.value);
  $('#pEmpty').hidden=!listEmpty;
  const needAmount=['fish','mycr','shard','soul','case','item'].includes(k);
- const valid=!!k&&(!needAmount||Number($('#pAmount').value)>0)&&!listEmpty;
+ const rawCode=$('#pCode').value,codeOk=promoCodeOk(rawCode),hint=$('#pCodeHint');
+ if(hint)hint.textContent=rawCode.trim()&&!codeOk?'Некорректный код: только русские/латинские буквы, цифры, - и _, от 3 до 24 символов':'3–24 символа: русские или латинские буквы, цифры, - и _. Регистр не важен.';
+ const valid=codeOk&&!!k&&(!needAmount||Number($('#pAmount').value)>0)&&!listEmpty;
  $('#pCreate').disabled=!valid;$('#pSave').disabled=!valid;
 }
 function resetPromoForm(){
@@ -879,7 +883,7 @@ $('#promoRows').onclick=async e=>{
  const r=await req(action,{id:d.pon||d.poff});$('#pMsg').textContent=r.ok?(d.pon?'Промокод включён':'Промокод отключён'):(r.error||'Ошибка');await loadPromos();
 };
 $('#pKind').onchange=()=>syncPromoFields(true);
-['#pAmount','#pCase','#pItem','#pSkin','#pBoost','#pAch','#pUses'].forEach(s=>{const el=$(s);if(el)el.oninput=()=>syncPromoFields(false)});
+['#pCode','#pAmount','#pCase','#pItem','#pSkin','#pBoost','#pAch','#pUses'].forEach(s=>{const el=$(s);if(el)el.oninput=()=>syncPromoFields(false)});
 $('#pCancel').onclick=()=>{resetPromoForm();$('#pMsg').textContent=''};
 const promoBody=()=>({code:$('#pCode').value,reward:rewardFrom($('#pKind'),$('#pAmount').value,'#pCase','#pItem','#pAch','#pBoost','#pSkin'),maxUses:Number($('#pUses').value)||1,expiresAt:$('#pExp').value?new Date($('#pExp').value).toISOString():null,targetAccount:$('#pTarget').value.trim()||null});
 $('#pCreate').onclick=async()=>{

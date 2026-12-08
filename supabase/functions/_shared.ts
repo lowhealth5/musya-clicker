@@ -110,6 +110,15 @@ export function json(data: unknown, status = 200, extraHeaders: Record<string, s
 /* ===== Общие helpers для аккаунтов и админки ===== */
 export const ACC_COOKIE = 'musya_account';
 
+/* Промокоды: русские и латинские буквы, цифры, дефис и подчёркивание.
+   Регистр не важен (и для кириллицы), но «А» и «A» — разные буквы. */
+export function normalizePromoCode(raw: any): string {
+  return String(raw == null ? '' : raw).trim().toUpperCase().slice(0, 24);
+}
+export function validPromoCode(code: string): boolean {
+  return /^[A-ZА-ЯЁ0-9_-]{3,24}$/.test(code);
+}
+
 export function accountCookie(req: Request, value: string): string {
   return `${ACC_COOKIE}=${value}; HttpOnly; SameSite=${sameSite(req)}; Path=/; Max-Age=${value ? 60 * 60 * 24 * 30 : 0};${secureCookie(req)}`;
 }
