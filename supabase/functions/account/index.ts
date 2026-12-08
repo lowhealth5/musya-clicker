@@ -1,4 +1,4 @@
-import { accountCookie, accountSession, applyGameReward, cookies, cors, dbFetch, dbJson, dbOne, encVal, json, normalizePromoCode, sameSite, secureCookie, sha256, sign, verifyAny } from '../_shared.ts';
+import { accountCookie, accountSession, applyGameReward, cookies, cors, dbFetch, dbJson, dbOne, encVal, json, logAdmin, normalizePromoCode, sameSite, secureCookie, sha256, sign, verifyAny } from '../_shared.ts';
 import { censorNick } from '../_profanity.ts';
 
 /* Аккаунты игроков: регистрация, вход, облачный прогресс, уведомления,
@@ -254,6 +254,70 @@ async function notify(accountId: string, type: string, title: string, body: stri
   });
 }
 
+/* ===== Реферальная программа ===== */
+const REF_FISH = 10000, REF_MYCR = 5, REF_SHARD = 50;
+const REF_INV_FISH = 5000, REF_INV_MYCR = 2, REF_MIN_CLICKS = 10;
+const REF_URL = 'https://lowhealth5.github.io/musya-clicker/?ref=';
+
+async function refActiveRow(accountId: string): Promise<any> {
+  return dbOne(`/rest/v1/referrals?invitee_account_id=eq.${encVal(accountId)}&active=eq.true&select=*`);
+}
+async function refInfoFor(accountId: string): Promise<any> {
+  const mine = await dbJson('/rest/v1/referrals?inviter_id=eq.' + encVal(accountId) + '&select=*&order=created_at.desc&limit=200');
+  const inv = await refActiveRow(accountId);
+  let inviter: any = null;
+  if (inv?.inviter_id) {
+    const a = await dbOne(`/rest/v1/accounts?id=eq.${encVal(inv.inviter_id)}&select=id,login,nick`);
+    if (a) inviter = { id: a.id, login: a.login, nick: censorNick(a.nick || a.login) };
+  }
+  const ids: string[] = [];
+  for (const r of (mine || [])) if (r.invitee_account_id) ids.push(r.invitee_account_id);
+  const names = new Map<string, string>();
+  if (ids.length) {
+    const accs = await dbJson('/rest/v1/accounts?id=in.(' + ids.join(',') + ')&select=id,login,nick');
+    for (const a of (accs || [])) names.set(a.id, censorNick(a.nick || a.login));
+  }
+  return {
+    ok: true,
+    code: accountId,
+    url: REF_URL + encodeURIComponent(accountId),
+    inviter,
+    referralId: inv?.id || null,
+    referrals: (mine || []).map((r: any) => ({
+      id: r.id, accountId: r.invitee_account_id, nick: names.get(r.invitee_account_id) || 'Гость',
+      active: !!r.active, activated: !!r.activated, bonus: num(r.bonus_total), createdAt: r.created_at
+    })),
+    bonusTotal: (mine || []).reduce((a: number, r: any) => a + num(r.bonus_total), 0)
+  };
+}
+async function activateReferrals(accountId: string, st: any): Promise<boolean> {
+  const clicks = num(st?.['musya-ach-v1']?.st?.clicks);
+  if (clicks < REF_MIN_CLICKS) return false;
+  let paid = false;
+  const rows = await dbJson('/rest/v1/referrals?invitee_account_id=eq.' + encVal(accountId) + '&active=eq.true&activated=eq.false&select=*');
+  for (const r of (rows || [])) {
+    const inviter = await dbOne(`/rest/v1/accounts?id=eq.${encVal(r.inviter_id)}&select=id,login,nick`);
+    if (!inviter) continue;
+    const inviterState = (await loadState(inviter.id)).data;
+    applyGameReward(inviterState, { kind: 'fish', amount: REF_FISH });
+    applyGameReward(inviterState, { kind: 'mycr', amount: REF_MYCR });
+    applyGameReward(inviterState, { kind: 'shard', amount: REF_SHARD });
+    await saveState(inviter.id, inviterState);
+    await syncPlayer(inviter, inviterState);
+    applyGameReward(st, { kind: 'fish', amount: REF_INV_FISH });
+    applyGameReward(st, { kind: 'mycr', amount: REF_INV_MYCR });
+    await dbFetch(`/rest/v1/referrals?id=eq.${encVal(r.id)}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ activated: true, activated_at: new Date().toISOString(), bonus_paid: true, bonus_total: REF_FISH + REF_MYCR + REF_SHARD })
+    });
+    await notify(inviter.id, 'referral', 'Новый активный реферал', censorNick((await dbOne(`/rest/v1/accounts?id=eq.${encVal(accountId)}&select=nick,login`) || {}).nick || 'Игрок') + ' начал играть. Бонус: ' + REF_FISH + ' 🐟, ' + REF_MYCR + ' $MYCR, ' + REF_SHARD + ' 🪙', { kind: 'referral' });
+    await notify(accountId, 'referral', 'Бонус за приглашение', 'Вы получили ' + REF_INV_FISH + ' 🐟 и ' + REF_INV_MYCR + ' $MYCR за активность у пригласившего', { kind: 'referral' });
+    await logAdmin('ref_activate', inviter.login, { accountId: inviter.id, invitee: accountId, bonus: REF_FISH + REF_MYCR + REF_SHARD });
+    paid = true;
+  }
+  return paid;
+}
+
 function publicAccount(a: any) {
   return { id: a.id, login: a.login, nick: censorNick(a.nick || a.login), role: a.role || 'player', banned: !!a.banned, playerId: a.player_id || '', anticlickBannedUntil: a.anticlick_banned_until || null, createdAt: a.created_at };
 }
@@ -458,9 +522,10 @@ Deno.serve(async (req: Request) => {
         return json({ ok: false, conflict: true, state: cur.data, updated_at: cur.updated_at }, 200, h);
       }
       const st = cleanState(body.state);
+      const refPaid = await activateReferrals(a.id, st);
       const updated_at = await saveState(a.id, st);
       await syncPlayer(a, st);
-      return json({ ok: true, updated_at }, 200, h);
+      return json({ ok: true, updated_at, ...(refPaid ? { state: st } : {}) }, 200, h);
     }
 
     if (action === 'reset') {
@@ -622,6 +687,61 @@ Deno.serve(async (req: Request) => {
     if (action === 'promos') {
       const list = await dbJson(`/rest/v1/promo_uses?account_id=eq.${encVal(a.id)}&select=code_id,used_at,codes:promo_codes(code,reward)`);
       return json({ ok: true, list }, 200, h);
+    }
+
+    /* ===== Рефералы ===== */
+    if (action === 'ref_info') {
+      return json(await refInfoFor(a.id), 200, h);
+    }
+
+    if (action === 'ref_bind') {
+      const code = String(body.code || '').trim();
+      if (!/^[0-9a-f-]{8,40}$/i.test(code)) return json({ error: 'Неверная реферальная ссылка' }, 400, h);
+      const inviter = await dbOne(`/rest/v1/accounts?id=eq.${encVal(code)}&select=id,login,nick,banned`);
+      if (!inviter || inviter.banned) return json({ error: 'Пригласивший не найден' }, 404, h);
+      if (inviter.id === a.id) return json({ error: 'Нельзя привязаться к самому себе' }, 400, h);
+      const active = await refActiveRow(a.id);
+      if (active) return json({ error: 'Вы уже привязаны к рефералу' }, 409, h);
+      const old = await dbOne(`/rest/v1/referrals?inviter_id=eq.${encVal(inviter.id)}&invitee_account_id=eq.${encVal(a.id)}&select=id,active`);
+      if (old) return json({ error: 'Вы уже отвязались от этого реферала' }, 409, h);
+      const created = await dbJson('/rest/v1/referrals', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+        body: JSON.stringify({ code: crypto.randomUUID(), inviter_id: inviter.id, invitee_account_id: a.id, active: true, activated: false, bonus_paid: false, bonus_total: 0 })
+      });
+      if (!Array.isArray(created) || !created.length) return json({ error: 'Не удалось привязаться — попробуйте ещё раз' }, 500, h);
+      await notify(a.id, 'referral', 'Привязка к рефералу', 'Вы привязаны к пригласившему ' + censorNick(inviter.nick || inviter.login) + '. Бонусы начислятся после первых 10 кликов.', { kind: 'referral' });
+      await notify(inviter.id, 'referral', 'Новый реферал', censorNick(a.nick || a.login) + ' перешёл по вашей ссылке', { kind: 'referral' });
+      await logAdmin('ref_bind', inviter.login, { accountId: inviter.id, invitee: a.id });
+      await logAdmin('ref_bind', a.login, { accountId: a.id, inviter: inviter.id });
+      return json({ ok: true, info: await refInfoFor(a.id) }, 200, h);
+    }
+
+    if (action === 'ref_unbind') {
+      const row = await refActiveRow(a.id);
+      if (!row) return json({ error: 'Активной реферальной связи нет' }, 404, h);
+      await dbFetch(`/rest/v1/referrals?id=eq.${encVal(row.id)}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+        body: JSON.stringify({ active: false, closed_at: new Date().toISOString() })
+      });
+      const inviter = await dbOne(`/rest/v1/accounts?id=eq.${encVal(row.inviter_id)}&select=id,login,nick`);
+      if (inviter) await notify(inviter.id, 'referral', 'Реферал отвязался', censorNick(a.nick || a.login) + ' отвязался от вашей реферальной ссылки. Бонусы больше не начисляются.', { kind: 'referral' });
+      await notify(a.id, 'referral', 'Отвязка от реферала', 'Вы больше не связаны с пригласившим. Повторно привязаться к нему нельзя, но можно к другому игроку.', { kind: 'referral' });
+      await logAdmin('ref_unbind', a.login, { accountId: a.id, inviter: row.inviter_id });
+      if (inviter) await logAdmin('ref_unbind', inviter.login, { accountId: inviter.id, invitee: a.id });
+      return json({ ok: true }, 200, h);
+    }
+
+    if (action === 'ref_remove') {
+      const id = String(body.id || '');
+      const row = await dbOne(`/rest/v1/referrals?id=eq.${encVal(id)}&inviter_id=eq.${encVal(a.id)}&select=*`);
+      if (!row) return json({ error: 'Реферал не найден' }, 404, h);
+      await dbFetch(`/rest/v1/referrals?id=eq.${encVal(id)}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+        body: JSON.stringify({ active: false, closed_at: new Date().toISOString() })
+      });
+      if (row.invitee_account_id) await notify(row.invitee_account_id, 'referral', 'Реферальная связь удалена', 'Пригласивший удалил вас из списка рефералов. Вы можете продолжить играть как обычно.', { kind: 'referral' });
+      await logAdmin('ref_remove', a.login, { accountId: a.id, invitee: row.invitee_account_id });
+      return json({ ok: true }, 200, h);
     }
 
     return json({ error: 'unknown action' }, 404, h);

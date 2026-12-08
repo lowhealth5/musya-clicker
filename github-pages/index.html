@@ -506,6 +506,12 @@ body.calm *{animation-duration:.15s!important;animation-iteration-count:1!import
 .accform label{font-size:12px;color:var(--mute);font-weight:800;margin-bottom:0}
 .accform input,.accform select{width:100%;border:2px solid var(--acc);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px;font:inherit;touch-action:manipulation}
 .accform button{width:100%}
+.reflink{font-size:11px!important;color:var(--mute);overflow-wrap:anywhere}
+.refrow{display:flex;align-items:center;gap:8px;background:rgba(127,127,127,.1);border-radius:12px;padding:8px;margin-top:6px;text-align:left}
+.refrow .t{flex:1;min-width:0;font-size:12px}
+.refrow b{display:block}
+.refrow small{display:block;color:var(--mute);font-size:10.5px}
+.refrow .buy,.refrow .alt{min-width:0;width:auto;flex:none;font-size:11px;padding:7px 9px}
 .accline{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .accline button{flex:1;min-width:120px}
 .noti{display:flex;gap:10px;background:var(--bg);border-radius:14px;padding:10px;box-shadow:var(--sh);align-items:flex-start}
@@ -2767,6 +2773,7 @@ async function accSave(){if(loggingOut)return;
   return;
  }
  accManualUpload=0;
+ if(r.ok&&r.state){applyServerStateLive(r);toast('🎁 Бонус за реферала начислен')}
  if(r.ok&&r.updated_at)try{localStorage.setItem(SYNCATK,String(Date.parse(r.updated_at)||Date.now()))}catch(e){}
 }
 function showRelogin(msg){
@@ -2934,6 +2941,58 @@ function rewardText(r){
  const map={fish:'🐟 Рыбок',mycr:'💎 $MYCR',shard:'🪙 Осколков',soul:'🐟 Душ',item:'🎨 Образ',case:'🎁 Кейс'};
  return `${map[r.kind]||r.kind} ${r.kind==='item'?SK[+r.item]?.n||r.item:(r.kind==='case'?(r.caseKind==='crypto'?CCASES:CASES)[+r.caseIndex]?.n||'Кейс':fmt(r.amount))}`;
 }
+async function loadRefInfo(){
+ if(!ACC||!apiBase())return;
+ const r=await accReq('ref_info');if(!r.ok)return;
+ const link=$('#refLink');if(link)link.value=r.url||'';
+ const stats=$('#refStats');if(stats)stats.textContent=`Приглашено: ${(r.referrals||[]).length} · бонусов получено: ${fmt(r.bonusTotal||0)} $MYCR-эквивалент`;
+ const list=$('#refList');
+ if(list){
+  list.innerHTML=(r.referrals||[]).length?(r.referrals||[]).map(x=>`<div class="refrow"><div class="t"><b>${esc(x.nick)}</b><small>${x.activated?'активный · бонус '+fmt(x.bonus||0):'ожидает 10 кликов'}${x.active?'':' · связь разорвана'}</small></div>${x.active?`<button class="alt" data-refremove="${esc(x.id)}">Удалить</button>`:''}</div>`).join(''):'<p class="note">Пока никто не перешёл по твоей ссылке</p>';
+  list.querySelectorAll('[data-refremove]').forEach(b=>b.onclick=async()=>{
+   if(!confirm('Удалить реферала? Связь разорвётся и бонусы перестанут начисляться.'))return;
+   const rr=await accReq('ref_remove',{id:b.dataset.refremove});toast(rr.ok?'Реферал удалён':(rr.error||'Ошибка'));if(rr.ok)loadRefInfo();
+  });
+ }
+ const mine=$('#refMine');
+ if(mine){
+  if(r.inviter)mine.innerHTML=`<div class="refrow"><div class="t"><b>Вас пригласил: ${esc(r.inviter.nick)}</b><small>Вы можете отвязаться — бонусы создателю перестанут идти</small></div><button class="alt" id="refUnbind">Отвязаться</button></div>`;
+  else mine.innerHTML='<p class="note">Вы не привязаны к рефералу</p>';
+  const ub=$('#refUnbind');if(ub)ub.onclick=async()=>{
+   if(!confirm('Отвязаться от пригласившего? Он перестанет получать бонусы. Повторно привязаться к нему нельзя, но можно привязаться к другому игроку.'))return;
+   const rr=await accReq('ref_unbind');toast(rr.ok?'Вы отвязались от реферала':(rr.error||'Ошибка'));if(rr.ok)loadRefInfo();
+  };
+ }
+ const cp=$('#refCopy');if(cp)cp.onclick=async()=>{
+  const v=$('#refLink').value;
+  try{await navigator.clipboard.writeText(v)}catch(e){const i=$('#refLink');i.focus();i.select();try{document.execCommand('copy')}catch(_){}}
+  toast('Ссылка скопирована');
+ };
+ const sh=$('#refShare');if(sh)sh.onclick=async()=>{
+  const v=$('#refLink').value;
+  if(navigator.share){try{await navigator.share({title:'Муся-кликер',text:'Присоединяйся к Мусе!',url:v});return}catch(e){}}
+  try{await navigator.clipboard.writeText(v);toast('Ссылка скопирована — отправь её другу')}catch(e){toast(v)}
+ };
+}
+function storeRefFromUrl(){
+ try{
+  const ref=new URLSearchParams(location.search).get('ref');
+  if(ref&&/^[0-9a-f-]{8,40}$/i.test(ref)){
+   localStorage.setItem('musya-ref-code-v1',ref.slice(0,40));
+   if(!ACC)toast('Войди или зарегистрируйся, чтобы привязаться к рефералу');
+  }
+ }catch(e){}
+}
+async function applyPendingReferral(){
+ const code=localStorage.getItem('musya-ref-code-v1')||'';
+ if(!code||!ACC||!apiBase())return;
+ if(sessionStorage.getItem('musya-ref-done-v1')==='1')return;
+ sessionStorage.setItem('musya-ref-done-v1','1');
+ const r=await accReq('ref_bind',{code});
+ if(r.ok){localStorage.removeItem('musya-ref-code-v1');toast('Вы привязаны к рефералу');renderAcc();refreshNotifs(false)}
+ else if(r.error==='Вы уже привязаны к рефералу'){localStorage.removeItem('musya-ref-code-v1');toast(r.error)}
+ else{sessionStorage.removeItem('musya-ref-done-v1');toast(r.error||'Не удалось привязаться')}
+}
 function renderAcc(){
  const box=$('#accmBody');if(!box)return;
  if(!ACC){
@@ -2945,6 +3004,11 @@ function renderAcc(){
  const have=allSkins(),last=Number(localStorage.getItem(SYNCATK)||0);
  box.innerHTML=`<div class="pblock"><div class="acchead"><div class="accav">🐱</div><div class="accmeta"><b>${esc(ACC.login)}</b><small>${esc(censorNick(ACC.nick||''))} · ID ${esc(ACC.playerId||ACC.id)}</small></div><span class="accpill">● в аккаунте</span></div><p class="sub">Прогресс хранится на сервере и подтягивается на любом устройстве.</p><button id="acSync" type="button">🔄 Загрузить с сервера</button><div class="accline"><button class="alt" id="acUpload" type="button">⬆ Отправить на сервер</button></div><p id="syncStatus">${last?'Последняя синхронизация: '+new Date(last).toLocaleString('ru-RU'):'Ещё не синхронизировалось'}</p><div class="accline"><button class="alt" id="acLogout">Выйти из аккаунта</button></div></div>
  
+  <div class="pblock"><h4>🔗 Реферальная программа</h4>
+   <p class="sub">Поделись ссылкой с другом. Он получит бонус после 10 кликов, а ты — награду. Ссылка постоянная, привязка — только один раз.</p>
+   <div class="accform"><input id="refLink" class="reflink" readonly value="" aria-label="Реферальная ссылка"><div class="accline"><button class="buy" id="refCopy">Скопировать</button><button class="alt" id="refShare">Поделиться</button></div></div>
+   <p class="note" id="refStats">Загрузка рефералов…</p><div id="refList"></div><div id="refMine"></div>
+  </div>
   <div class="pblock"><h4>🎟 Промокод</h4><p class="sub">Введи код от администратора — награда придёт сразу.</p><div class="accform"><input id="promoIn" placeholder="ПРОМОКОД (RU/EN)" maxlength="40" autocomplete="off" spellcheck="false"><button class="buy" id="promoBtn">Активировать</button></div></div>
  <div class="pblock"><h4>🐟 Рыбные души</h4><p class="sub">Души: <b id="soulBal">${fmt(S.souls||0)}</b>. Обмен: 1 душа = 10 000 рыбок, 10 душ = 1 $MYCR.</p><div class="accline"><button class="buy" id="soulFish">1 душа → 10 000 🐟</button><button class="buy" id="soulMycr">10 душ → 1 💎</button></div></div>
  <div class="pblock"><h4>♻️ Обнулить прогресс</h4><p class="sub">Сброс игры: $MYCR (${fm(S.mysr)}) сохранится. Обнулений: ${resetCount()} / ${RESET_CAP} · бонус к покупке крипты +${Math.round(resetBonus()*100)}%. Каждое обнуление добавляет +5%.</p><button class="alt" id="acReset">Обнулить прогресс</button></div>
@@ -2958,7 +3022,7 @@ function renderAcc(){
  const sf=$('#soulFish');if(sf)sf.onclick=()=>exchangeSoul('fish');
  const sm=$('#soulMycr');if(sm)sm.onclick=()=>exchangeSoul('mycr');
  const gs=$('#giftSend');if(gs)gs.onclick=sendGift;
- renderGifts();
+ renderGifts();loadRefInfo();
 }
 async function applyRewardFromServer(){
  const r=await accReq('load');
@@ -3097,7 +3161,7 @@ async function accLogout(){
  const out=await accReq('logout');
  if(!out||!out.ok){loggingOut=0;toast('Не удалось выйти — попробуй ещё раз');if(btn){btn.disabled=false;btn.textContent='Выйти из аккаунта'}if(st)st.textContent='Ошибка выхода';return}
  /* Чистый гость: удаляем весь кэш аккаунта, оставляя только настройки устройства. */
- SAVE_KEYS.concat([GUESTK,SYNCATK,ACCK,SESSIONK,NSEENK,GPOPK,PKEY,'musya-staking-v1','musya-reward-seen','accAppliedSig']).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+ SAVE_KEYS.concat([GUESTK,SYNCATK,ACCK,SESSIONK,NSEENK,GPOPK,PKEY,'musya-staking-v1','musya-ref-code-v1','musya-ref-done-v1','musya-reward-seen','accAppliedSig']).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
  const fresh=freshState(0,0);fresh[PKEY]={id:'',nick:'Гость'};
  NOTIFS=[];UNREAD=0;notifsInit=0;GIFTS_CACHE=[];ACC=null;
  /* Обновляем и localStorage, и уже загруженную игру: иначе pagehide запишет
@@ -3216,6 +3280,7 @@ function bootGame(){
  if(booted)return;booted=1;
  const veil=$('#loadveil');if(veil)veil.hidden=true;
  try{startGame()}catch(e){console.error('[Муся] ошибка запуска игры:',e);toast('Игра запущена не полностью — обновите страницу')}
+ try{storeRefFromUrl();applyPendingReferral()}catch(e){}
  try{if(!ACC&&sessionStorage.getItem(LOGIN_PENDING))showLoginPending()}catch(e){}
 }
 if(ACC&&apiBase()){

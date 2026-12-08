@@ -589,6 +589,8 @@ function renderEditor(){
   ['Уровень навыков',Object.keys(skills.nodes||{}).length],['Последний вход',dt(p.last_visit)],['ID игрока',p.pid||p.id]].map(x=>`<div><small>${x[0]}</small><b>${esc(String(x[1]))}</b></div>`).join('');
  const pigDeps=(pig.deposits||[]).map(d=>{const left=Math.max(0,(Number(d.until)||0)-Date.now());const h=Math.floor(left/36e5),m=Math.floor(left%36e5/6e4);return `<div class="uc-row"><span>💎 ${fmt(d.amt||0)} · +${Math.round((d.rate||0)*100)}%</span><b>${left>0?h+'ч '+m+'м':'Готово'}</b></div>`}).join('')||'<p class="uc-note">Активных вложений нет</p>';
  const pigSkins=(pig.skins||[]).map(i=>esc(PIGS[i]||('образ №'+(+i+1)))).join(', ')||'—';
+ const ref=p.ref||{},refRows=(ref.referrals||[]).map(r=>`<div class="uc-row"><span>${esc(r.nick)}${r.activated?'':' · ожидает 10 кликов'}${r.active?'':' · связь разорвана'}</span><b>${fmt(r.bonus||0)}</b>${r.active?`<button class="uc-btn alt" data-refadminremove="${esc(r.id)}">Удалить</button>`:''}</div>`).join('')||'<p class="uc-note">Рефералов нет</p>';
+ const refInviter=ref.inviter?`<div class="uc-row"><span>Пригласил: ${esc(ref.inviter.nick)}</span><button class="uc-btn alt" data-refadminunbind="1">Отвязать</button></div>`:'<p class="uc-note">Никем не приглашён</p>';
  $('#uEditor').innerHTML=`
   <div class="uc-hero"><div class="uc-avatar${p.acc?'':' guest'}">${esc((p.nick||'?').slice(0,1).toUpperCase())}</div>
    <div><h2>${esc(p.nick||'Гость')}</h2><div class="uc-id">${p.acc?esc(p.login)+' · ':''}${esc(p.pid||p.id)} · визит ${dt(p.last_visit)}</div><div class="uc-tags">${tags}</div></div>
@@ -625,6 +627,8 @@ function renderEditor(){
    <section class="uc-panel"><h3>🐷 Свинка-копилка</h3><p class="uc-note">Накопления и вложения игрока. Надеть образ можно через награду «Надеть образ свинки».</p>
     <div class="uc-statgrid">${statCell('Накоплено тапами',fmt(pig.earned||0)+' $MYCR')}${statCell('Активных вложений',(pig.deposits||[]).length)}${statCell('Надетый образ',esc(PIGS[pig.skin]||'—'))}${statCell('Образов собрано',(pig.skins||[]).length+'/12')}${statCell('Кейсов открыто',fmt(pig.cases&&pig.cases.opened||0))}${statCell('Подарочных кейсов',fmt((pig.cases&&pig.cases.gifts||[]).reduce((a,g)=>a+(Number(g.n)||0),0)))}</div>
     ${pigDeps}<p class="uc-note">Образы: ${pigSkins}</p></section>
+   <section class="uc-panel admin-only"><h3>🔗 Рефералы</h3><p class="uc-note">Приглашено: ${fmt((ref.referrals||[]).length)} · бонусов получено: ${fmt(ref.bonusTotal||0)}</p>
+    ${refInviter}<div class="uc-statgrid" style="margin-top:6px">${refRows}</div></section>
    <section class="uc-panel"><h3>🧹 Прогресс</h3><div class="uc-statgrid">${stats}</div>
     <button class="uc-btn alt wide" data-stats="1">📊 Полная статистика</button><div class="uc-statgrid" id="uStatsBox" hidden>${detail}</div>
     <p class="uc-note" style="margin-top:9px">Сброс отдельной системы не трогает остальные.</p>
@@ -731,6 +735,12 @@ function histText(x){
  }
  if(a==='balance_set')return `Админ установил ${RF[d.field]||d.field}: ${fmt(d.value||0)}`;
  if(a==='level_change'||a==='level_set')return `Админ изменил уровень Муси на ${d.level||'?'}`;
+ if(a==='ref_bind')return 'Реферал привязался к ссылке';
+ if(a==='ref_activate')return 'Реферал начал играть — бонусы начислены';
+ if(a==='ref_unbind')return 'Реферал отвязался';
+ if(a==='ref_remove')return 'Реферал удалён создателем';
+ if(a==='ref_admin_unbind')return 'Админ отвязал реферала';
+ if(a==='ref_admin_remove')return 'Админ удалил реферала';
  if(a==='reset_system')return `Админ сбросил ${SYS[d.system]||d.system}`;
  if(a==='reset_progress')return 'Админ сбросил весь прогресс';
  if(a==='ban_account'||a==='ban')return 'Админ заблокировал аккаунт';
@@ -766,7 +776,7 @@ async function loadHistory(){
  histLimit=20;renderHistory();
 }
 $('#uEditor').onclick=async e=>{
- const b=e.target.closest('[data-res],[data-lv],[data-grant],[data-gift],[data-reset],[data-ban],[data-del],[data-warn],[data-notify],[data-stats]');
+ const b=e.target.closest('[data-res],[data-lv],[data-grant],[data-gift],[data-reset],[data-ban],[data-del],[data-warn],[data-notify],[data-stats],[data-refadminunbind],[data-refadminremove]');
  if(!b||!uSelected)return;
  const p=allRows().find(x=>x.id===uSelected);if(!p)return;
  if(b.dataset.res){
@@ -793,6 +803,14 @@ $('#uEditor').onclick=async e=>{
    if(r.ok){await loadGifts();loadHistory()}return;
   }
   act('grant',{reward,message:'Награда от администратора'},'Награда выдана 🎉');return;
+ }
+ if('refadminunbind' in b.dataset){
+  if(!confirm('Отвязать игрока от реферала? Бонусы пригласившему перестанут начисляться.'))return;
+  act('ref_admin_unbind',{},'Реферальная связь разорвана');return;
+ }
+ if(b.dataset.refadminremove){
+  if(!confirm('Удалить реферала? Связь будет разорвана, бонусы перестанут начисляться.'))return;
+  act('ref_admin_remove',{refid:b.dataset.refadminremove},'Реферал удалён');return;
  }
  if(b.dataset.reset){
   const sys=b.dataset.reset,label=sys==='all'?'весь прогресс':sys;
@@ -993,6 +1011,12 @@ function logText(x){
  }
  if(a==='balance_set')return `Админ установил ${LOGRF[d.field]||d.field}: ${fmt(d.value||0)}`;
  if(a==='level_change'||a==='level_set')return `Админ изменил уровень Муси на ${d.level||'?'}`;
+ if(a==='ref_bind')return 'Реферал привязался к ссылке';
+ if(a==='ref_activate')return 'Реферал начал играть — бонусы начислены';
+ if(a==='ref_unbind')return 'Реферал отвязался';
+ if(a==='ref_remove')return 'Реферал удалён создателем';
+ if(a==='ref_admin_unbind')return 'Админ отвязал реферала';
+ if(a==='ref_admin_remove')return 'Админ удалил реферала';
  if(a==='reset_system')return `Админ сбросил ${LOGSYS[d.system]||d.system}`;
  if(a==='reset_progress')return 'Админ сбросил весь прогресс';
  if(a==='ban_account'||a==='ban')return 'Админ заблокировал аккаунт';

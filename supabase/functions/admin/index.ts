@@ -181,7 +181,19 @@ Deno.serve(async (req: Request) => {
       /* Гости хранят прогресс отдельно — пульт видит и их данные тоже. */
       const guest = await dbJson('/rest/v1/guest_state?select=player_id,data&limit=1000');
       const byGuest = new Map((guest || []).map((g: any) => [g.player_id, g.data || {}]));
-      return json({ ok: true, accounts: (acc || []).map((a: any) => ({ ...a, nick: censorNick(a.nick || a.login), role: a.role || 'player', state: byId.get(a.id) || {} })), players: (pl || []).map((p: any) => ({ ...p, nick: censorNick(p.nick || 'Гость') })), guestStates: Object.fromEntries(byGuest) }, 200, h);
+      /* Реферальные связи сразу в сводке — карточка игрока показывает их без лишних запросов. */
+      const refs = await dbJson('/rest/v1/referrals?select=*&limit=2000');
+      const refNames = new Map<string, string>();
+      for (const a of (acc || [])) refNames.set(a.id, censorNick(a.nick || a.login));
+      const invBy = new Map<string, any>(), outBy = new Map<string, any[]>();
+      for (const r of (refs || [])) {
+        const item = { id: r.id, inviter: r.inviter_id, account: r.invitee_account_id, pid: r.invitee_pid, active: !!r.active, activated: !!r.activated, bonus: n(r.bonus_total), createdAt: r.created_at, nick: refNames.get(r.invitee_account_id) || (r.invitee_pid ? 'Гость' : '—') };
+        if (r.invitee_account_id) invBy.set(r.invitee_account_id, item);
+        if (!outBy.has(r.inviter_id)) outBy.set(r.inviter_id, []);
+        outBy.get(r.inviter_id)!.push(item);
+      }
+      const refFor = (id: string) => ({ inviter: invBy.get(id) || null, referrals: outBy.get(id) || [], bonusTotal: (outBy.get(id) || []).reduce((s: number, r: any) => s + n(r.bonus), 0) });
+      return json({ ok: true, accounts: (acc || []).map((a: any) => ({ ...a, nick: censorNick(a.nick || a.login), role: a.role || 'player', state: byId.get(a.id) || {}, ref: refFor(a.id) })), players: (pl || []).map((p: any) => ({ ...p, nick: censorNick(p.nick || 'Гость'), ref: refFor(p.id) })), guestStates: Object.fromEntries(byGuest) }, 200, h);
     }
 
     /* ===== Ресурсы, уровень и награды (одинаково для гостей и аккаунтов) ===== */
@@ -582,6 +594,31 @@ Deno.serve(async (req: Request) => {
       const gifts = await dbJson('/rest/v1/gifts?select=*&order=created_at.desc&limit=300');
       const acc = await dbJson('/rest/v1/accounts?select=id,login,nick&limit=2000');
       return json({ ok: true, gifts, accounts: acc }, 200, h);
+    }
+
+    /* ===== Рефералы: админ видит и разрывает связи ===== */
+    if (action === 'ref_admin_unbind') {
+      const target = await accountById(String(b.id || ''));
+      if (!target) return json({ error: 'Аккаунт не найден' }, 404, h);
+      const row = await dbOne(`/rest/v1/referrals?invitee_account_id=eq.${encVal(target.id)}&active=eq.true&select=*`);
+      if (!row) return json({ error: 'Активной реферальной связи нет' }, 404, h);
+      await patch(`/rest/v1/referrals?id=eq.${encVal(row.id)}`, { active: false, closed_at: new Date().toISOString() });
+      await notify(target.id, 'referral', 'Реферальная связь разорвана', 'Администратор отвязал вас от реферала. Бонусы создателю больше не начисляются.');
+      const inviter = await accountById(row.inviter_id);
+      if (inviter) await notify(inviter.id, 'referral', 'Реферал отвязан', 'Администратор разорвал связь с вашим рефералом.');
+      await logAdmin('ref_admin_unbind', target.login, { accountId: target.id, inviter: row.inviter_id });
+      return json({ ok: true }, 200, h);
+    }
+
+    if (action === 'ref_admin_remove') {
+      const target = await accountById(String(b.id || ''));
+      if (!target) return json({ error: 'Аккаунт не найден' }, 404, h);
+      const row = await dbOne(`/rest/v1/referrals?id=eq.${encVal(String(b.refid || ''))}&inviter_id=eq.${encVal(target.id)}&select=*`);
+      if (!row) return json({ error: 'Реферал не найден' }, 404, h);
+      await patch(`/rest/v1/referrals?id=eq.${encVal(row.id)}`, { active: false, closed_at: new Date().toISOString() });
+      if (row.invitee_account_id) await notify(row.invitee_account_id, 'referral', 'Реферальная связь удалена', 'Администратор удалил вас из списка рефералов. Вы можете продолжить играть как обычно.');
+      await logAdmin('ref_admin_remove', target.login, { accountId: target.id, invitee: row.invitee_account_id });
+      return json({ ok: true }, 200, h);
     }
 
     return json({ error: 'unknown action' }, 404, h);
