@@ -723,7 +723,6 @@ button,input,select,textarea{border-radius:12px}
     <p class="sub">Кейсы покупаются за $MYCR из общего баланса и дают образы Муси только для Свинки-копилки.</p>
     <div id="pgFreeCases"></div>
     <div id="pgCases"></div>
-    <div class="pigcaseres" id="pgCaseRes" hidden></div>
    </div>
   </div>
   <div class="pgpanel" data-pp="skins" hidden>
@@ -734,6 +733,20 @@ button,input,select,textarea{border-radius:12px}
   </div>
  </div>
 </div>
+<div class="cm" id="pgcm"><div class="cbox">
+ <h3 id="pgch">Кейс свинки</h3>
+ <div class="cset" id="pgcset">
+  <label class="skip"><input type="checkbox" id="pgcskip"> <span>Скипнуть анимацию кейсов</span></label>
+  <div class="cstats2" id="pgcstats2"><span>💎 $MYCR: <b id="pgcmMycr">0</b></span></div>
+  <div class="qrow" id="pgcqr"></div>
+  <div class="qinp"><span>Открыть кейсов:</span><input id="pgcnum" type="text" inputmode="numeric" pattern="[0-9]*" value="1" aria-label="Количество кейсов"></div>
+  <button class="buy cgo" id="pgcgo">Открыть</button>
+  <button class="ccancel" id="pgccl">Отмена</button>
+  <p class="paynote ok" id="pgcpaynote">Оплата из общего баланса $MYCR</p>
+ </div>
+ <div class="vp" id="pgcvp" hidden><div class="strip" id="pgcs"></div></div>
+ <div class="cres" id="pgcres" hidden><img id="pgcri" alt=""><b id="pgcrn"></b><p id="pgcrt"></p><div class="clist" id="pgclist"></div><div class="row" id="pgcrow"><button class="buy" id="pgcw">⭐ Выбрать лучшую</button><button class="buy" id="pgcagain">Открыть ещё</button><button class="ccancel" id="pgcc">Забрать</button></div></div>
+</div></div>
 <div class="cm" id="mgm"><div class="cbox"><h3>⛏ Пока тебя не было…</h3><p class="note" id="mgtxt"></p><button class="buy" id="mgok">Забрать</button></div></div>
 <div class="cm" id="tupm"><div class="cbox"><h3>🔁 Трейд-ап коллекции</h3><div class="tupsteps" id="tupsteps"></div><div class="tupgrid" id="tupgrid"></div><div class="tupprev" id="tupprev"></div><div class="paytabs" id="tupactions"><button class="ccancel" id="tupclear">Снять всё</button><button class="buy" id="tupgo" disabled>Трейд-ап</button><button class="ccancel" id="tupcancel">Отмена</button></div><div class="tupresult" id="tupres" hidden><img id="tupimg" alt=""><b id="tupname"></b><p id="tuptext"></p><button class="buy" id="tupok">Забрать</button></div></div></div>
 <div class="cm" id="cm"><div class="cbox"><h3 id="ch"></h3><div class="cset" id="cset"><label class="skip"><input type="checkbox" id="cskip"> <span>Скипнуть анимацию кейсов</span></label><div class="cstats2" id="cstats2"><span>🪙 Осколки: <b id="mshards">0</b></span><span>🍀 Удача Муси: <b id="mpity">0</b></span><span>💎 $MYCR: <b id="mmycr">0</b></span></div><div class="qrow" id="cqr"></div><div class="qinp"><span>Открыть кейсов:</span><input id="cnum" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="1" aria-label="Количество кейсов"></div><div class="paytabs" id="cpay"><button data-pay="mycr" class="on">💎 $MYCR</button><button data-pay="shards">🪙 Осколки</button></div><button class="buy cgo" id="cgo">Открыть</button><p class="paynote" id="cpaynote"></p><button class="ccancel" id="ccl">Отмена</button><p class="note" style="color:#fff;opacity:.8;margin:0">Чем больше кейсов за раз, тем меньше шанс арканы в каждом.</p></div><div class="vp" id="cvp" hidden><div class="strip" id="cs"></div></div><div class="cres" id="cres" hidden><img id="cri" alt=""><b id="crn"></b><p id="crt"></p><div class="clist" id="clist"></div><div class="row" id="crow"><button class="buy" id="cw">⭐ Выбрать лучшую</button><button class="buy" id="cagain">Открыть ещё</button><button class="buy" id="cc">Забрать</button></div></div></div></div>
@@ -1587,9 +1600,9 @@ const PIGS=[
  {n:'Муся-империя',r:5,tap:3,mult:1.5,time:.75,off:1.5}
 ];
 const PIGCASES=[
- {n:'Копилка',e:'🐷',c:50,pool:[0,1,2,3,4]},
- {n:'Свинка',e:'💎',c:500,pool:[0,1,2,3,4,5,6,7,8]},
- {n:'Золотая свинка',e:'👑',c:5000,pool:[5,6,7,8,9,10,11]}
+ {n:'Копилка',e:'🐷',c:50,w:[70,25,4,1,0,0],pool:[0,1,2,3,4]},
+ {n:'Свинка',e:'💎',c:500,w:[40,35,18,5.5,1.3,.2],pool:[0,1,2,3,4,5,6,7,8]},
+ {n:'Золотая свинка',e:'👑',c:5000,w:[10,30,32,18,8,2],pool:[5,6,7,8,9,10,11]}
 ];
 const pigImg=i=>`piggy/musya${String(i+1).padStart(2,'0')}.webp`;
 const pigBonusText=i=>{
@@ -1716,33 +1729,107 @@ function renderPiggy(){
  }
  renderPigCases();
 }
-function pigOpenCase(idx,free){
- const c=PIGCASES[idx];if(!c)return;
- if(free){
-  const gifts=Array.isArray(PG.cases.gifts)?PG.cases.gifts:[];
-  const g=gifts.find(x=>Number(x.i)===idx&&Number(x.n)>0);
-  if(!g)return;
-  g.n=Number(g.n)-1;if(g.n<=0)PG.cases.gifts=gifts.filter(x=>x!==g);
- }else{
-  if(S.mysr<c.c){toast('Не хватает $MYCR на кейс');snd.tick();return}
-  S.mysr=Math.round((S.mysr-c.c)*100)/100;bump('mycrSpent',c.c);
- }
- const pity=Number(PG.cases.pity)||0,missing=c.pool.filter(j=>!PG.skins.includes(j));
- let win,dup=false;
- if(pity>=9&&missing.length){win=pick(missing);PG.cases.pity=0}
- else{win=pick(c.pool);if(PG.skins.includes(win)){dup=true;PG.cases.pity=pity+1}else PG.cases.pity=0}
- if(!dup){PG.skins.push(win);PG.skins=[...new Set(PG.skins)];PG.skin=win;PG.cases.opened=(Number(PG.cases.opened)||0)+1}
- const refund=dup?Math.round(c.c*.25):0;
- if(refund)S.mysr=Math.round((S.mysr+refund)*100)/100;
- save();savePG();upd();updTrade();snd.win(PIGS[win].r);
- const box=$('#pgCaseRes');
- if(box){
-  const s=PIGS[win],r=RAR[s.r]||RAR[0];
-  box.hidden=false;box.style.setProperty('--c',r.col);
-  box.innerHTML=`<img src="${pigImg(win)}" alt=""><b style="color:${r.col}">${r.n}</b><h3 style="margin:0">${esc(s.n)}</h3><p class="note">${dup?'Дубликат: +'+fmt(refund)+' $MYCR':'Новый образ свинки! '+pigBonusText(win)+(PG.skin===win?' · надет':'')}</p><div class="accline"><button class="buy" data-pgagain="${idx}">Открыть ещё</button><button class="alt" data-pgclose>Готово</button></div>`;
- }
- renderPiggy();
+/* Окно кейсов свинки — то же, что обычное: выбор количества, скип, лента и результат. */
+const PGCM=$('#pgcm'),pgcSt=$('#pgcs'),pgcNum=$('#pgcnum'),pgcSkip=$('#pgcskip'),pgcGo=$('#pgcgo');
+let pgCaseBusy=0,pgCaseIdx=-1,pgFreeCase=0;
+const pigCaseCount=()=>Math.max(1,Math.min(1000,parseInt(pgcNum.value,10)||1));
+const pigFreeLeft=()=>{
+ const gifts=Array.isArray(PG.cases.gifts)?PG.cases.gifts:[];
+ const g=gifts.find(x=>Number(x.i)===pgCaseIdx&&Number(x.n)>0);
+ return g?Number(g.n):0;
+};
+function pigModalRefresh(){
+ if(pgCaseIdx<0)return;
+ const c=PIGCASES[pgCaseIdx],n=pigCaseCount(),cost=c.c*n;
+ $('#pgcmMycr').textContent=fm(S.mysr);
+ pgcGo.textContent=`💎 ${fmt(cost)} · открыть ${n}`;
+ pgcGo.disabled=!pgFreeCase&&S.mysr<cost;
+ const note=$('#pgcpaynote');
+ if(note)note.textContent=pgFreeCase?'Бесплатный кейс · осталось '+pigFreeLeft():'Оплата: '+fmt(cost)+' $MYCR · баланс: '+fmt(S.mysr)+' $MYCR';
+ document.querySelectorAll('#pgcqr button').forEach(b=>b.classList.toggle('on',+b.dataset.q===n));
 }
+function pigRollOne(c){
+ const pity=Number(PG.cases.pity)||0,missing=c.pool.filter(j=>!PG.skins.includes(j));
+ if(pity>=9&&missing.length){PG.cases.pity=0;return {w:pick(missing),had:false,refund:0}}
+ let x=Math.random()*c.w.reduce((a,b)=>a+b,0),r=0;
+ for(;r<c.w.length-1;r++){x-=c.w[r];if(x<0)break}
+ let pool=c.pool.filter(j=>PIGS[j].r===r);if(!pool.length)pool=c.pool;
+ const w=pick(pool),had=PG.skins.includes(w);
+ if(had)PG.cases.pity=pity+1;
+ else{PG.skins.push(w);PG.skins=[...new Set(PG.skins)];PG.cases.opened=(Number(PG.cases.opened)||0)+1;PG.cases.pity=0}
+ return {w,had,refund:had?Math.round(c.c*.25):0};
+}
+const pigRollPreview=c=>{
+ let x=Math.random()*c.w.reduce((a,b)=>a+b,0),r=0;
+ for(;r<c.w.length-1;r++){x-=c.w[r];if(x<0)break}
+ const pool=c.pool.filter(j=>PIGS[j].r===r);
+ return pick(pool.length?pool:c.pool);
+};
+function pigModalOpen(idx,free){
+ if(pgCaseBusy||!PIGCASES[idx])return;
+ resetCaseZoom();pgCaseIdx=idx;pgFreeCase=free?1:0;
+ $('#pgch').textContent=PIGCASES[idx].n;
+ $('#pgcset').hidden=false;$('#pgcres').hidden=true;$('#pgcvp').hidden=true;$('#pgclist').innerHTML='';$('#pgcrow').hidden=false;
+ pgcSkip.checked=!!S.skip;pgcNum.value=1;
+ PGCM.classList.add('on');pigModalRefresh();snd.ui();
+}
+function pigModalClose(){resetCaseZoom();PGCM.classList.remove('on');pgCaseBusy=0;pgCaseIdx=-1;pgFreeCase=0;renderPiggy();snd.ui()}
+function pigCaseFinish(res,n){
+ resetCaseZoom();
+ const best=res.reduce((a,o)=>PIGS[a.w].r>PIGS[o.w].r?a:o,res[0]),br=RAR[PIGS[best.w].r]||RAR[0];
+ $('#pgcri').src=pigImg(best.w);$('#pgcres').style.setProperty('--c',br.col);
+ if(n===1){
+  const o=res[0],skill=PIGS[o.w],r=RAR[skill.r]||RAR[0];
+  $('#pgcrn').innerHTML=`<span style="color:${r.col}">${r.n}</span>: ${esc(skill.n)}`;
+  $('#pgcrt').textContent=o.had?'Дубликат: +'+fmt(o.refund)+' $MYCR':'Новый буст! '+pigBonusText(o.w);
+ }else{
+  const news=res.filter(o=>!o.had).length,refund=res.reduce((a,o)=>a+o.refund,0);
+  $('#pgcrn').innerHTML=`<span style="color:${br.col}">${n} кейсов</span>`;
+  $('#pgcrt').innerHTML=`Новых бустов: ${news} · дублей: ${n-news}${refund?' · возврат +'+fmt(refund)+' $MYCR':''}`;
+  const top=res.slice().sort((a,b)=>PIGS[b.w].r-PIGS[a.w].r).slice(0,120);
+  $('#pgclist').innerHTML=top.map(o=>{const skill=PIGS[o.w],r=RAR[skill.r]||RAR[0];return `<div style="--c:${r.col}"><img src="${pigImg(o.w)}" alt=""><i>${o.had?'дубль':esc(r.n)}</i></div>`}).join('');
+ }
+ $('#pgcw').hidden=false;$('#pgcw').textContent='⭐ Выбрать лучшую';
+ $('#pgcw').onclick=()=>{PG.skin=best.w;savePG();toast('Буст: '+PIGS[best.w].n);pigModalClose()};
+ $('#pgcc').onclick=pigModalClose;
+ $('#pgcres').hidden=false;$('#pgcrow').hidden=false;pgCaseBusy=0;
+}
+function pigCasePlay(res,n,c){
+ const skip=pgcSkip.checked;
+ const top=res.reduce((a,o)=>PIGS[a.w].r>PIGS[o.w].r?a:o,res[0]);
+ if(skip){snd.win(PIGS[top.w].r);pigCaseFinish(res,n);return}
+ if(n===1){
+  const win=res[0].w,IX=42,done={v:0};$('#pgcvp').hidden=false;$('#pgch').textContent=c.n;
+  pgcSt.innerHTML=Array.from({length:50},(_,i)=>{const k=i===IX?win:pigRollPreview(c);return `<div class="it" style="--c:${(RAR[PIGS[k].r]||RAR[0]).col}"><img src="${pigImg(k)}" alt=""></div>`}).join('');
+  const vp=pgcSt.parentElement,vw=vp.clientWidth,first=pgcSt.firstElementChild,winEl=pgcSt.children[IX];
+  const iw=first?first.offsetWidth+(parseFloat(getComputedStyle(first).marginRight)||0):100;
+  const capW=Math.min(20,iw*.18),winCenter=winEl?winEl.offsetLeft+winEl.offsetWidth/2:IX*iw+iw/2;
+  pgcSt.style.transition='none';pgcSt.style.transform='translateX(0)';void pgcSt.offsetWidth;pgcSt.style.transition='transform 4.8s cubic-bezier(.1,.55,.1,1)';pgcSt.style.transform=`translateX(${vw/2-winCenter+rnd(-capW,capW)}px)`;
+  let last=-1;(function f(){if(done.v)return;const m=new DOMMatrix(getComputedStyle(pgcSt).transform).m41,k=Math.floor((vw/2-m-iw/2)/iw);if(k!==last){last=k;snd.tick()}requestAnimationFrame(f)})();
+  setTimeout(()=>{done.v=1;$('#pgcvp').hidden=true;snd.win(PIGS[win].r);pigCaseFinish(res,1)},5000);return;
+ }
+ let i=0;$('#pgcres').hidden=false;$('#pgcrow').hidden=true;$('#pgcrn').textContent='';$('#pgcrt').textContent='';
+ (function step(){const o=res[i],skill=PIGS[o.w],r=RAR[skill.r]||RAR[0];$('#pgcri').src=pigImg(o.w);$('#pgcres').style.setProperty('--c',r.col);$('#pgcrn').innerHTML=`<span style="color:${r.col}">${esc(skill.n)}</span>`;$('#pgcrt').textContent=`${i+1} / ${n} · ${o.had?'дубль':'новый буст'}`;snd.tick();if(++i<n)setTimeout(step,320);else setTimeout(()=>{snd.win(PIGS[res[res.length-1].w].r);pigCaseFinish(res,n)},400)})();
+}
+pgcGo.onclick=()=>{
+ if(pgCaseBusy||pgCaseIdx<0)return;
+ const c=PIGCASES[pgCaseIdx],n=pgFreeCase?Math.min(pigFreeLeft(),pigCaseCount()):pigCaseCount();
+ if(n<1)return;
+ if(pgFreeCase){
+  const gifts=Array.isArray(PG.cases.gifts)?PG.cases.gifts:[];
+  const g=gifts.find(x=>Number(x.i)===pgCaseIdx&&Number(x.n)>0);
+  if(!g)return;g.n=Number(g.n)-n;if(g.n<=0)PG.cases.gifts=gifts.filter(x=>x!==g);
+ }else{
+  const cost=c.c*n;
+  if(S.mysr<cost){toast('Не хватает $MYCR');snd.tick();return}
+  S.mysr=Math.round((S.mysr-cost)*100)/100;bump('mycrSpent',cost);
+ }
+ S.op=(S.op||0)+n;bump('myCases',n);
+ const res=[];for(let i=0;i<n;i++)res.push(pigRollOne(c));
+ save();savePG();upd();updTrade();renderPiggy();
+ resetCaseZoom();pgCaseBusy=1;$('#pgcset').hidden=true;$('#pgcres').hidden=true;$('#pgcvp').hidden=true;
+ pigCasePlay(res,n,c);
+};
 function renderPigCases(){
  const box=$('#pgCases');if(!box)return;
  const pity=Number(PG.cases.pity)||0;
@@ -2485,7 +2572,7 @@ function closePig(){
 }
 $('#pgtop').onclick=openPig;
 $('#pgBack').onclick=closePig;
-addEventListener('keydown',e=>{if(e.key==='Escape'&&pgScreen&&pgScreen.classList.contains('on'))closePig()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&pgScreen&&pgScreen.classList.contains('on')&&!PGCM.classList.contains('on'))closePig()});
 const pgTabs=pgScreen?pgScreen.querySelector('.pgtabs'):null;
 if(pgTabs)pgTabs.onclick=e=>{const b=e.target.closest('[data-pt]');if(b){pgSetTab(b.dataset.pt);snd.ui()}};
 const pigmb=$('#pigmb');if(pigmb)pigmb.addEventListener('pointerdown',e=>{pigTap(e)});
@@ -2493,12 +2580,22 @@ const pgDepositBtn=$('#pgDeposit');if(pgDepositBtn)pgDepositBtn.onclick=pgDeposi
 const pgAll=$('#pgAll');if(pgAll)pgAll.onclick=()=>{const a=$('#pgAmt');if(a)a.value=String(Math.floor(S.mysr*100)/100);snd.ui()};
 const pgListEl=$('#pgList');if(pgListEl)pgListEl.onclick=e=>{const b=e.target.closest('[data-pgclaim]');if(b)pgClaim(b.dataset.pgclaim)};
 const pgSkinsEl=$('#pgSkins');if(pgSkinsEl)pgSkinsEl.onclick=e=>{const b=e.target.closest('[data-pgequip]');if(b)pgEquip(+b.dataset.pgequip)};
-const pgCasesEl=$('#pgCases');if(pgCasesEl)pgCasesEl.onclick=e=>{const b=e.target.closest('[data-pgcase]');if(b)pigOpenCase(+b.dataset.pgcase)};
-const pgFreeEl=$('#pgFreeCases');if(pgFreeEl)pgFreeEl.onclick=e=>{const b=e.target.closest('[data-pgfree]');if(b)pigOpenCase(+b.dataset.pgfree,true)};
-const pgCaseResEl=$('#pgCaseRes');if(pgCaseResEl)pgCaseResEl.onclick=e=>{
- if(e.target.closest('[data-pgclose]')){pgCaseResEl.hidden=true;return}
- const b=e.target.closest('[data-pgagain]');if(b)pigOpenCase(+b.dataset.pgagain);
-};
+const pgCasesEl=$('#pgCases');if(pgCasesEl)pgCasesEl.onclick=e=>{const b=e.target.closest('[data-pgcase]');if(b)pigModalOpen(+b.dataset.pgcase,false)};
+const pgFreeEl=$('#pgFreeCases');if(pgFreeEl)pgFreeEl.onclick=e=>{const b=e.target.closest('[data-pgfree]');if(b)pigModalOpen(+b.dataset.pgfree,true)};
+/* Управление окном кейсов свинки — идентично обычному окну. */
+const pgcQ=$('#pgcqr');if(pgcQ){pgcQ.innerHTML=[1,5,10,25,50,100].map(n=>`<button type="button" data-q="${n}">${n}</button>`).join('');
+ pgcQ.onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;pgcNum.value=b.dataset.q;pigModalRefresh();snd.ui()};}
+pgcNum.oninput=pigModalRefresh;
+pgcSkip.onchange=()=>{S.skip=pgcSkip.checked?1:0;save()};
+$('#pgccl').onclick=pigModalClose;
+$('#pgcc').onclick=pigModalClose;
+$('#pgcagain').onclick=()=>{if(pgCaseBusy||pgCaseIdx<0)return;resetCaseZoom();$('#pgcres').hidden=true;$('#pgcvp').hidden=true;$('#pgcset').hidden=false;$('#pgcrow').hidden=false;pgCaseBusy=0;pigModalRefresh()};
+PGCM.onclick=e=>{if(e.target===PGCM&&!pgCaseBusy)pigModalClose()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&PGCM.classList.contains('on')&&!pgCaseBusy)pigModalClose()});
+PGCM.addEventListener('touchstart',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+PGCM.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+['gesturestart','gesturechange','gestureend'].forEach(t=>PGCM.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+PGCM.addEventListener('dblclick',e=>e.preventDefault(),true);
 const setm=$('#setm'),ss=$('#ssound'),sth=$('#stheme'),ssk=$('#sskip'),spart=$('#spart'),scalm=$('#scalm'),rs=$('#rs'),cursorm=$('#cursorm');
 const syncSet=()=>{ss.checked=!S.mute;sth.checked=isDark();ssk.checked=!!S.skip;spart.checked=S.part!==0;scalm.checked=!!S.calm;document.body.classList.toggle('calm',!!S.calm)};
 const closeSet=()=>setm.classList.remove('on');
